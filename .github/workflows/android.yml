@@ -33,6 +33,11 @@ jobs:
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
+      - name: Configure Telegram API
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: python3 tools/configure_telegram_api.py
       - name: Build yopgram for ARM devices
         run: >-
           bash ./gradlew :TMessagesProj_App:assembleAfatDebug

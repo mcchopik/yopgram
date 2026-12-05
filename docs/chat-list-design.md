@@ -26,3 +26,8 @@ The `Android APK` GitHub Actions workflow builds a debug APK and uploads it as a
 artifact. It runs on pushes to `main` and can also be started manually. Both
 32-bit ARM and 64-bit ARM devices are supported. Debug APKs use the upstream
 development signing configuration and are for testing.
+
+Set repository Actions secrets `TG_API_ID` and `TG_API_HASH`. CI validates and
+injects them into its working copy of `BuildVars.java` before compilation.
+The hash is never printed or committed. Official-app-only passkey and Firebase
+phone-number verification integrations are disabled for the custom API ID.
