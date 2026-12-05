@@ -52,6 +52,7 @@ jobs:
       - name: Build yopgram for ARM devices
         run: >-
           bash ./gradlew :TMessagesProj_App:assembleAfatDebug
+          --init-script tools/ci-repositories.gradle
           -Pandroid.injected.build.abi=${{ matrix.abi }}
           --no-daemon --max-workers=2
           '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'

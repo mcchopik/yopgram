@@ -24,7 +24,7 @@ Actual frame pacing still needs measurement on physical low-end devices.
 
 The `Android APK` GitHub Actions workflow builds a debug APK and uploads it as an
 artifact. It runs on pushes to `main` and can also be started manually. Both
-32-bit ARM and 64-bit ARM devices are supported. Debug APKs use the upstream
+The workflow currently targets 64-bit ARM devices. Debug APKs use the upstream
 development signing configuration and are for testing.
 
 Set repository Actions secrets `TG_API_ID` and `TG_API_HASH`. CI validates and

@@ -1,0 +1,19 @@
+// Prefer Google's read-only Maven Central mirror when shared runners are rate limited.
+def preferCentralMirror = { repositories ->
+    def mirror = repositories.maven {
+        name = 'CentralMirror'
+        url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+    }
+    repositories.remove(mirror)
+    repositories.addFirst(mirror)
+}
+
+gradle.beforeSettings { settings ->
+    preferCentralMirror(settings.pluginManagement.repositories)
+    settings.pluginManagement.repositories.gradlePluginPortal()
+}
+
+gradle.beforeProject { project ->
+    preferCentralMirror(project.buildscript.repositories)
+    preferCentralMirror(project.repositories)
+}
