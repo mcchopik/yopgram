@@ -55,6 +55,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.ArchiveHintCell;
 import org.telegram.ui.Cells.DialogCell;
+import org.telegram.ui.Cells.ExpressiveDialogCell;
 import org.telegram.ui.Cells.DialogMeUrlCell;
 import org.telegram.ui.Cells.DialogsEmptyCell;
 import org.telegram.ui.Cells.DialogsHintCell;
@@ -691,7 +692,9 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                     dialogsType == DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER) {
                     view = new ProfileSearchCell(mContext);
                 } else {
-                    DialogCell dialogCell = new DialogCell(parentFragment, mContext, true, false, currentAccount, null);
+                    DialogCell dialogCell = !isOnlySelect && communityId == 0 && viewType == VIEW_TYPE_DIALOG
+                            ? new ExpressiveDialogCell(parentFragment, mContext, currentAccount)
+                            : new DialogCell(parentFragment, mContext, true, false, currentAccount, null);
                     if (showOpenBotButton()) {
                         dialogCell.allowBotOpenButton(true, this::onOpenBot);
                     }
@@ -896,6 +899,10 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             }
         }
         view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, viewType == VIEW_TYPE_EMPTY || viewType == VIEW_TYPE_ARCHIVE_FULLSCREEN ? RecyclerView.LayoutParams.MATCH_PARENT : RecyclerView.LayoutParams.WRAP_CONTENT));
+        if (view instanceof ExpressiveDialogCell) {
+            RecyclerView.LayoutParams params = (RecyclerView.LayoutParams) view.getLayoutParams();
+            params.leftMargin = params.rightMargin = AndroidUtilities.dp(12);
+        }
         return new RecyclerListView.Holder(view);
     }
 
@@ -1037,6 +1044,13 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                     cell.setChecked(selectedDialogs.contains(cell.getDialogId()), oldDialogId == cell.getDialogId());
                 } else {
                     DialogCell cell = (DialogCell) holder.itemView;
+                    if (cell instanceof ExpressiveDialogCell) {
+                        Object previous = i > 0 ? getItem(i - 1) : null;
+                        boolean first = !(previous instanceof TLRPC.Dialog)
+                                || previous instanceof TLRPC.TL_dialogFolder;
+                        ((ExpressiveDialogCell) cell).setListShape(dialog.id, first,
+                                nextDialog == null, dialog.pinned, dialog instanceof TLRPC.TL_dialogFolder);
+                    }
                     cell.isHiddenInCommunity = communityId != 0 && ChatObject.isHiddenInCommunity(currentAccount, dialog.id);
                     cell.useSeparator = false; // nextDialog != null;
                     cell.fullSeparator = false; // dialog.pinned && nextDialog != null && !nextDialog.pinned;

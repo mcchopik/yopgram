@@ -3865,6 +3865,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private GradientDrawable archiveFadeGradientDrawable;
     private int archiveFadeGradientDrawableColor;
 
+    protected boolean usesExpressiveSurface() {
+        return false;
+    }
+
     @SuppressLint("DrawAllocation")
     @Override
     protected void onDraw(Canvas canvas) {
@@ -4094,7 +4098,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         }
 
         float cornersRadius = dp(8) * cornerProgress;
-        if (isSelected) {
+        if (isSelected && !usesExpressiveSurface()) {
             rect.set(0, 0, getMeasuredWidth(), AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress));
             rect.offset(0, -translateY + collapseOffset);
             canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_tabletSeletedPaint);
@@ -4230,6 +4234,14 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 canvas.translate(timeLeft, timeTop);
 
                 final TextPaint timeTextPaint = getTimeTextPaint();
+                if (usesExpressiveSurface() && !getIsPinned()) {
+                    int alpha = timeTextPaint.getAlpha();
+                    timeTextPaint.setAlpha(24);
+                    float cy = timeLayout.getHeight() / 2f;
+                    canvas.drawRoundRect(-dp(6), cy - dp(11), timeLayout.getWidth() + dp(6),
+                            cy + dp(11), dp(11), dp(11), timeTextPaint);
+                    timeTextPaint.setAlpha(alpha);
+                }
                 if (getIsPinned()) {
                     canvas.translate(dp(20), 0);
 
