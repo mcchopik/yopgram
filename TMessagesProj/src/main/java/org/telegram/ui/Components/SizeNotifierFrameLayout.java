@@ -64,7 +64,7 @@ import java.util.HashSet;
 public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colorable {
 
     public boolean DRAW_USING_RENDERNODE() {
-        return Build.VERSION.SDK_INT >= 31 && SharedConfig.useNewBlur;
+        return Build.VERSION.SDK_INT >= 31 && (SharedConfig.useNewBlur || org.telegram.messenger.YopgramConfig.isFullEffectsEnabled());
     }
 
     private Rect rect = new Rect();
@@ -1120,7 +1120,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     }
 
     public static float getRenderNodeScale() {
-        switch (SharedConfig.getDevicePerformanceClass()) {
+        switch (SharedConfig.getVisualPerformanceClass()) {
             case SharedConfig.PERFORMANCE_CLASS_HIGH:
                 return AndroidUtilities.density;
             case SharedConfig.PERFORMANCE_CLASS_AVERAGE:
@@ -1132,7 +1132,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     }
 
     public static float getBlurRadius() {
-        switch (SharedConfig.getDevicePerformanceClass()) {
+        switch (SharedConfig.getVisualPerformanceClass()) {
             case SharedConfig.PERFORMANCE_CLASS_HIGH:
                 return 60;
             case SharedConfig.PERFORMANCE_CLASS_AVERAGE:
@@ -1148,12 +1148,12 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     }
 
     public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint, boolean top) {
-        int blurAlpha = Color.alpha(Theme.getColor(DRAW_USING_RENDERNODE() && SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow, getResourceProvider()));
+        int blurAlpha = Color.alpha(Theme.getColor(DRAW_USING_RENDERNODE() && SharedConfig.getVisualPerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow, getResourceProvider()));
         drawBlurRect(canvas, y, rectTmp, blurScrimPaint, top, blurAlpha);
     }
 
     public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint, boolean top, float alpha) {
-        int blurAlpha = Color.alpha(Theme.getColor(DRAW_USING_RENDERNODE() && SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow, getResourceProvider()));
+        int blurAlpha = Color.alpha(Theme.getColor(DRAW_USING_RENDERNODE() && SharedConfig.getVisualPerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow, getResourceProvider()));
         drawBlurRect(canvas, y, rectTmp, blurScrimPaint, top, lerp(0xFF, blurAlpha, alpha));
     }
 

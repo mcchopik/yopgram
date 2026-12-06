@@ -248,6 +248,9 @@ public class ConnectionsManager extends BaseController {
         if (systemLangCode.trim().length() == 0) {
             systemLangCode = "en";
         }
+        if (!org.telegram.messenger.YopgramConfig.getDeviceName().isEmpty()) {
+            deviceModel = org.telegram.messenger.YopgramConfig.getDeviceName();
+        }
         if (deviceModel.trim().length() == 0) {
             deviceModel = "Android unknown";
         }

@@ -98,6 +98,7 @@ import java.util.Objects;
 
 @SuppressWarnings("JavaReflectionMemberAccess")
 public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+    private final ExpressiveScrollAnimator expressiveScrollAnimator = new ExpressiveScrollAnimator(this);
     public final static int SECTIONS_TYPE_SIMPLE = 0,
             SECTIONS_TYPE_STICKY_HEADERS = 1,
             SECTIONS_TYPE_DATE = 2,
@@ -2535,6 +2536,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             child.setAccessibilityDelegate(null);
         }
         super.onChildAttachedToWindow(child);
+        expressiveScrollAnimator.onAttach(child);
+    }
+
+    @Override
+    public void onChildDetachedFromWindow(View child) {
+        expressiveScrollAnimator.onDetach(child);
+        super.onChildDetachedFromWindow(child);
     }
 
     @Override
@@ -2571,6 +2579,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     public void setAdapter(Adapter adapter) {
+        expressiveScrollAnimator.clear();
         final Adapter oldAdapter = getAdapter();
         if (oldAdapter != null) {
             oldAdapter.unregisterAdapterDataObserver(observer);
@@ -2736,14 +2745,21 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     public boolean drawChild(Canvas canvas, View child, long drawingTime) {
-        if (sectionsItemDecoration != null && !ignoreClipChild) {
-            canvas.save();
-            clipChild(canvas, child);
-            boolean r = super.drawChild(canvas, child, drawingTime);
-            canvas.restore();
-            return r;
-        } else {
-            return super.drawChild(canvas, child, drawingTime);
+        final int expressiveSave = expressiveScrollAnimator.beforeDraw(canvas, child);
+        try {
+            if (sectionsItemDecoration != null && !ignoreClipChild) {
+                canvas.save();
+                clipChild(canvas, child);
+                boolean r = super.drawChild(canvas, child, drawingTime);
+                canvas.restore();
+                return r;
+            } else {
+                return super.drawChild(canvas, child, drawingTime);
+            }
+        } finally {
+            if (expressiveSave != 0) {
+                canvas.restoreToCount(expressiveSave);
+            }
         }
     }
 
@@ -2827,6 +2843,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     @Override
     protected void onDetachedFromWindow() {
+        expressiveScrollAnimator.clear();
         super.onDetachedFromWindow();
         selectorPosition = NO_POSITION;
         selectorView = null;

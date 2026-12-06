@@ -336,11 +336,30 @@ public class LiteMode {
 
         int prevValue = value;
         value = preferences.getInt("lite_mode6", defaultValue);
+        powerSaverLevel = preferences.getInt("lite_mode_battery_level", batteryDefaultValue);
+        if (YopgramConfig.isFullEffectsEnabled() && !preferences.getBoolean("yopgram_visual_effects_v1", false)) {
+            value |= fullVisualEffectsFlags();
+            powerSaverLevel = 0;
+            preferences.edit().putInt("lite_mode6", value).putInt("lite_mode_battery_level", 0)
+                    .putBoolean("yopgram_visual_effects_v1", true).apply();
+        }
         if (loaded) {
             onFlagsUpdate(prevValue, value);
         }
-        powerSaverLevel = preferences.getInt("lite_mode_battery_level", batteryDefaultValue);
         loaded = true;
+    }
+
+    private static int fullVisualEffectsFlags() {
+        return FLAG_CHAT_BACKGROUND | FLAG_CHAT_SPOILER | FLAG_CHAT_BLUR | FLAG_CHAT_SCALE
+                | FLAG_CHAT_THANOS | FLAG_CALLS_ANIMATIONS | FLAG_PARTICLES
+                | (Build.VERSION.SDK_INT >= 33 ? FLAG_LIQUID_GLASS : 0);
+    }
+
+    public static void enableFullVisualEffects() {
+        int previous = getValue(true);
+        setAllFlags(previous | fullVisualEffectsFlags());
+        setPowerSaverLevel(0);
+        onFlagsUpdate(previous, getValue(true));
     }
 
     public static void savePreference() {

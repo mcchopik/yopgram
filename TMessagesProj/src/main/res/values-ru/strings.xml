@@ -263,4 +263,14 @@
     <string name="RemindTodayAt">\'Отправить сегодня в\' HH:mm</string>
     <string name="RemindDayAt">\'Отправить\' d MMM \'в\' HH:mm</string>
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
+    <string name="YopgramSettings">yopgram</string>
+    <string name="YopgramSettingsInfo">Анимации, эффекты и имя устройства</string>
+    <string name="YopgramAppearance">Оформление</string>
+    <string name="YopgramScrollAnimations">Анимации Yougram</string>
+    <string name="YopgramScrollAnimationsInfo">Пружинное появление с масштабированием и сдвигом в списках по всему интерфейсу. Учитываются системные настройки анимации.</string>
+    <string name="YopgramFullEffects">Максимальные визуальные эффекты</string>
+    <string name="YopgramFullEffectsInfo">Размытие флагманского качества, Liquid Glass и сворачивание аватара в каплю независимо от класса телефона. Расходует больше заряда. Для некоторых эффектов нужна новая версия Android. После изменения перезапустите yopgram.</string>
+    <string name="YopgramDeviceName">Имя устройства</string>
+    <string name="YopgramDeviceNameInfo">Имя устройства, передаваемое Telegram для всех аккаунтов. После изменения перезапустите yopgram. Оставьте поле пустым или нажмите «Сбросить», чтобы использовать настоящее имя. Системное имя в Android не меняется.</string>
+    <string name="YopgramRestartRequired">Перезапустите yopgram, чтобы применить изменения.</string>
 </resources>

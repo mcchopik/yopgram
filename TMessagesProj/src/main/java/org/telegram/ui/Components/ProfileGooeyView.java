@@ -53,8 +53,8 @@ public class ProfileGooeyView extends FrameLayout {
 
         blackPaint.setColor(Color.BLACK);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_AVERAGE) {
-            impl = new GPUImpl(SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? 1f : 1.5f);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SharedConfig.getVisualPerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_AVERAGE) {
+            impl = new GPUImpl(SharedConfig.getVisualPerformanceClass() == SharedConfig.PERFORMANCE_CLASS_HIGH ? 1f : 1.5f);
         } else {
             impl = new CPUImpl();
         }

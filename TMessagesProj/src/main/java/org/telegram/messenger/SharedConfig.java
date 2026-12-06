@@ -1630,6 +1630,12 @@ public class SharedConfig {
         return devicePerformanceClass;
     }
 
+    /** Visual quality override; keep real hardware classification for media and memory budgets. */
+    @PerformanceClass
+    public static int getVisualPerformanceClass() {
+        return YopgramConfig.isFullEffectsEnabled() ? PERFORMANCE_CLASS_HIGH : getDevicePerformanceClass();
+    }
+
     public static int measureDevicePerformanceClass() {
         int androidVersion = Build.VERSION.SDK_INT;
         int cpuCount = ConnectionsManager.CPU_COUNT;
@@ -1730,7 +1736,7 @@ public class SharedConfig {
     }
 
     public static boolean canBlurChat() {
-        return getDevicePerformanceClass() >= (Build.VERSION.SDK_INT >= 31 ? PERFORMANCE_CLASS_AVERAGE : PERFORMANCE_CLASS_HIGH) || BuildVars.DEBUG_PRIVATE_VERSION;
+        return getVisualPerformanceClass() >= (Build.VERSION.SDK_INT >= 31 ? PERFORMANCE_CLASS_AVERAGE : PERFORMANCE_CLASS_HIGH) || BuildVars.DEBUG_PRIVATE_VERSION;
     }
 
     public static boolean chatBlurEnabled() {

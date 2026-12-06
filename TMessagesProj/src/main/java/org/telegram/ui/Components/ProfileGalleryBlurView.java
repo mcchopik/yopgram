@@ -626,7 +626,7 @@ public class ProfileGalleryBlurView extends View {
     }
 
     private float getBlurRadius() {
-        switch (SharedConfig.getDevicePerformanceClass()) {
+        switch (SharedConfig.getVisualPerformanceClass()) {
             case SharedConfig.PERFORMANCE_CLASS_HIGH:
                 return 20;
             case SharedConfig.PERFORMANCE_CLASS_AVERAGE:

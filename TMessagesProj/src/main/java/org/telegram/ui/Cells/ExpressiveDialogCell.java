@@ -1,23 +1,18 @@
 package org.telegram.ui.Cells;
 
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.os.Build;
-import android.provider.Settings;
 
 import androidx.core.graphics.ColorUtils;
 import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
-import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.LiteMode;
-import org.telegram.messenger.SharedConfig;
+import org.telegram.ui.Components.ExpressiveScrollAnimator;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.DialogsActivity;
 
@@ -30,9 +25,7 @@ public class ExpressiveDialogCell extends DialogCell {
     private final RectF surfaceRect = new RectF();
     private final Path surfacePath = new Path();
     private final float[] radii = new float[8];
-    private final FloatValueHolder appear = new FloatValueHolder(1f);
     private final FloatValueHolder round = new FloatValueHolder(0f);
-    private final SpringAnimation appearSpring = new SpringAnimation(appear);
     private final SpringAnimation roundSpring = new SpringAnimation(round);
     private boolean first;
     private boolean last;
@@ -47,10 +40,6 @@ public class ExpressiveDialogCell extends DialogCell {
 
     public ExpressiveDialogCell(DialogsActivity fragment, Context context, int account) {
         super(fragment, context, true, false, account, null);
-        // Same damping and stiffness as Yougram's ScrollAppear.kt.
-        appearSpring.setSpring(new SpringForce(1f).setDampingRatio(0.62f).setStiffness(300f));
-        appearSpring.setMinimumVisibleChange(0.001f);
-        appearSpring.addUpdateListener((animation, value, velocity) -> invalidate());
         roundSpring.setSpring(new SpringForce(0f).setDampingRatio(0.8f).setStiffness(600f));
         roundSpring.setMinimumVisibleChange(0.001f);
         roundSpring.addUpdateListener((animation, value, velocity) -> invalidate());
@@ -58,8 +47,6 @@ public class ExpressiveDialogCell extends DialogCell {
 
     public void setListShape(long dialogId, boolean first, boolean last, boolean pinned, boolean archive) {
         if (boundDialogId != dialogId) {
-            appearSpring.cancel();
-            appear.setValue(1f);
             roundSpring.cancel();
             round.setValue(0f);
             boundDialogId = dialogId;
@@ -73,11 +60,7 @@ public class ExpressiveDialogCell extends DialogCell {
     }
 
     private boolean motionEnabled() {
-        return !SharedConfig.deviceIsLow() && SharedConfig.animationsEnabled()
-                && !LiteMode.isPowerSaverApplied()
-                && (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled())
-                && Settings.Global.getFloat(getContext().getContentResolver(),
-                        Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
+        return ExpressiveScrollAnimator.animationsEnabled(getContext());
     }
 
     private void updateRound(boolean animated) {
@@ -116,23 +99,12 @@ public class ExpressiveDialogCell extends DialogCell {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        // Only rows actually entering a scrolling viewport animate; never animate the whole list.
-        if (getParent() instanceof RecyclerView && motionEnabled()) {
-            RecyclerView list = (RecyclerView) getParent();
-            if (list.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
-                appear.setValue(0f);
-                appearSpring.setStartValue(0f).setStartVelocity(0f);
-                appearSpring.animateToFinalPosition(1f);
-            }
-        }
         updateRound(false);
     }
 
     @Override
     protected void onDetachedFromWindow() {
-        appearSpring.cancel();
         roundSpring.cancel();
-        appear.setValue(1f);
         round.setValue(0f);
         super.onDetachedFromWindow();
     }
@@ -150,12 +122,6 @@ public class ExpressiveDialogCell extends DialogCell {
             return;
         }
         final int save = canvas.save();
-        float progress = appear.getValue();
-        if (progress != 1f) {
-            canvas.translate(0, AndroidUtilities.dp(72) * (1f - progress));
-            float scale = 0.82f + 0.18f * progress;
-            canvas.scale(scale, scale, getWidth() / 2f, getHeight() / 2f);
-        }
         float rounding = Math.max(0f, Math.min(1f, round.getValue()));
         if (pathWidth != getWidth() || pathHeight != getHeight() || pathRound != rounding) {
             float top = AndroidUtilities.dp(first || archive ? 28 : 8);

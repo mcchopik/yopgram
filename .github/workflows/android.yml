@@ -55,11 +55,13 @@ jobs:
           :TMessagesProj_App:collectAfatDebugApk
           --init-script tools/ci-repositories.gradle
           -Pandroid.injected.build.abi=${{ matrix.abi }}
+          -Pandroid.injected.testOnly=false
           --no-daemon --max-workers=2
           '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'
       - name: Verify APK
         run: |
           test -s TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
+          python3 tools/verify_apk.py TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
           sha256sum TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
