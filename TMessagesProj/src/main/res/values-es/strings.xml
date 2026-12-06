@@ -1342,7 +1342,7 @@
     <string name="YopgramOriginalNames">Nombres originales</string>
     <string name="YopgramOriginalNamesInfo">Muestra los nombres originales de Telegram en la interfaz. Reinicia Yopgram tras cambiarlo.</string>
     <string name="YopgramHidePhone">Ocultar números de teléfono</string>
-    <string name="YopgramHidePhoneInfo">Cubre con un spoiler la parte central de los números en perfiles y ajustes. Se ven el prefijo del país y las dos últimas cifras. Toca para mostrarlo durante 5 segundos. Solo cambia la visualización en este dispositivo.</string>
+    <string name="YopgramHidePhoneInfo">Cubre con un spoiler la parte central de los números en perfiles y ajustes. Se ven el prefijo del país y las dos últimas cifras. Toca para mostrar el número. Solo cambia la visualización en este dispositivo.</string>
     <string name="YopgramSmoothMenus">Menús fluidos</string>
     <string name="YopgramSmoothMenusInfo">Escalado y desvanecimiento suaves al abrir y cerrar el menú principal.</string>
     <string name="YopgramAvatarDrop">Avatar de gota</string>

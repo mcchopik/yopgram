@@ -1401,7 +1401,7 @@
     <string name="YopgramOriginalNames">Ursprüngliche Namen</string>
     <string name="YopgramOriginalNamesInfo">Die ursprünglichen Telegram-Namen in der Oberfläche anzeigen. Danach Yopgram neu starten.</string>
     <string name="YopgramHidePhone">Telefonnummern verbergen</string>
-    <string name="YopgramHidePhoneInfo">Den mittleren Teil von Telefonnummern in Profilen und Einstellungen mit einem Spoiler verdecken. Ländervorwahl und letzte zwei Ziffern bleiben sichtbar. Antippen zeigt die Nummer 5 Sekunden lang. Ändert nur die Anzeige auf diesem Gerät.</string>
+    <string name="YopgramHidePhoneInfo">Den mittleren Teil von Telefonnummern in Profilen und Einstellungen mit einem Spoiler verdecken. Ländervorwahl und letzte zwei Ziffern bleiben sichtbar. Antippen zeigt die Nummer. Ändert nur die Anzeige auf diesem Gerät.</string>
     <string name="YopgramSmoothMenus">Flüssige Menüs</string>
     <string name="YopgramSmoothMenusInfo">Sanftes Skalieren und Ausblenden beim Öffnen und Schließen des Hauptmenüs.</string>
     <string name="YopgramAvatarDrop">Avatar-Tropfen</string>

@@ -1563,7 +1563,7 @@
     <string name="YopgramOriginalNames">Nomi originali</string>
     <string name="YopgramOriginalNamesInfo">Mostra i nomi originali di Telegram. Riavvia Yopgram dopo la modifica.</string>
     <string name="YopgramHidePhone">Nascondi numeri di telefono</string>
-    <string name="YopgramHidePhoneInfo">Copri la parte centrale dei numeri con uno spoiler nei profili e nelle impostazioni. Restano visibili prefisso internazionale e ultime due cifre. Tocca per rivelare per 5 secondi. Cambia solo la visualizzazione su questo dispositivo.</string>
+    <string name="YopgramHidePhoneInfo">Copri la parte centrale dei numeri con uno spoiler nei profili e nelle impostazioni. Restano visibili prefisso internazionale e ultime due cifre. Tocca per mostrare il numero. Cambia solo la visualizzazione su questo dispositivo.</string>
     <string name="YopgramSmoothMenus">Menu fluidi</string>
     <string name="YopgramSmoothMenusInfo">Ridimensionamento e dissolvenza morbidi in apertura e chiusura del menu principale.</string>
     <string name="YopgramAvatarDrop">Avatar a goccia</string>

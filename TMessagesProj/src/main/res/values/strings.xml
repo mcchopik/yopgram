@@ -12161,7 +12161,7 @@
     <string name="YopgramOriginalNames">Original names</string>
     <string name="YopgramOriginalNamesInfo">Show the original Telegram names in the interface. Restart Yopgram after changing this setting.</string>
     <string name="YopgramHidePhone">Hide phone numbers</string>
-    <string name="YopgramHidePhoneInfo">Cover the middle of phone numbers with a spoiler in profiles and settings. The country code and last two digits remain visible. Tap to reveal for 5 seconds. This only changes what is shown on this device.</string>
+    <string name="YopgramHidePhoneInfo">Cover the middle of phone numbers with a spoiler in profiles and settings. The country code and last two digits remain visible. Tap to reveal. This only changes what is shown on this device.</string>
     <string name="YopgramSmoothMenus">Smooth menus</string>
     <string name="YopgramSmoothMenusInfo">Soft scaling and fading when opening and closing the main menu.</string>
     <string name="YopgramAvatarDrop">Avatar drop</string>

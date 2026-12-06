@@ -302,7 +302,7 @@
     <string name="YopgramOriginalNames">Оригінальні назви</string>
     <string name="YopgramOriginalNamesInfo">Показувати початкові назви Telegram в інтерфейсі. Після зміни перезапустіть Yopgram.</string>
     <string name="YopgramHidePhone">Приховувати номери телефонів</string>
-    <string name="YopgramHidePhoneInfo">Приховувати середину номера спойлером у профілях і налаштуваннях. Код країни й останні дві цифри залишаються видимими. Натисніть, щоб відкрити на 5 секунд. Змінюється лише відображення на цьому пристрої.</string>
+    <string name="YopgramHidePhoneInfo">Приховувати середину номера спойлером у профілях і налаштуваннях. Код країни й останні дві цифри залишаються видимими. Натисніть, щоб показати номер. Змінюється лише відображення на цьому пристрої.</string>
     <string name="YopgramSmoothMenus">Плавні меню</string>
     <string name="YopgramSmoothMenusInfo">М’яке масштабування й згасання головного меню під час відкриття та закриття.</string>
     <string name="YopgramAvatarDrop">Аватар-крапля</string>

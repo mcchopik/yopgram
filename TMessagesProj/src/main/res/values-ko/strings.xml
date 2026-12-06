@@ -1162,7 +1162,7 @@
     <string name="YopgramOriginalNames">원래 이름 사용</string>
     <string name="YopgramOriginalNamesInfo">화면에 원래 Telegram 이름을 표시합니다. 변경 후 Yopgram을 다시 시작하세요.</string>
     <string name="YopgramHidePhone">전화번호 숨기기</string>
-    <string name="YopgramHidePhoneInfo">프로필과 설정에서 전화번호 가운데를 스포일러로 가립니다. 국가 코드와 마지막 두 자리는 표시됩니다. 누르면 5초 동안 전체 번호가 보입니다. 이 기기의 표시만 바뀝니다.</string>
+    <string name="YopgramHidePhoneInfo">프로필과 설정에서 전화번호 가운데를 스포일러로 가립니다. 국가 코드와 마지막 두 자리는 표시됩니다. 누르면 전체 번호가 보입니다. 이 기기의 표시만 바뀝니다.</string>
     <string name="YopgramSmoothMenus">부드러운 메뉴</string>
     <string name="YopgramSmoothMenusInfo">주 메뉴를 열고 닫을 때 부드러운 크기 조절과 페이드 효과를 사용합니다.</string>
     <string name="YopgramAvatarDrop">물방울 프로필 사진</string>

@@ -289,7 +289,7 @@
     <string name="YopgramOriginalNames">Оригинальные названия</string>
     <string name="YopgramOriginalNamesInfo">Показывать исходные названия Telegram в интерфейсе. После изменения перезапустите Yopgram.</string>
     <string name="YopgramHidePhone">Скрывать номера телефонов</string>
-    <string name="YopgramHidePhoneInfo">Прятать середину номера под спойлером в профилях и настройках. Код страны и последние две цифры остаются видны. Нажмите, чтобы открыть номер на 5 секунд. Меняется только отображение на этом устройстве.</string>
+    <string name="YopgramHidePhoneInfo">Прятать середину номера под спойлером в профилях и настройках. Код страны и последние две цифры остаются видны. Нажмите, чтобы показать номер. Меняется только отображение на этом устройстве.</string>
     <string name="YopgramSmoothMenus">Плавные меню</string>
     <string name="YopgramSmoothMenusInfo">Мягкое масштабирование и затухание при открытии и закрытии главного меню.</string>
     <string name="YopgramAvatarDrop">Аватар-капля</string>
