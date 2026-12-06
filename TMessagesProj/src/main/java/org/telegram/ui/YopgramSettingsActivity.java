@@ -4,6 +4,10 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.util.TypedValue;
@@ -16,6 +20,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.R;
 import org.telegram.messenger.YopgramConfig;
+import org.telegram.messenger.YopgramUpdater;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -26,12 +31,32 @@ import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 
+import java.io.File;
 import java.util.ArrayList;
 
 public class YopgramSettingsActivity extends UniversalFragment {
     private static final int SCROLL_ANIMATIONS = 1;
     private static final int FULL_EFFECTS = 2;
     private static final int DEVICE_NAME = 3;
+    private static final int CHECK_UPDATES = 4;
+    private static final int INSTALL_UPDATE = 5;
+    private static final int INSTALL_PERMISSION = 701;
+    private YopgramUpdater.Update availableUpdate;
+    private Thread updateThread;
+    private File downloadedUpdate;
+    private boolean checkingUpdate;
+    private boolean downloadingUpdate;
+    private int downloadProgress;
+    private volatile boolean destroyed;
+    private final boolean checkUpdatesOnOpen;
+
+    public YopgramSettingsActivity() {
+        this(false);
+    }
+
+    public YopgramSettingsActivity(boolean checkUpdatesOnOpen) {
+        this.checkUpdatesOnOpen = checkUpdatesOnOpen;
+    }
 
     @Override
     protected boolean useSimpleActionBar() {
@@ -44,6 +69,9 @@ public class YopgramSettingsActivity extends UniversalFragment {
         fragmentView = super.createView(context);
         listView.setSections();
         listView.setSectionsDrawBackground(true);
+        if (checkUpdatesOnOpen) {
+            AndroidUtilities.runOnUIThread(this::checkUpdates);
+        }
         return fragmentView;
     }
 
@@ -71,6 +99,17 @@ public class YopgramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(DEVICE_NAME, getString(R.string.YopgramDeviceName),
                 name.isEmpty() ? YopgramConfig.getSystemDeviceName() : name));
         items.add(UItem.asShadow(getString(R.string.YopgramDeviceNameInfo)));
+
+        items.add(UItem.asHeader(getString(R.string.YopgramUpdates)));
+        items.add(UItem.asButton(0, getString(R.string.YopgramInstalledVersion), YopgramUpdater.installedVersion()));
+        items.add(UItem.asButton(CHECK_UPDATES, getString(checkingUpdate
+                ? R.string.YopgramCheckingUpdates : R.string.YopgramCheckUpdates)));
+        if (availableUpdate != null) {
+            String value = downloadingUpdate ? downloadProgress + "%" : availableUpdate.versionName;
+            items.add(UItem.asButton(INSTALL_UPDATE, getString(downloadingUpdate
+                    ? R.string.YopgramDownloadingUpdate : R.string.YopgramInstallUpdate), value));
+        }
+        items.add(UItem.asShadow(getString(R.string.YopgramUpdatesInfo)));
     }
 
     @Override
@@ -92,7 +131,141 @@ public class YopgramSettingsActivity extends UniversalFragment {
             case DEVICE_NAME:
                 editDeviceName();
                 break;
+            case CHECK_UPDATES:
+                checkUpdates();
+                break;
+            case INSTALL_UPDATE:
+                downloadUpdate();
+                break;
         }
+    }
+
+    private void updateRows() {
+        if (!destroyed && listView != null) {
+            listView.adapter.update(true);
+        }
+    }
+
+    private void checkUpdates() {
+        if (destroyed || checkingUpdate || downloadingUpdate) {
+            return;
+        }
+        checkingUpdate = true;
+        updateRows();
+        updateThread = new Thread(() -> {
+            try {
+                YopgramUpdater.Update update = YopgramUpdater.check();
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (destroyed) return;
+                    checkingUpdate = false;
+                    availableUpdate = update;
+                    if (downloadedUpdate != null) {
+                        downloadedUpdate.delete();
+                        downloadedUpdate = null;
+                    }
+                    updateRows();
+                    if (update == null) {
+                        Toast.makeText(getContext(), getString(R.string.YourVersionIsLatest), Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception error) {
+                showUpdateError(error);
+            }
+        }, "yopgram-update-check");
+        updateThread.start();
+    }
+
+    private void downloadUpdate() {
+        if (checkingUpdate || downloadingUpdate || availableUpdate == null) {
+            return;
+        }
+        if (downloadedUpdate != null && downloadedUpdate.isFile()) {
+            installUpdate();
+            return;
+        }
+        downloadingUpdate = true;
+        downloadProgress = 0;
+        updateRows();
+        YopgramUpdater.Update update = availableUpdate;
+        updateThread = new Thread(() -> {
+            try {
+                File file = YopgramUpdater.download(update, progress -> AndroidUtilities.runOnUIThread(() -> {
+                    if (destroyed) return;
+                    downloadProgress = progress;
+                    updateRows();
+                }));
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (destroyed) {
+                        file.delete();
+                        return;
+                    }
+                    downloadingUpdate = false;
+                    downloadedUpdate = file;
+                    updateRows();
+                    installUpdate();
+                });
+            } catch (Exception error) {
+                showUpdateError(error);
+            }
+        }, "yopgram-update-download");
+        updateThread.start();
+    }
+
+    private void showUpdateError(Exception error) {
+        AndroidUtilities.runOnUIThread(() -> {
+            if (destroyed || getParentActivity() == null) return;
+            checkingUpdate = false;
+            downloadingUpdate = false;
+            updateRows();
+            int message = error instanceof YopgramUpdater.UpdateException
+                    ? ((YopgramUpdater.UpdateException) error).messageId : R.string.YopgramUpdateFailed;
+            Toast.makeText(getContext(), getString(message), Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private void installUpdate() {
+        if (getParentActivity() == null || downloadedUpdate == null || !downloadedUpdate.isFile()) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !getParentActivity().getPackageManager().canRequestPackageInstalls()) {
+            showDialog(new AlertDialog.Builder(getParentActivity())
+                    .setTitle(getString(R.string.YopgramInstallUpdate))
+                    .setMessage(getString(R.string.YopgramUpdateInstallPermission))
+                    .setPositiveButton(getString(R.string.Settings), (dialog, which) -> {
+                        try {
+                            startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:" + getParentActivity().getPackageName())), INSTALL_PERMISSION);
+                        } catch (Exception error) {
+                            showUpdateError(error);
+                        }
+                    })
+                    .setNegativeButton(getString(R.string.Cancel), null).create());
+            return;
+        }
+        try {
+            AndroidUtilities.openForView(downloadedUpdate, "yopgram.apk", "application/vnd.android.package-archive",
+                    getParentActivity(), getResourceProvider(), false);
+        } catch (Exception error) {
+            showUpdateError(error);
+        }
+    }
+
+    @Override
+    public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        super.onActivityResultFragment(requestCode, resultCode, data);
+        if (requestCode == INSTALL_PERMISSION && getParentActivity() != null
+                && (Build.VERSION.SDK_INT < 26 || getParentActivity().getPackageManager().canRequestPackageInstalls())) {
+            installUpdate();
+        }
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        destroyed = true;
+        if (updateThread != null) {
+            updateThread.interrupt();
+        }
+        super.onFragmentDestroy();
     }
 
     private void editDeviceName() {

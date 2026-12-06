@@ -273,4 +273,17 @@
     <string name="YopgramDeviceName">Имя устройства</string>
     <string name="YopgramDeviceNameInfo">Имя устройства, передаваемое Telegram для всех аккаунтов. После изменения перезапустите yopgram. Оставьте поле пустым или нажмите «Сбросить», чтобы использовать настоящее имя. Системное имя в Android не меняется.</string>
     <string name="YopgramRestartRequired">Перезапустите yopgram, чтобы применить изменения.</string>
+    <string name="YopgramUpdates">Обновления приложения</string>
+    <string name="YopgramInstalledVersion">Установленная версия</string>
+    <string name="YopgramCheckUpdates">Проверить обновления</string>
+    <string name="YopgramCheckingUpdates">Проверка обновлений…</string>
+    <string name="YopgramInstallUpdate">Скачать и установить обновление</string>
+    <string name="YopgramDownloadingUpdate">Скачивание обновления…</string>
+    <string name="YopgramUpdatesInfo">Проверка новых версий yopgram на GitHub. Обновление устанавливается поверх приложения после подтверждения Android. Аккаунты и переписки сохраняются.</string>
+    <string name="YopgramUpdatesNotPublished">Обновления yopgram ещё не опубликованы. Попробуйте после завершения сборки.</string>
+    <string name="YopgramUpdateFailed">Не удалось проверить, скачать или открыть обновление. Проверьте подключение и попробуйте снова.</string>
+    <string name="YopgramUpdateInvalid">Файл обновления повреждён или скачан не полностью. Проверьте обновления и скачайте его заново.</string>
+    <string name="YopgramUpdateIncompatible">Обновление не поддерживает вашу версию Android или архитектуру устройства.</string>
+    <string name="YopgramUpdateSignatureMismatch">Обновление подписано другим ключом и не может заменить установленную версию.</string>
+    <string name="YopgramUpdateInstallPermission">Разрешите yopgram устанавливать обновления в настройках Android, затем вернитесь для продолжения установки.</string>
 </resources>

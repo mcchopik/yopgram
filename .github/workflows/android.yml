@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-${{ github.ref }}
@@ -49,19 +49,25 @@ jobs:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
         run: python3 tools/configure_telegram_api.py
+      - name: Test APK update metadata checks
+        run: python3 -B -m unittest discover -s tools -p 'test_*.py'
       - name: Build yopgram for ARM devices
         run: >-
-          bash ./gradlew :TMessagesProj_App:assembleAfatDebug
+          bash ./gradlew :TMessagesProj:compileDebugJavaWithJavac
+          :TMessagesProj_App:assembleAfatDebug
           :TMessagesProj_App:collectAfatDebugApk
           --init-script tools/ci-repositories.gradle
           -Pandroid.injected.build.abi=${{ matrix.abi }}
           -Pandroid.injected.testOnly=false
+          -PAPP_VERSION_CODE=$((7407 + GITHUB_RUN_NUMBER))
+          -PAPP_VERSION_NAME=13.4.4-yopgram.${{ github.run_number }}
           --no-daemon --max-workers=2
           '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'
       - name: Verify APK
         run: |
           test -s TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
-          python3 tools/verify_apk.py TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
+          python3 tools/verify_apk.py TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk --metadata update.json --tag "build-${GITHUB_RUN_NUMBER}" --expected-version-code "$(((7407 + GITHUB_RUN_NUMBER) * 10 + 9))"
           sha256sum TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -70,3 +76,15 @@ jobs:
           path: TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish app update
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_RUN_NUMBER}"
+          apk="TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$apk" update.json --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$apk" update.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "yopgram ${GITHUB_RUN_NUMBER}" --generate-notes --latest
+          fi

@@ -12145,4 +12145,17 @@
     <string name="YopgramDeviceName">Device name</string>
     <string name="YopgramDeviceNameInfo">The device name sent to Telegram for all accounts. Restart yopgram after changing it. Leave blank or tap Reset to use the real device name. This does not change the Android system name.</string>
     <string name="YopgramRestartRequired">Restart yopgram to apply these changes.</string>
+    <string name="YopgramUpdates">App updates</string>
+    <string name="YopgramInstalledVersion">Installed version</string>
+    <string name="YopgramCheckUpdates">Check for updates</string>
+    <string name="YopgramCheckingUpdates">Checking for updates…</string>
+    <string name="YopgramInstallUpdate">Download and install update</string>
+    <string name="YopgramDownloadingUpdate">Downloading update…</string>
+    <string name="YopgramUpdatesInfo">Checks yopgram releases on GitHub. Updates are installed over the current app after Android asks for confirmation. Your accounts and chats are kept.</string>
+    <string name="YopgramUpdatesNotPublished">No yopgram update has been published yet. Try again after the build finishes.</string>
+    <string name="YopgramUpdateFailed">Could not check, download or open the update. Check your connection and try again.</string>
+    <string name="YopgramUpdateInvalid">The update file is invalid or incomplete. Check for updates and download it again.</string>
+    <string name="YopgramUpdateIncompatible">This update does not support your Android version or device architecture.</string>
+    <string name="YopgramUpdateSignatureMismatch">The update was signed with a different key and cannot replace this installation.</string>
+    <string name="YopgramUpdateInstallPermission">Allow yopgram to install updates in Android settings, then return to continue installation.</string>
 </resources>
