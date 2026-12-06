@@ -13567,8 +13567,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private void showItemOptions() {
         ItemOptions io = ItemOptions.makeOptions(this, optionsItem);
-        io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
-        io.setDimAlpha(0x08);
+        io.setBlur(true);
+        io.setMenuGlassRadius(dp(22));
+        io.setMenuGlassShadowAlpha(0.5f);
+        io.setSmoothAnimation(true);
+        io.translate(0, -dp(4));
+        io.setDimAlpha(0x18);
 
         final Activity activity = getParentActivity();
         final LaunchActivity launchActivity;
@@ -13605,7 +13609,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 });
             }
             io.show();
-            io.setTranslationY(-dp(64));
             return;
         }
 
@@ -13613,7 +13616,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             io.add(R.drawable.msg_customize, getString(R.string.ArchiveSettings), () -> presentFragment(new ArchiveSettingsActivity()));
             io.add(R.drawable.msg_help, getString(R.string.HowDoesItWork), this::showArchiveHelp);
             io.show();
-            io.setTranslationY(-dp(64));
             return;
         }
 
@@ -13714,6 +13716,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             });
         }
 
+        io.add(R.drawable.msg_settings_old, getString(R.string.YopgramSettings), () -> presentFragment(new YopgramSettingsActivity()));
+
         if (proxyMenuSubItem != null) {
             ThemeBind.textColor(proxyMenuSubItem.subtextView, Theme.key_groupcreate_sectionText, getResourceProvider());
             proxyMenuSubItem.setOnClickListener(v -> {
@@ -13736,7 +13740,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         io.show();
-        io.setTranslationY(-dp(64));
     }
 
     @Override

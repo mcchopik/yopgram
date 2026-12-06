@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">yopgram</string>
+    <string name="AppName">Yopgram</string>
     <string name="AppNameBeta">yopgram</string>
     <string name="LanguageName">Deutsch</string>
     <string name="English">Englisch</string>
@@ -1375,4 +1375,39 @@
     <string name="RemindTodayAt">\'Heute um\' HH:mm \'erinnern\'</string>
     <string name="RemindDayAt">\'Am\' d MMM \'um\' HH:mm \'erinnern\'</string>
     <string name="RemindDayYearAt">\'Am\' d\'.\' MMM yyyy \'um\' HH:mm \'erinnern\'</string>
+    <string name="YopgramSettings">Yopgram</string>
+    <string name="YopgramSettingsInfo">Darstellung, Datenschutz, Chats, Gerätename und Updates. Die Einstellungen gelten für alle Konten.</string>
+    <string name="YopgramAppearance">Darstellung</string>
+    <string name="YopgramScrollAnimations">Yougram-Animationen</string>
+    <string name="YopgramScrollAnimationsInfo">Federndes Skalieren und Verschieben in Listen. Die Animationseinstellungen des Systems werden beachtet.</string>
+    <string name="YopgramFullEffects">Maximale visuelle Effekte</string>
+    <string name="YopgramFullEffectsInfo">Hochwertige Unschärfe, Liquid Glass und Avatar-Tropfen unabhängig von der Geräteklasse. Erhöht den Akkuverbrauch. Manche Effekte benötigen eine neuere Android-Version. Danach Yopgram neu starten.</string>
+    <string name="YopgramDeviceName">Gerätename</string>
+    <string name="YopgramDeviceNameInfo">Gerätename, der für alle Konten an Telegram gesendet wird. Danach Yopgram neu starten. Leer lassen oder zurücksetzen, um den echten Namen zu verwenden. Der Android-Gerätename bleibt unverändert.</string>
+    <string name="YopgramRestartRequired">Yopgram neu starten, um die Änderungen anzuwenden.</string>
+    <string name="YopgramUpdates">App-Updates</string>
+    <string name="YopgramInstalledVersion">Installierte Version</string>
+    <string name="YopgramCheckUpdates">Nach Updates suchen</string>
+    <string name="YopgramCheckingUpdates">Suche nach Updates…</string>
+    <string name="YopgramInstallUpdate">Update herunterladen und installieren</string>
+    <string name="YopgramDownloadingUpdate">Update wird heruntergeladen…</string>
+    <string name="YopgramUpdatesInfo">Prüft Yopgram-Versionen auf GitHub. Updates werden nach der Bestätigung durch Android über die vorhandene App installiert. Konten und Chats bleiben erhalten.</string>
+    <string name="YopgramUpdatesNotPublished">Noch kein Update veröffentlicht. Nach Abschluss des Builds erneut versuchen.</string>
+    <string name="YopgramUpdateFailed">Update konnte nicht geprüft, geladen oder geöffnet werden. Verbindung prüfen und erneut versuchen.</string>
+    <string name="YopgramUpdateInvalid">Die Updatedatei ist ungültig oder unvollständig. Erneut nach Updates suchen und herunterladen.</string>
+    <string name="YopgramUpdateIncompatible">Dieses Update unterstützt die Android-Version oder Architektur dieses Geräts nicht.</string>
+    <string name="YopgramUpdateSignatureMismatch">Das Update wurde mit einem anderen Schlüssel signiert und kann diese Installation nicht ersetzen.</string>
+    <string name="YopgramUpdateInstallPermission">Yopgram in den Android-Einstellungen die Installation von Updates erlauben und dann zurückkehren.</string>
+    <string name="YopgramOriginalNames">Ursprüngliche Namen</string>
+    <string name="YopgramOriginalNamesInfo">Die ursprünglichen Telegram-Namen in der Oberfläche anzeigen. Danach Yopgram neu starten.</string>
+    <string name="YopgramHidePhone">Telefonnummern verbergen</string>
+    <string name="YopgramHidePhoneInfo">Den mittleren Teil von Telefonnummern in Profilen und Einstellungen mit einem Spoiler verdecken. Ländervorwahl und letzte zwei Ziffern bleiben sichtbar. Antippen zeigt die Nummer 5 Sekunden lang. Ändert nur die Anzeige auf diesem Gerät.</string>
+    <string name="YopgramSmoothMenus">Flüssige Menüs</string>
+    <string name="YopgramSmoothMenusInfo">Sanftes Skalieren und Ausblenden beim Öffnen und Schließen des Hauptmenüs.</string>
+    <string name="YopgramAvatarDrop">Avatar-Tropfen</string>
+    <string name="YopgramAvatarDropInfo">Den Avatar sanft mit dem Kameraausschnitt verschmelzen, auch bei seitlichen Ausschnitten. Ausschalten für einfaches Ausblenden.</string>
+    <string name="YopgramShowSeconds">Uhrzeit mit Sekunden</string>
+    <string name="YopgramShowSecondsInfo">Sekunden bei Nachrichten anzeigen. Yopgram neu starten, um bereits geöffnete Nachrichten zu aktualisieren.</string>
+    <string name="YopgramExactCounts">Genaue Zähler</string>
+    <string name="YopgramExactCountsInfo">Vollständige Zahlen statt K- und M-Abkürzungen. Yopgram neu starten, um bestehende Zähler zu aktualisieren.</string>
 </resources>

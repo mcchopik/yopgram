@@ -182,7 +182,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     private FrameLayout cameraBackground;
     private ImageView cameraImageView;
     private TextView titleView;
-    private TextView subtitleView;
+    private org.telegram.ui.Components.spoilers.SpoilersTextView subtitleView;
     private TextView versionView;
     public boolean hasMainTabs;
 
@@ -449,7 +449,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         titleView.setEllipsize(TextUtils.TruncateAt.END);
         topView.addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 16, 138.333f - 12, 16, 0));
 
-        subtitleView = new TextView(context);
+        subtitleView = new org.telegram.ui.Components.spoilers.SpoilersTextView(context);
+        subtitleView.setOnClickListener(v -> subtitleView.reveal());
         subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         subtitleView.setGravity(Gravity.CENTER);
         subtitleView.setSingleLine();
@@ -528,9 +529,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         avatarDrawable.setInfo(user);
         avatarView.setForUserOrChat(user, avatarDrawable);
         titleView.setText(UserObject.getUserName(user));
-        final StringBuilder sb = new StringBuilder();
+        final SpannableStringBuilder sb = new SpannableStringBuilder();
         if (user != null) {
-            sb.append(PhoneFormat.getInstance().format("+" + user.phone));
+            sb.append(org.telegram.messenger.YopgramPhone.protect(PhoneFormat.getInstance().format("+" + user.phone)));
         }
         final String username = UserObject.getPublicUsername(user);
         if (username != null) {
@@ -609,6 +610,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     @Override
     public void onResume() {
         super.onResume();
+        setInfo();
         if (listView.adapter != null) {
             listView.adapter.update(false);
         }
@@ -657,7 +659,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         final float size = dp(90);
         final float scale = AndroidUtilities.lerp(dp(avatarGooey.getHiddenAvatarSizeDp()), size, shown) / size * avatarTouchView.getScaleX();
-        final float translationX = avatarGooey.getWidth() / 2f - size * scale / 2f;
+        final float centerX = AndroidUtilities.lerp(avatarGooey.getHiddenAvatarCenterX(avatarGooey.getWidth() / 2f), avatarGooey.getWidth() / 2f, shown);
+        final float translationX = centerX - size * scale / 2f;
         if (centerY == avatarHideCenterY && scale == avatarHideScale && shown == avatarHideShown && alpha == avatarGooey.getAlpha() && translationX == avatarContainer.getTranslationX()) {
             return; // called on each draw: no invalidation without changes
         }
@@ -754,7 +757,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         } else if (suggestions.contains("VALIDATE_PHONE_NUMBER") && getUserConfig().getCurrentUser() != null) {
             items.add(SuggestionCell.Factory.of(
-                formatString(R.string.CheckPhoneNumber, PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone)),
+                org.telegram.messenger.YopgramPhone.protectInText(
+                        formatString(R.string.CheckPhoneNumber, PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone)),
+                        PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone)),
                 replaceSingleTag(getString(R.string.CheckPhoneNumberInfo), () -> {
                     Browser.openUrl(getContext(), getString(R.string.CheckPhoneNumberLearnMoreUrl));
                 }),
@@ -1288,7 +1293,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         private final LinearLayout textLayout;
         private final TextView titleView;
         private final TextView subtitleView;
-        private final TextView valueView;
+        private final org.telegram.ui.Components.spoilers.SpoilersTextView valueView;
         private final boolean mini;
         private boolean hasBackground = true;
 
@@ -1321,7 +1326,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
             textLayout.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 0));
 
-            valueView = new TextView(context);
+            valueView = new org.telegram.ui.Components.spoilers.SpoilersTextView(context);
             valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
             if (LocaleController.isRTL) {
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 20, 0, 0, 0));
@@ -1374,6 +1379,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         public void setValue(CharSequence value) {
             valueView.setVisibility(!TextUtils.isEmpty(value) ? View.VISIBLE : View.GONE);
             valueView.setText(value);
+        }
+
+        public boolean isValueSpoilerRevealed() {
+            return valueView.areSpoilersRevealed();
+        }
+
+        public void revealValueSpoiler() {
+            valueView.reveal();
         }
 
         @Override
@@ -1487,7 +1500,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         private final Theme.ResourcesProvider resourcesProvider;
         private LinkSpanDrawable.LinksTextView titleView;
-        private LinkSpanDrawable.LinksTextView textView;
+        private org.telegram.ui.Components.spoilers.SpoilersTextView textView;
         private ButtonWithCounterView no, yes;
 
         public SuggestionCell(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -1500,7 +1513,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             titleView.setGravity(Gravity.CENTER);
             addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP, 32, 20, 32, 0));
 
-            textView = TextHelper.makeLinkTextView(context, 13, Theme.key_windowBackgroundWhiteBlackText, false, resourcesProvider);
+            textView = new org.telegram.ui.Components.spoilers.SpoilersTextView(context, resourcesProvider);
+            textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+            ThemeBind.textColor(textView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
             textView.setGravity(Gravity.CENTER);
             addView(textView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP, 32, 9.33f, 32, 0));
 

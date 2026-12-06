@@ -41,6 +41,10 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private static final int CHECK_UPDATES = 4;
     private static final int INSTALL_UPDATE = 5;
     private static final int INSTALL_PERMISSION = 701;
+    private static final int APPEARANCE = 100, PRIVACY = 101, CHATS = 102, DEVICE = 103, UPDATES = 104;
+    private static final int ORIGINAL_NAMES = 6, HIDE_PHONE = 7, SMOOTH_MENUS = 8,
+            AVATAR_DROP = 9, SHOW_SECONDS = 10, EXACT_COUNTS = 11;
+    private final int section;
     private YopgramUpdater.Update availableUpdate;
     private Thread updateThread;
     private File downloadedUpdate;
@@ -55,7 +59,13 @@ public class YopgramSettingsActivity extends UniversalFragment {
     }
 
     public YopgramSettingsActivity(boolean checkUpdatesOnOpen) {
+        this.section = checkUpdatesOnOpen ? UPDATES : 0;
         this.checkUpdatesOnOpen = checkUpdatesOnOpen;
+    }
+
+    private YopgramSettingsActivity(int section) {
+        this.section = section;
+        this.checkUpdatesOnOpen = false;
     }
 
     @Override
@@ -82,11 +92,34 @@ public class YopgramSettingsActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return getString(R.string.YopgramSettings);
+        return getString(section == APPEARANCE ? R.string.YopgramAppearance
+                : section == PRIVACY ? R.string.PrivacySettings
+                : section == CHATS ? R.string.ChatSettings
+                : section == DEVICE ? R.string.YopgramDeviceName
+                : section == UPDATES ? R.string.YopgramUpdates : R.string.YopgramSettings);
     }
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        if (section == 0) {
+            items.add(UItem.asButton(APPEARANCE, getString(R.string.YopgramAppearance)));
+            items.add(UItem.asButton(PRIVACY, getString(R.string.PrivacySettings)));
+            items.add(UItem.asButton(CHATS, getString(R.string.ChatSettings)));
+            items.add(UItem.asButton(DEVICE, getString(R.string.YopgramDeviceName)));
+            items.add(UItem.asButton(UPDATES, getString(R.string.YopgramUpdates)));
+            items.add(UItem.asShadow(getString(R.string.YopgramSettingsInfo)));
+            return;
+        }
+        if (section == PRIVACY) {
+            addOption(items, HIDE_PHONE, R.string.YopgramHidePhone, R.string.YopgramHidePhoneInfo, YopgramConfig.Option.HIDE_PHONE);
+            return;
+        }
+        if (section == CHATS) {
+            addOption(items, SHOW_SECONDS, R.string.YopgramShowSeconds, R.string.YopgramShowSecondsInfo, YopgramConfig.Option.SHOW_SECONDS);
+            addOption(items, EXACT_COUNTS, R.string.YopgramExactCounts, R.string.YopgramExactCountsInfo, YopgramConfig.Option.EXACT_COUNTS);
+            return;
+        }
+        if (section == APPEARANCE) {
         items.add(UItem.asHeader(getString(R.string.YopgramAppearance)));
         items.add(UItem.asCheck(SCROLL_ANIMATIONS, getString(R.string.YopgramScrollAnimations))
                 .setChecked(YopgramConfig.areScrollAnimationsEnabled()));
@@ -94,12 +127,18 @@ public class YopgramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(FULL_EFFECTS, getString(R.string.YopgramFullEffects))
                 .setChecked(YopgramConfig.isFullEffectsEnabled()));
         items.add(UItem.asShadow(getString(R.string.YopgramFullEffectsInfo)));
-
+            addOption(items, SMOOTH_MENUS, R.string.YopgramSmoothMenus, R.string.YopgramSmoothMenusInfo, YopgramConfig.Option.SMOOTH_MENUS);
+            addOption(items, AVATAR_DROP, R.string.YopgramAvatarDrop, R.string.YopgramAvatarDropInfo, YopgramConfig.Option.AVATAR_DROP);
+            addOption(items, ORIGINAL_NAMES, R.string.YopgramOriginalNames, R.string.YopgramOriginalNamesInfo, YopgramConfig.Option.ORIGINAL_NAMES);
+            return;
+        }
+        if (section == DEVICE) {
         String name = YopgramConfig.getDeviceName();
         items.add(UItem.asButton(DEVICE_NAME, getString(R.string.YopgramDeviceName),
                 name.isEmpty() ? YopgramConfig.getSystemDeviceName() : name));
         items.add(UItem.asShadow(getString(R.string.YopgramDeviceNameInfo)));
-
+            return;
+        }
         items.add(UItem.asHeader(getString(R.string.YopgramUpdates)));
         items.add(UItem.asButton(0, getString(R.string.YopgramInstalledVersion), YopgramUpdater.installedVersion()));
         items.add(UItem.asButton(CHECK_UPDATES, getString(checkingUpdate
@@ -112,9 +151,27 @@ public class YopgramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YopgramUpdatesInfo)));
     }
 
+    private void addOption(ArrayList<UItem> items, int id, int title, int description, YopgramConfig.Option option) {
+        items.add(UItem.asCheck(id, getString(title)).setChecked(YopgramConfig.isEnabled(option)));
+        items.add(UItem.asShadow(getString(description)));
+    }
+
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case APPEARANCE: case PRIVACY: case CHATS: case DEVICE: case UPDATES:
+                presentFragment(new YopgramSettingsActivity(item.id));
+                break;
+            case ORIGINAL_NAMES: case HIDE_PHONE: case SMOOTH_MENUS: case AVATAR_DROP: case SHOW_SECONDS: case EXACT_COUNTS:
+                YopgramConfig.Option option = item.id == ORIGINAL_NAMES ? YopgramConfig.Option.ORIGINAL_NAMES
+                        : item.id == HIDE_PHONE ? YopgramConfig.Option.HIDE_PHONE
+                        : item.id == SMOOTH_MENUS ? YopgramConfig.Option.SMOOTH_MENUS
+                        : item.id == AVATAR_DROP ? YopgramConfig.Option.AVATAR_DROP
+                        : item.id == SHOW_SECONDS ? YopgramConfig.Option.SHOW_SECONDS : YopgramConfig.Option.EXACT_COUNTS;
+                YopgramConfig.toggle(option);
+                updateRows();
+                if (item.id == ORIGINAL_NAMES || item.id == AVATAR_DROP || item.id == SHOW_SECONDS || item.id == EXACT_COUNTS) showRestartHint();
+                break;
             case SCROLL_ANIMATIONS:
                 YopgramConfig.setScrollAnimationsEnabled(!YopgramConfig.areScrollAnimationsEnabled());
                 listView.adapter.update(true);

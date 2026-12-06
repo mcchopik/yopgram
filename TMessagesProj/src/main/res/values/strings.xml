@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">yopgram</string>
+    <string name="AppName">Yopgram</string>
     <string name="AppNameBeta">yopgram</string>
     <string name="LanguageName">English</string>
     <string name="English">English</string>
@@ -12135,8 +12135,8 @@
     <string name="AdsInfoCompactLaunchTitle">Easy to Launch</string>
     <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
     <string name="AdsInfoCompactButton">Launch your Ad</string>
-    <string name="YopgramSettings">yopgram</string>
-    <string name="YopgramSettingsInfo">Animations, visual effects and device name</string>
+    <string name="YopgramSettings">Yopgram</string>
+    <string name="YopgramSettingsInfo">Appearance, privacy, chats, device name and updates. Settings apply to all accounts.</string>
     <string name="YopgramAppearance">Appearance</string>
     <string name="YopgramScrollAnimations">Yougram animations</string>
     <string name="YopgramScrollAnimationsInfo">Spring scale and slide animations for scrolling lists throughout the interface. System animation settings are respected.</string>
@@ -12158,4 +12158,16 @@
     <string name="YopgramUpdateIncompatible">This update does not support your Android version or device architecture.</string>
     <string name="YopgramUpdateSignatureMismatch">The update was signed with a different key and cannot replace this installation.</string>
     <string name="YopgramUpdateInstallPermission">Allow yopgram to install updates in Android settings, then return to continue installation.</string>
+    <string name="YopgramOriginalNames">Original names</string>
+    <string name="YopgramOriginalNamesInfo">Show the original Telegram names in the interface. Restart Yopgram after changing this setting.</string>
+    <string name="YopgramHidePhone">Hide phone numbers</string>
+    <string name="YopgramHidePhoneInfo">Cover the middle of phone numbers with a spoiler in profiles and settings. The country code and last two digits remain visible. Tap to reveal for 5 seconds. This only changes what is shown on this device.</string>
+    <string name="YopgramSmoothMenus">Smooth menus</string>
+    <string name="YopgramSmoothMenusInfo">Soft scaling and fading when opening and closing the main menu.</string>
+    <string name="YopgramAvatarDrop">Avatar drop</string>
+    <string name="YopgramAvatarDropInfo">Smoothly merge the avatar into the camera cutout, including side cutouts. Turn off for a simple fade.</string>
+    <string name="YopgramShowSeconds">Time with seconds</string>
+    <string name="YopgramShowSecondsInfo">Show seconds in message times. Restart Yopgram to refresh existing messages.</string>
+    <string name="YopgramExactCounts">Exact counters</string>
+    <string name="YopgramExactCountsInfo">Show full numbers instead of K and M abbreviations. Restart Yopgram to refresh existing counters.</string>
 </resources>

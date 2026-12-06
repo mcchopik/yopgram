@@ -32,6 +32,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.NotchInfoUtils;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.YopgramConfig;
 
 public class ProfileGooeyView extends FrameLayout {
     private static final float AVATAR_SIZE_DP = 100;
@@ -91,18 +92,22 @@ public class ProfileGooeyView extends FrameLayout {
 
     /** Size of a hiding avatar, dp, when it has gone into the camera cutout. */
     public float getHiddenAvatarSizeDp() {
-        if (notchInfo != null && notchInfo.isLikelyCircle) {
-            return 0.5f * notchInfo.bounds.width() / AndroidUtilities.density;
+        if (notchInfo != null) {
+            return 0.5f * Math.min(notchInfo.bounds.width(), notchInfo.bounds.height()) / AndroidUtilities.density;
         }
         return 24f;
     }
 
     /** Y of the center of a round camera cutout, where a hiding avatar goes; {@code fallback} without one. */
     public float getHiddenAvatarCenterY(float fallback) {
-        if (notchInfo != null && notchInfo.isLikelyCircle) {
+        if (notchInfo != null) {
             return notchInfo.bounds.centerY();
         }
         return fallback;
+    }
+
+    public float getHiddenAvatarCenterX(float fallback) {
+        return notchInfo != null ? notchInfo.bounds.centerX() : fallback;
     }
 
     /**
@@ -110,9 +115,11 @@ public class ProfileGooeyView extends FrameLayout {
      * 0 shown, 1 gone. The caller moves and scales the avatar towards the cutout.
      */
     public void setHideProgress(float progress) {
+        progress = MathUtils.clamp(progress, 0f, 1f);
         setPullProgress(progress);
-        setBlurIntensity(Math.min((MathUtils.clamp(progress, 0.2f, 0.7f) - 0.2f) / 0.5f, 0.75f));
-        setGooeyEnabled(progress > 0 && progress < 1);
+        float blur = MathUtils.clamp((progress - 0.4f) / 0.6f, 0f, 1f);
+        setBlurIntensity(0.45f * blur * blur * (3f - 2f * blur));
+        setGooeyEnabled(YopgramConfig.isEnabled(YopgramConfig.Option.AVATAR_DROP) && progress > 0 && progress < 1);
         setVisibility(progress >= 1.0f ? View.GONE : View.VISIBLE);
     }
 
@@ -145,7 +152,7 @@ public class ProfileGooeyView extends FrameLayout {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         notchInfo = NotchInfoUtils.getInfo(getContext());
-        if (notchInfo != null && (notchInfo.gravity != Gravity.CENTER) || getWidth() > getHeight()) {
+        if (getWidth() > getHeight()) {
             notchInfo = null;
         }
 
@@ -155,7 +162,12 @@ public class ProfileGooeyView extends FrameLayout {
     @Override
     public void draw(@NonNull Canvas canvas) {
         if (!enabled) {
+            int save = canvas.save();
+            if (!YopgramConfig.isEnabled(YopgramConfig.Option.AVATAR_DROP) && pullProgress > 0) {
+                canvas.saveLayerAlpha(0, 0, getWidth(), getHeight(), (int) (255 * (1f - MathUtils.clamp(pullProgress, 0f, 1f))));
+            }
             super.draw(canvas);
+            canvas.restoreToCount(save);
             return;
         }
         impl.draw(c -> {
@@ -213,9 +225,12 @@ public class ProfileGooeyView extends FrameLayout {
         public void draw(Drawer drawer, Canvas canvas) {
             if (bitmap == null || bitmap.isRecycled()) return;
 
-            final float v = (MathUtils.clamp(blurIntensity, 0.2f, 0.3f) - 0.2f) / (0.3f - 0.2f);
+            final float fade = MathUtils.clamp((pullProgress - 0.65f) / 0.35f, 0f, 1f);
+            final float v = fade * fade * (3f - 2f * fade);
             final int alpha = (int) ((1f - v) * 0xFF);
-            final float optimizedOffsetX = (getWidth() - optimizedW) / 2f;
+            final View child = getChildCount() > 0 ? getChildAt(0) : null;
+            final float childCenter = child != null ? child.getX() + child.getWidth() * child.getScaleX() / 2f : getWidth() / 2f;
+            final float optimizedOffsetX = MathUtils.clamp(childCenter - optimizedW / 2f, 0, Math.max(0, getWidth() - optimizedW));
 
             // Offset everything for black bar
             canvas.save();
@@ -328,6 +343,10 @@ public class ProfileGooeyView extends FrameLayout {
         @Override
         public void draw(Drawer drawer, @NonNull Canvas canvas) {
             if (!canvas.isHardwareAccelerated()) {
+                canvas.save();
+                canvas.translate(0, -dp(BLACK_KING_BAR));
+                drawer.draw(canvas);
+                canvas.restore();
                 return;
             }
             Canvas c;
@@ -369,7 +388,7 @@ public class ProfileGooeyView extends FrameLayout {
             // Record everything into buffer
             c = node.beginRecording();
             c.translate(-left, -top);
-            final int imageAlphaNoClamp = (int) ((1f - ilerp(pullProgress, 0.5f, 1.0f)) * 255);
+            final int imageAlphaNoClamp = (int) ((1f - ilerp(pullProgress, 0.65f, 1.0f)) * 255);
             final int imageAlpha = MathUtils.clamp(imageAlphaNoClamp, 0, 255);
             drawer.draw(c);
             node.endRecording();

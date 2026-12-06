@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">yopgram</string>
+    <string name="AppName">Yopgram</string>
     <string name="AppNameBeta">yopgram</string>
     <string name="LanguageName">한국어</string>
     <string name="English">영어</string>
@@ -1136,4 +1136,39 @@
     <string name="RemindDayAt">MMM d HH:mm\'에 알리기\'</string>
     <string name="RemindDayYearAt">yyyy\'년\' M\'월\' d\'일\' HH:mm\'에 알림\'</string>
     <string name="BotsMenuTitle">메뉴</string>
+    <string name="YopgramSettings">Yopgram</string>
+    <string name="YopgramSettingsInfo">화면, 개인정보, 채팅, 기기 이름 및 업데이트 설정입니다. 모든 계정에 적용됩니다.</string>
+    <string name="YopgramAppearance">화면 설정</string>
+    <string name="YopgramScrollAnimations">Yougram 애니메이션</string>
+    <string name="YopgramScrollAnimationsInfo">목록에 탄력적인 크기 조절 및 이동 효과를 적용합니다. 시스템 애니메이션 설정을 따릅니다.</string>
+    <string name="YopgramFullEffects">최대 시각 효과</string>
+    <string name="YopgramFullEffectsInfo">기기 등급과 관계없이 고품질 흐림, Liquid Glass 및 물방울 효과를 사용합니다. 배터리를 더 소모합니다. 일부 효과는 최신 Android가 필요합니다. 변경 후 Yopgram을 다시 시작하세요.</string>
+    <string name="YopgramDeviceName">기기 이름</string>
+    <string name="YopgramDeviceNameInfo">모든 계정에서 Telegram에 전달할 기기 이름입니다. 변경 후 Yopgram을 다시 시작하세요. 비우거나 초기화하면 실제 이름을 사용합니다. Android 기기 이름은 바뀌지 않습니다.</string>
+    <string name="YopgramRestartRequired">변경 사항을 적용하려면 Yopgram을 다시 시작하세요.</string>
+    <string name="YopgramUpdates">앱 업데이트</string>
+    <string name="YopgramInstalledVersion">설치된 버전</string>
+    <string name="YopgramCheckUpdates">업데이트 확인</string>
+    <string name="YopgramCheckingUpdates">업데이트 확인 중…</string>
+    <string name="YopgramInstallUpdate">업데이트 다운로드 및 설치</string>
+    <string name="YopgramDownloadingUpdate">업데이트 다운로드 중…</string>
+    <string name="YopgramUpdatesInfo">GitHub에서 Yopgram 버전을 확인합니다. Android에서 승인하면 기존 앱 위에 설치됩니다. 계정과 대화는 유지됩니다.</string>
+    <string name="YopgramUpdatesNotPublished">아직 게시된 업데이트가 없습니다. 빌드 완료 후 다시 시도하세요.</string>
+    <string name="YopgramUpdateFailed">업데이트 확인, 다운로드 또는 열기에 실패했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="YopgramUpdateInvalid">업데이트 파일이 잘못되었거나 불완전합니다. 업데이트를 확인하고 다시 다운로드하세요.</string>
+    <string name="YopgramUpdateIncompatible">이 업데이트는 기기의 Android 버전 또는 아키텍처를 지원하지 않습니다.</string>
+    <string name="YopgramUpdateSignatureMismatch">다른 키로 서명된 업데이트이므로 현재 앱을 대체할 수 없습니다.</string>
+    <string name="YopgramUpdateInstallPermission">Android 설정에서 Yopgram의 업데이트 설치를 허용한 다음 돌아와서 계속하세요.</string>
+    <string name="YopgramOriginalNames">원래 이름 사용</string>
+    <string name="YopgramOriginalNamesInfo">화면에 원래 Telegram 이름을 표시합니다. 변경 후 Yopgram을 다시 시작하세요.</string>
+    <string name="YopgramHidePhone">전화번호 숨기기</string>
+    <string name="YopgramHidePhoneInfo">프로필과 설정에서 전화번호 가운데를 스포일러로 가립니다. 국가 코드와 마지막 두 자리는 표시됩니다. 누르면 5초 동안 전체 번호가 보입니다. 이 기기의 표시만 바뀝니다.</string>
+    <string name="YopgramSmoothMenus">부드러운 메뉴</string>
+    <string name="YopgramSmoothMenusInfo">주 메뉴를 열고 닫을 때 부드러운 크기 조절과 페이드 효과를 사용합니다.</string>
+    <string name="YopgramAvatarDrop">물방울 프로필 사진</string>
+    <string name="YopgramAvatarDropInfo">프로필 사진이 카메라 구멍으로 부드럽게 합쳐집니다. 측면 구멍도 지원합니다. 끄면 단순 페이드 효과를 사용합니다.</string>
+    <string name="YopgramShowSeconds">초 단위 시간</string>
+    <string name="YopgramShowSecondsInfo">메시지 시간에 초를 표시합니다. 기존 메시지를 갱신하려면 Yopgram을 다시 시작하세요.</string>
+    <string name="YopgramExactCounts">정확한 숫자</string>
+    <string name="YopgramExactCountsInfo">K와 M으로 줄이지 않고 전체 숫자를 표시합니다. 기존 표시를 갱신하려면 Yopgram을 다시 시작하세요.</string>
 </resources>

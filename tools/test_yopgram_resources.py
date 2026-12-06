@@ -9,7 +9,7 @@ RES = ROOT / "TMessagesProj/src/main/res"
 
 
 class YopgramResourcesTest(unittest.TestCase):
-    def test_yopgram_strings_exist_in_both_languages(self):
+    def test_yopgram_strings_exist_in_every_bundled_language(self):
         source_root = ROOT / "TMessagesProj/src/main/java/org/telegram"
         sources = [
             source_root / "ui/YopgramSettingsActivity.java",
@@ -19,12 +19,20 @@ class YopgramResourcesTest(unittest.TestCase):
         for source in sources:
             required.update(re.findall(r"R\.string\.(Yopgram\w+)", source.read_text(encoding="utf-8")))
         self.assertTrue(required)
-        for directory in ("values", "values-ru"):
-            document = ET.parse(RES / directory / "strings.xml")
+        for path in sorted(RES.glob("values*/strings.xml")):
+            directory = path.parent.name
+            document = ET.parse(path)
             names = [item.get("name") for item in document.getroot().findall("string")]
             for name in required:
                 with self.subTest(language=directory, name=name):
                     self.assertEqual(names.count(name), 1)
+                    value = document.getroot().find(f"string[@name='{name}']")
+                    self.assertTrue("".join(value.itertext()).strip())
+
+    def test_app_name_is_consistent_in_all_languages(self):
+        for path in RES.glob("values*/strings.xml"):
+            with self.subTest(language=path.parent.name):
+                self.assertEqual(ET.parse(path).getroot().find("string[@name='AppName']").text, "Yopgram")
 
     def test_updater_cache_is_available_to_file_provider(self):
         document = ET.parse(RES / "xml/provider_paths.xml")

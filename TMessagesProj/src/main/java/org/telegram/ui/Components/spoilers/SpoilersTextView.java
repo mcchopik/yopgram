@@ -47,6 +47,61 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
     private boolean revealPending;
     private boolean revealInProgress;
     private int revealGeneration;
+    private long spoilersRevealDuration;
+    private final Runnable hideTimedSpoilers = () -> {
+        if (spoilersRevealDuration > 0) setText(getText());
+    };
+
+    public void setSpoilersRevealDuration(long duration) {
+        spoilersRevealDuration = duration;
+        removeCallbacks(hideTimedSpoilers);
+    }
+
+    public boolean areSpoilersRevealed() {
+        return isSpoilersRevealed;
+    }
+
+    private void scheduleSpoilersHide() {
+        removeCallbacks(hideTimedSpoilers);
+        if (spoilersRevealDuration > 0) postDelayed(hideTimedSpoilers, spoilersRevealDuration);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(hideTimedSpoilers);
+        if (spoilersRevealDuration > 0 && (isSpoilersRevealed || revealInProgress)) setText(getText());
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility != VISIBLE && spoilersRevealDuration > 0) {
+            removeCallbacks(hideTimedSpoilers);
+            if (isSpoilersRevealed || revealInProgress) setText(getText());
+        }
+    }
+
+    @Override
+    public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        info.setText(getSpoilersAccessibilityText());
+    }
+
+    public CharSequence getSpoilersAccessibilityText() {
+        if (!isSpoilersRevealed && getText() instanceof Spanned) {
+            Spanned text = (Spanned) getText();
+            StringBuilder masked = new StringBuilder(text);
+            for (org.telegram.ui.Components.TextStyleSpan span : text.getSpans(0, text.length(), org.telegram.ui.Components.TextStyleSpan.class)) {
+                if (!span.isSpoiler()) continue;
+                for (int i = text.getSpanStart(span); i < text.getSpanEnd(span); i++) {
+                    if (Character.isDigit(masked.charAt(i))) masked.setCharAt(i, '•');
+                }
+            }
+            return masked;
+        }
+        return getText();
+    }
     private Path path = new Path();
     public boolean allowClickSpoilers = true;
 
@@ -104,6 +159,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
         if (spoilers.isEmpty()) {
             isSpoilersRevealed = true;
             invalidateSpoilers();
+            scheduleSpoilersHide();
             return;
         }
 
@@ -114,6 +170,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
             revealInProgress = false;
             isSpoilersRevealed = true;
             invalidateSpoilers();
+            scheduleSpoilersHide();
         }));
 
         final float radius = (float) Math.hypot(getWidth(), getHeight());
@@ -214,6 +271,7 @@ public class SpoilersTextView extends TextView implements TextSelectionHelper.Si
 
     @Override
     public void setText(CharSequence text, BufferType type) {
+        if (hideTimedSpoilers != null) removeCallbacks(hideTimedSpoilers);
         revealGeneration++;
         revealPending = false;
         revealInProgress = false;

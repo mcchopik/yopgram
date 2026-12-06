@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">yopgram</string>
+    <string name="AppName">Yopgram</string>
     <string name="AppNameBeta">yopgram</string>
     <string name="LanguageName">Українська</string>
     <string name="English">Англійська</string>
@@ -276,4 +276,39 @@
     <string name="RemindTodayAt">\'Нагадати сьогодні,\' HH:mm</string>
     <string name="RemindDayAt">\'Нагадати\' d MMM\',\' HH:mm</string>
     <string name="RemindDayYearAt">\'Нагадати\' d MMM yyyy\',\' HH:mm</string>
+    <string name="YopgramSettings">Yopgram</string>
+    <string name="YopgramSettingsInfo">Оформлення, приватність, чати, назва пристрою й оновлення. Налаштування спільні для всіх акаунтів.</string>
+    <string name="YopgramAppearance">Оформлення</string>
+    <string name="YopgramScrollAnimations">Анімації Yougram</string>
+    <string name="YopgramScrollAnimationsInfo">Пружне масштабування й зсув елементів списків. Враховуються системні налаштування анімації.</string>
+    <string name="YopgramFullEffects">Максимальні візуальні ефекти</string>
+    <string name="YopgramFullEffectsInfo">Якісне розмиття, Liquid Glass і ефект краплі незалежно від класу пристрою. Збільшує витрати заряду. Деяким ефектам потрібна новіша версія Android. Після зміни перезапустіть Yopgram.</string>
+    <string name="YopgramDeviceName">Назва пристрою</string>
+    <string name="YopgramDeviceNameInfo">Назва пристрою, що надсилається Telegram для всіх акаунтів. Після зміни перезапустіть Yopgram. Залиште порожнім або скиньте, щоб використовувати справжню назву. Системна назва Android не змінюється.</string>
+    <string name="YopgramRestartRequired">Перезапустіть Yopgram, щоб застосувати зміни.</string>
+    <string name="YopgramUpdates">Оновлення застосунку</string>
+    <string name="YopgramInstalledVersion">Встановлена версія</string>
+    <string name="YopgramCheckUpdates">Перевірити оновлення</string>
+    <string name="YopgramCheckingUpdates">Перевірка оновлень…</string>
+    <string name="YopgramInstallUpdate">Завантажити й установити оновлення</string>
+    <string name="YopgramDownloadingUpdate">Завантаження оновлення…</string>
+    <string name="YopgramUpdatesInfo">Перевірка випусків Yopgram на GitHub. Оновлення встановлюється поверх застосунку після підтвердження Android. Акаунти й листування зберігаються.</string>
+    <string name="YopgramUpdatesNotPublished">Оновлення ще не опубліковано. Спробуйте після завершення збирання.</string>
+    <string name="YopgramUpdateFailed">Не вдалося перевірити, завантажити або відкрити оновлення. Перевірте з’єднання й повторіть спробу.</string>
+    <string name="YopgramUpdateInvalid">Файл оновлення пошкоджений або неповний. Перевірте оновлення й завантажте його знову.</string>
+    <string name="YopgramUpdateIncompatible">Оновлення не підтримує вашу версію Android або архітектуру пристрою.</string>
+    <string name="YopgramUpdateSignatureMismatch">Оновлення підписане іншим ключем і не може замінити встановлену версію.</string>
+    <string name="YopgramUpdateInstallPermission">Дозвольте Yopgram установлювати оновлення в налаштуваннях Android і поверніться для продовження.</string>
+    <string name="YopgramOriginalNames">Оригінальні назви</string>
+    <string name="YopgramOriginalNamesInfo">Показувати початкові назви Telegram в інтерфейсі. Після зміни перезапустіть Yopgram.</string>
+    <string name="YopgramHidePhone">Приховувати номери телефонів</string>
+    <string name="YopgramHidePhoneInfo">Приховувати середину номера спойлером у профілях і налаштуваннях. Код країни й останні дві цифри залишаються видимими. Натисніть, щоб відкрити на 5 секунд. Змінюється лише відображення на цьому пристрої.</string>
+    <string name="YopgramSmoothMenus">Плавні меню</string>
+    <string name="YopgramSmoothMenusInfo">М’яке масштабування й згасання головного меню під час відкриття та закриття.</string>
+    <string name="YopgramAvatarDrop">Аватар-крапля</string>
+    <string name="YopgramAvatarDropInfo">Плавне злиття аватара з вирізом камери, зокрема бічним. Вимкніть для звичайного згасання.</string>
+    <string name="YopgramShowSeconds">Час із секундами</string>
+    <string name="YopgramShowSecondsInfo">Показувати секунди в часі повідомлень. Перезапустіть Yopgram для оновлення відкритих повідомлень.</string>
+    <string name="YopgramExactCounts">Точні лічильники</string>
+    <string name="YopgramExactCountsInfo">Повні числа без скорочень K і M. Перезапустіть Yopgram для оновлення відкритих лічильників.</string>
 </resources>

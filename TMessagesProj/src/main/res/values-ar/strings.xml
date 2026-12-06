@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">yopgram</string>
+    <string name="AppName">Yopgram</string>
     <string name="AppNameBeta">yopgram</string>
     <string name="LanguageName">العربية</string>
     <string name="English">الإنجليزية</string>
@@ -1243,4 +1243,39 @@
     <string name="RemindTodayAt">\'ذكّرني اليوم عند\' HH:mm</string>
     <string name="RemindDayAt">\'ذكّرني بتاريخ\' d MMM \'عند\' HH:mm</string>
     <string name="RemindDayYearAt">\'ذكّرني بتاريخ\' d MMM yyyy \'عند\' HH:mm</string>
+    <string name="YopgramSettings">Yopgram</string>
+    <string name="YopgramSettingsInfo">المظهر والخصوصية والمحادثات واسم الجهاز والتحديثات. تسري الإعدادات على جميع الحسابات.</string>
+    <string name="YopgramAppearance">المظهر</string>
+    <string name="YopgramScrollAnimations">حركات Yougram</string>
+    <string name="YopgramScrollAnimationsInfo">تحجيم وتحريك مرن لعناصر القوائم مع احترام إعدادات الحركة في النظام.</string>
+    <string name="YopgramFullEffects">أقصى المؤثرات البصرية</string>
+    <string name="YopgramFullEffectsInfo">تمويه عالي الجودة وLiquid Glass وتأثير القطرة بغض النظر عن فئة الجهاز. يزيد استهلاك البطارية. تتطلب بعض التأثيرات إصدار Android أحدث. أعد تشغيل Yopgram بعد التغيير.</string>
+    <string name="YopgramDeviceName">اسم الجهاز</string>
+    <string name="YopgramDeviceNameInfo">اسم الجهاز المرسل إلى Telegram لجميع الحسابات. أعد تشغيل Yopgram بعد التغيير. اتركه فارغًا أو أعد تعيينه لاستخدام الاسم الحقيقي. لا يتغير اسم الجهاز في Android.</string>
+    <string name="YopgramRestartRequired">أعد تشغيل Yopgram لتطبيق التغييرات.</string>
+    <string name="YopgramUpdates">تحديثات التطبيق</string>
+    <string name="YopgramInstalledVersion">الإصدار المثبت</string>
+    <string name="YopgramCheckUpdates">التحقق من التحديثات</string>
+    <string name="YopgramCheckingUpdates">جارٍ التحقق من التحديثات…</string>
+    <string name="YopgramInstallUpdate">تنزيل التحديث وتثبيته</string>
+    <string name="YopgramDownloadingUpdate">جارٍ تنزيل التحديث…</string>
+    <string name="YopgramUpdatesInfo">التحقق من إصدارات Yopgram على GitHub. تُثبَّت التحديثات فوق التطبيق الحالي بعد موافقة Android مع الاحتفاظ بالحسابات والمحادثات.</string>
+    <string name="YopgramUpdatesNotPublished">لم يُنشر تحديث بعد. حاول مجددًا بعد انتهاء البناء.</string>
+    <string name="YopgramUpdateFailed">تعذر التحقق من التحديث أو تنزيله أو فتحه. تحقق من الاتصال وحاول مجددًا.</string>
+    <string name="YopgramUpdateInvalid">ملف التحديث غير صالح أو غير مكتمل. تحقق من التحديثات ونزّله مجددًا.</string>
+    <string name="YopgramUpdateIncompatible">لا يدعم هذا التحديث إصدار Android أو بنية جهازك.</string>
+    <string name="YopgramUpdateSignatureMismatch">وُقّع التحديث بمفتاح مختلف ولا يمكنه استبدال النسخة المثبتة.</string>
+    <string name="YopgramUpdateInstallPermission">اسمح لتطبيق Yopgram بتثبيت التحديثات في إعدادات Android ثم عُد للمتابعة.</string>
+    <string name="YopgramOriginalNames">الأسماء الأصلية</string>
+    <string name="YopgramOriginalNamesInfo">عرض أسماء Telegram الأصلية في الواجهة. أعد تشغيل Yopgram بعد التغيير.</string>
+    <string name="YopgramHidePhone">إخفاء أرقام الهاتف</string>
+    <string name="YopgramHidePhoneInfo">تغطية وسط الأرقام بمؤثر إخفاء في الملفات الشخصية والإعدادات. يبقى رمز الدولة وآخر رقمين ظاهرين. اضغط لإظهار الرقم لمدة 5 ثوانٍ. يتغير العرض على هذا الجهاز فقط.</string>
+    <string name="YopgramSmoothMenus">قوائم سلسة</string>
+    <string name="YopgramSmoothMenusInfo">تحجيم وتلاشٍ سلسان عند فتح القائمة الرئيسية وإغلاقها.</string>
+    <string name="YopgramAvatarDrop">قطرة الصورة الشخصية</string>
+    <string name="YopgramAvatarDropInfo">دمج الصورة الشخصية بسلاسة مع فتحة الكاميرا، بما فيها الفتحات الجانبية. عطّل الخيار لاستخدام تلاشي بسيط.</string>
+    <string name="YopgramShowSeconds">الوقت بالثواني</string>
+    <string name="YopgramShowSecondsInfo">عرض الثواني في أوقات الرسائل. أعد تشغيل Yopgram لتحديث الرسائل المفتوحة.</string>
+    <string name="YopgramExactCounts">عدادات دقيقة</string>
+    <string name="YopgramExactCountsInfo">عرض الأعداد كاملة دون اختصارات K وM. أعد تشغيل Yopgram لتحديث العدادات المفتوحة.</string>
 </resources>

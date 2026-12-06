@@ -6,6 +6,21 @@ import android.os.Build;
 
 /** App-wide yopgram preferences, shared by all signed-in accounts. */
 public final class YopgramConfig {
+    public enum Option {
+        ORIGINAL_NAMES("original_names", false),
+        HIDE_PHONE("hide_phone", true),
+        SMOOTH_MENUS("smooth_menus", true),
+        AVATAR_DROP("avatar_drop", true),
+        SHOW_SECONDS("show_seconds", false),
+        EXACT_COUNTS("exact_counts", false);
+
+        private final String key;
+        private volatile boolean value;
+        Option(String key, boolean defaultValue) {
+            this.key = key;
+            value = defaultValue;
+        }
+    }
     private static boolean loaded;
     private static boolean scrollAnimations = true;
     private static boolean fullEffects = true;
@@ -25,7 +40,21 @@ public final class YopgramConfig {
         scrollAnimations = preferences.getBoolean("scroll_animations", true);
         fullEffects = preferences.getBoolean("full_effects", true);
         deviceName = preferences.getString("device_name", "");
+        for (Option option : Option.values()) {
+            option.value = preferences.getBoolean(option.key, option.value);
+        }
         loaded = true;
+    }
+
+    public static boolean isEnabled(Option option) {
+        load();
+        return option.value;
+    }
+
+    public static void toggle(Option option) {
+        load();
+        option.value = !option.value;
+        preferences().edit().putBoolean(option.key, option.value).apply();
     }
 
     public static boolean areScrollAnimationsEnabled() {

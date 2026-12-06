@@ -72,6 +72,30 @@ public class ActionBarPopupWindow extends PopupWindow {
     private boolean pauseNotifications;
     private long outEmptyTime = -1;
     private boolean scaleOut;
+    private boolean smoothAnimation;
+
+    public void setSmoothAnimation(boolean enabled) {
+        smoothAnimation = enabled;
+    }
+
+    // exteraGram-inspired eased popup motion; only opted-in menus use this path.
+    private void startSmoothAnimation() {
+        final View content = getContentView();
+        content.setPivotX(content.getMeasuredWidth());
+        content.setPivotY(0);
+        windowAnimatorSet = new AnimatorSet();
+        windowAnimatorSet.playTogether(
+                ObjectAnimator.ofFloat(content, View.SCALE_X, 0.94f, 1f),
+                ObjectAnimator.ofFloat(content, View.SCALE_Y, 0.94f, 1f),
+                ObjectAnimator.ofFloat(content, View.TRANSLATION_Y, -dp(8), 0f),
+                ObjectAnimator.ofFloat(content, View.ALPHA, 0f, 1f));
+        windowAnimatorSet.setDuration(320);
+        windowAnimatorSet.setInterpolator(org.telegram.ui.Components.CubicBezierInterpolator.EASE_OUT_QUINT);
+        windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator animation) { windowAnimatorSet = null; }
+        });
+        windowAnimatorSet.start();
+    }
 
     static {
         Field f = null;
@@ -916,6 +940,10 @@ public class ActionBarPopupWindow extends PopupWindow {
     }
 
     public void startAnimation() {
+        if (smoothAnimation && animationEnabled && windowAnimatorSet == null) {
+            startSmoothAnimation();
+            return;
+        }
         if (animationEnabled) {
             if (windowAnimatorSet != null) {
                 return;
@@ -1057,6 +1085,14 @@ public class ActionBarPopupWindow extends PopupWindow {
             if (outEmptyTime > 0) {
                 windowAnimatorSet.playTogether(ValueAnimator.ofFloat(0, 1f));
                 windowAnimatorSet.setDuration(outEmptyTime);
+            } else if (smoothAnimation) {
+                windowAnimatorSet.playTogether(
+                        ObjectAnimator.ofFloat(viewGroup, View.SCALE_X, 0.94f),
+                        ObjectAnimator.ofFloat(viewGroup, View.SCALE_Y, 0.94f),
+                        ObjectAnimator.ofFloat(viewGroup, View.TRANSLATION_Y, -dp(6)),
+                        ObjectAnimator.ofFloat(viewGroup, View.ALPHA, 0f));
+                windowAnimatorSet.setDuration(180);
+                windowAnimatorSet.setInterpolator(org.telegram.ui.Components.CubicBezierInterpolator.EASE_OUT_QUINT);
             } else if (scaleOut) {
                 windowAnimatorSet.playTogether(
                         ObjectAnimator.ofFloat(viewGroup, View.SCALE_Y, 0.8f),

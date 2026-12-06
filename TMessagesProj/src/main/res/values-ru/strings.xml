@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">yopgram</string>
+    <string name="AppName">Yopgram</string>
     <string name="AppNameBeta">yopgram</string>
     <string name="LanguageName">Русский</string>
     <string name="English">Английский</string>
@@ -263,8 +263,8 @@
     <string name="RemindTodayAt">\'Отправить сегодня в\' HH:mm</string>
     <string name="RemindDayAt">\'Отправить\' d MMM \'в\' HH:mm</string>
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
-    <string name="YopgramSettings">yopgram</string>
-    <string name="YopgramSettingsInfo">Анимации, эффекты и имя устройства</string>
+    <string name="YopgramSettings">Yopgram</string>
+    <string name="YopgramSettingsInfo">Оформление, приватность, чаты, имя устройства и обновления. Настройки общие для всех аккаунтов.</string>
     <string name="YopgramAppearance">Оформление</string>
     <string name="YopgramScrollAnimations">Анимации Yougram</string>
     <string name="YopgramScrollAnimationsInfo">Пружинное появление с масштабированием и сдвигом в списках по всему интерфейсу. Учитываются системные настройки анимации.</string>
@@ -286,4 +286,16 @@
     <string name="YopgramUpdateIncompatible">Обновление не поддерживает вашу версию Android или архитектуру устройства.</string>
     <string name="YopgramUpdateSignatureMismatch">Обновление подписано другим ключом и не может заменить установленную версию.</string>
     <string name="YopgramUpdateInstallPermission">Разрешите yopgram устанавливать обновления в настройках Android, затем вернитесь для продолжения установки.</string>
+    <string name="YopgramOriginalNames">Оригинальные названия</string>
+    <string name="YopgramOriginalNamesInfo">Показывать исходные названия Telegram в интерфейсе. После изменения перезапустите Yopgram.</string>
+    <string name="YopgramHidePhone">Скрывать номера телефонов</string>
+    <string name="YopgramHidePhoneInfo">Прятать середину номера под спойлером в профилях и настройках. Код страны и последние две цифры остаются видны. Нажмите, чтобы открыть номер на 5 секунд. Меняется только отображение на этом устройстве.</string>
+    <string name="YopgramSmoothMenus">Плавные меню</string>
+    <string name="YopgramSmoothMenusInfo">Мягкое масштабирование и затухание при открытии и закрытии главного меню.</string>
+    <string name="YopgramAvatarDrop">Аватар-капля</string>
+    <string name="YopgramAvatarDropInfo">Плавно сливать аватар с вырезом камеры, в том числе боковым. Отключите для обычного затухания.</string>
+    <string name="YopgramShowSeconds">Время с секундами</string>
+    <string name="YopgramShowSecondsInfo">Показывать секунды во времени сообщений. Перезапустите Yopgram, чтобы обновить уже открытые сообщения.</string>
+    <string name="YopgramExactCounts">Точные счётчики</string>
+    <string name="YopgramExactCountsInfo">Полные числа без сокращений K и M. Перезапустите Yopgram, чтобы обновить уже открытые счётчики.</string>
 </resources>

@@ -285,7 +285,7 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     @Override
     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
-        final CharSequence text = textView.getText();
+        final CharSequence text = textView.getSpoilersAccessibilityText();
         final CharSequence valueText = valueTextView.getText();
         if (!TextUtils.isEmpty(text) && !TextUtils.isEmpty(valueText)) {
             info.setText((contentDescriptionValueFirst ? valueText : text) + ": " + (contentDescriptionValueFirst ? text : valueText));

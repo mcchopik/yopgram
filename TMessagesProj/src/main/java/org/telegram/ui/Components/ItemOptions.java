@@ -157,6 +157,12 @@ public class ItemOptions {
 
     private boolean blur;
     private boolean blurForMenu;
+    private boolean smoothAnimation;
+
+    public ItemOptions setSmoothAnimation(boolean enabled) {
+        smoothAnimation = enabled;
+        return this;
+    }
     private boolean longPressSelectionEnabled = true;
 
     public ItemOptions setLongPressSelectionEnabled(boolean enabled) {
@@ -1619,6 +1625,16 @@ public class ItemOptions {
         actionBarPopupWindow.setFocusable(!dontFocus);
         actionBarPopupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         actionBarPopupWindow.setAnimationStyle(R.style.PopupContextAnimation);
+        final boolean smoothPopup = smoothAnimation
+                && org.telegram.messenger.YopgramConfig.isEnabled(org.telegram.messenger.YopgramConfig.Option.SMOOTH_MENUS)
+                && org.telegram.messenger.SharedConfig.animationsEnabled()
+                && !org.telegram.messenger.LiteMode.isPowerSaverApplied()
+                && android.provider.Settings.Global.getFloat(context.getContentResolver(),
+                        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f;
+        if (smoothPopup) {
+            actionBarPopupWindow.setAnimationStyle(0);
+            actionBarPopupWindow.setSmoothAnimation(true);
+        }
         if (menuFollowsMovingScrim && allowMoveScrim) {
             // [NEWS-ADS] One motion with the card: no window animation and no unfolding of the menu (it bounced while the
             // card glided); followMovingScrim fades it in. Its close stays animated (re-enabled once shown).
@@ -1794,6 +1810,7 @@ public class ItemOptions {
             (int) (offsetY = (Y + this.translateY))
         );
         // [NEWS-ADS] Hidden from its first frame until the card settles.
+        if (smoothPopup) actionBarPopupWindow.startAnimation();
         followMovingScrim(dimAnimator != null ? (float) dimAnimator.getAnimatedValue() : 1f, null);
         if (menuFollowsMovingScrim && allowMoveScrim) {
             actionBarPopupWindow.setAnimationEnabled(true);

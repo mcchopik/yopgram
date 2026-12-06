@@ -82,6 +82,9 @@ public class LocaleController {
 
     private volatile FastDateFormat formatterDay;
     public FastDateFormat getFormatterDay() {
+        if (YopgramConfig.isEnabled(YopgramConfig.Option.SHOW_SECONDS)) {
+            return getFormatterDayWithSeconds();
+        }
         if (formatterDay == null) {
             synchronized (this) {
                 if (formatterDay == null) {
@@ -1633,6 +1636,9 @@ public class LocaleController {
     }
 
     public static String formatNumberWithMillion(long count, char symbol) {
+        if (YopgramConfig.isEnabled(YopgramConfig.Option.EXACT_COUNTS)) {
+            return formatNumber(count, symbol);
+        }
         if (count < 1_000_000) {
             return formatNumber(count, symbol);
         }
@@ -2890,6 +2896,10 @@ public class LocaleController {
     }
 
     public static String formatShortNumber(int number, int[] rounded) {
+        if (YopgramConfig.isEnabled(YopgramConfig.Option.EXACT_COUNTS)) {
+            if (rounded != null && rounded.length > 0) rounded[0] = number;
+            return formatNumber(number, ' ');
+        }
         StringBuilder K = new StringBuilder();
         int lastDec = 0;
         int KCount = 0;
@@ -4781,6 +4791,17 @@ public class LocaleController {
 
     @Nullable
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
+        String value = getOriginalStringV2(key, stringRes, fallback);
+        if (stringRes == R.string.YopgramOriginalNames || stringRes == R.string.YopgramOriginalNamesInfo
+                || "YopgramOriginalNames".equals(key) || "YopgramOriginalNamesInfo".equals(key)) return value;
+        if (stringRes == R.string.AppName || "AppName".equals(key)) {
+            return YopgramConfig.isEnabled(YopgramConfig.Option.ORIGINAL_NAMES) ? "Telegram" : "Yopgram";
+        }
+        return YopgramConfig.isEnabled(YopgramConfig.Option.ORIGINAL_NAMES) ? value : YopgramBranding.replace(value);
+    }
+
+    @Nullable
+    private String getOriginalStringV2(String key, @StringRes int stringRes, String fallback) {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 

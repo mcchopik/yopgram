@@ -31,7 +31,7 @@ public class SettingsSuggestionCell extends LinearLayout {
     public final static int TYPE_PASSWORD = 1;
     public final static int TYPE_GRACE = 2;
 
-    private TextView textView;
+    private org.telegram.ui.Components.spoilers.SpoilersTextView textView;
     private TextView detailTextView;
     private TextView yesButton;
     private TextView noButton;
@@ -46,7 +46,7 @@ public class SettingsSuggestionCell extends LinearLayout {
         this.resourcesProvider = resourcesProvider;
         setOrientation(VERTICAL);
 
-        textView = new TextView(context);
+        textView = new org.telegram.ui.Components.spoilers.SpoilersTextView(context, resourcesProvider);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
         textView.setTypeface(AndroidUtilities.bold());
         textView.setEllipsize(TextUtils.TruncateAt.END);
@@ -94,7 +94,8 @@ public class SettingsSuggestionCell extends LinearLayout {
         currentType = type;
         if (type == TYPE_PHONE) {
             final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(UserConfig.getInstance(currentAccount).clientUserId);
-            textView.setText(LocaleController.formatString(R.string.CheckPhoneNumber, PhoneFormat.getInstance().format("+" + user.phone)));
+            String phone = PhoneFormat.getInstance().format("+" + user.phone);
+            textView.setText(org.telegram.messenger.YopgramPhone.protectInText(LocaleController.formatString(R.string.CheckPhoneNumber, phone), phone));
             String text = LocaleController.getString(R.string.CheckPhoneNumberInfo);
             SpannableStringBuilder builder = new SpannableStringBuilder(text);
             int index1 = text.indexOf("**");

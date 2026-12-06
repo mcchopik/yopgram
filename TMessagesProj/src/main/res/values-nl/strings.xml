@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">yopgram</string>
+    <string name="AppName">Yopgram</string>
     <string name="AppNameBeta">yopgram</string>
     <string name="LanguageName">Nederlands</string>
     <string name="English">Engels</string>
@@ -1084,4 +1084,39 @@
     <string name="RemindDayAt">\'Herinner op\' d MMM \'om\' HH:mm</string>
     <string name="RemindDayYearAt">\'Herinner op\' d MMM yyyy \'om\' HH:mm</string>
     <string name="BotsMenuTitle">Menu</string>
+    <string name="YopgramSettings">Yopgram</string>
+    <string name="YopgramSettingsInfo">Weergave, privacy, chats, apparaatnaam en updates. De instellingen gelden voor alle accounts.</string>
+    <string name="YopgramAppearance">Weergave</string>
+    <string name="YopgramScrollAnimations">Yougram-animaties</string>
+    <string name="YopgramScrollAnimationsInfo">Verend schalen en verschuiven in lijsten. Houdt rekening met de animatie-instellingen van het systeem.</string>
+    <string name="YopgramFullEffects">Maximale visuele effecten</string>
+    <string name="YopgramFullEffectsInfo">Hoogwaardige vervaging, Liquid Glass en het druppeleffect ongeacht de apparaatklasse. Verbruikt meer batterij. Sommige effecten vereisen een nieuwere Android-versie. Start Yopgram na wijzigingen opnieuw.</string>
+    <string name="YopgramDeviceName">Apparaatnaam</string>
+    <string name="YopgramDeviceNameInfo">Naam die voor alle accounts naar Telegram wordt gestuurd. Start Yopgram na wijzigingen opnieuw. Laat leeg of herstel om de echte naam te gebruiken. De Android-apparaatnaam verandert niet.</string>
+    <string name="YopgramRestartRequired">Start Yopgram opnieuw om de wijzigingen toe te passen.</string>
+    <string name="YopgramUpdates">App-updates</string>
+    <string name="YopgramInstalledVersion">Geïnstalleerde versie</string>
+    <string name="YopgramCheckUpdates">Zoeken naar updates</string>
+    <string name="YopgramCheckingUpdates">Zoeken naar updates…</string>
+    <string name="YopgramInstallUpdate">Update downloaden en installeren</string>
+    <string name="YopgramDownloadingUpdate">Update downloaden…</string>
+    <string name="YopgramUpdatesInfo">Controleert Yopgram-releases op GitHub. Updates worden na bevestiging door Android over de huidige app geïnstalleerd. Accounts en chats blijven bewaard.</string>
+    <string name="YopgramUpdatesNotPublished">Er is nog geen update gepubliceerd. Probeer het na het bouwen opnieuw.</string>
+    <string name="YopgramUpdateFailed">De update kon niet worden gecontroleerd, gedownload of geopend. Controleer de verbinding en probeer opnieuw.</string>
+    <string name="YopgramUpdateInvalid">Het updatebestand is ongeldig of onvolledig. Zoek naar updates en download opnieuw.</string>
+    <string name="YopgramUpdateIncompatible">Deze update ondersteunt de Android-versie of architectuur van dit apparaat niet.</string>
+    <string name="YopgramUpdateSignatureMismatch">De update is met een andere sleutel ondertekend en kan deze installatie niet vervangen.</string>
+    <string name="YopgramUpdateInstallPermission">Geef Yopgram in de Android-instellingen toestemming om updates te installeren en ga terug om verder te gaan.</string>
+    <string name="YopgramOriginalNames">Oorspronkelijke namen</string>
+    <string name="YopgramOriginalNamesInfo">Toon de oorspronkelijke Telegram-namen in de interface. Start Yopgram daarna opnieuw.</string>
+    <string name="YopgramHidePhone">Telefoonnummers verbergen</string>
+    <string name="YopgramHidePhoneInfo">Bedek het midden van telefoonnummers in profielen en instellingen met een spoiler. Landcode en laatste twee cijfers blijven zichtbaar. Tik om het nummer 5 seconden te tonen. Verandert alleen de weergave op dit apparaat.</string>
+    <string name="YopgramSmoothMenus">Vloeiende menu’s</string>
+    <string name="YopgramSmoothMenusInfo">Soepel schalen en vervagen bij openen en sluiten van het hoofdmenu.</string>
+    <string name="YopgramAvatarDrop">Avatar-druppel</string>
+    <string name="YopgramAvatarDropInfo">Laat de avatar vloeiend samensmelten met de camera-uitsparing, ook aan de zijkant. Schakel uit voor eenvoudig vervagen.</string>
+    <string name="YopgramShowSeconds">Tijd met seconden</string>
+    <string name="YopgramShowSecondsInfo">Toon seconden bij berichttijden. Start Yopgram opnieuw om geopende berichten te verversen.</string>
+    <string name="YopgramExactCounts">Exacte tellers</string>
+    <string name="YopgramExactCountsInfo">Volledige getallen zonder K- en M-afkortingen. Start Yopgram opnieuw om bestaande tellers te verversen.</string>
 </resources>
