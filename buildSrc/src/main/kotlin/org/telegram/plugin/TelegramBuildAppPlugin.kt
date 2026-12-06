@@ -8,6 +8,7 @@ import com.android.build.gradle.internal.res.LinkApplicationAndroidResourcesTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Sync
 import org.gradle.kotlin.dsl.register
 import org.telegram.tasks.GenerateStringResourceIdsAssetTask
 import org.telegram.tasks.GenerateLottieMetadataAssetFileTask
@@ -53,6 +54,18 @@ class TelegramBuildAppPlugin : Plugin<Project> {
                 output.versionCode.set(baseVersionCode * 10 + abiVersionCode)
                 if (telegramApp.apkName.isPresent) {
                     output.outputFileName.set(telegramApp.apkName)
+                }
+            }
+
+            // Resolve APKs through AGP instead of assuming its output directory layout.
+            val suffix = variant.name.replaceFirstChar { it.uppercase() }
+            val apkDirectory = variant.artifacts.get(SingleArtifact.APK)
+            project.tasks.register<Sync>("collect${suffix}Apk") {
+                from(apkDirectory)
+                include("*.apk")
+                into(project.layout.buildDirectory.dir("ci-apk/${variant.name}"))
+                doFirst {
+                    logger.lifecycle("Collecting APKs from ${apkDirectory.get().asFile}")
                 }
             }
         }

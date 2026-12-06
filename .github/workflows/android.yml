@@ -52,14 +52,19 @@ jobs:
       - name: Build yopgram for ARM devices
         run: >-
           bash ./gradlew :TMessagesProj_App:assembleAfatDebug
+          :TMessagesProj_App:collectAfatDebugApk
           --init-script tools/ci-repositories.gradle
           -Pandroid.injected.build.abi=${{ matrix.abi }}
           --no-daemon --max-workers=2
           '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'
+      - name: Verify APK
+        run: |
+          test -s TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
+          sha256sum TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: yopgram-debug-${{ matrix.abi }}-${{ github.run_number }}
-          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          path: TMessagesProj_App/build/ci-apk/afatDebug/yopgram.apk
           if-no-files-found: error
           retention-days: 14
