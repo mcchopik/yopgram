@@ -1275,7 +1275,7 @@
     <string name="YopgramOriginalNames">Nomes originais</string>
     <string name="YopgramOriginalNamesInfo">Exibir os nomes originais do Telegram na interface. Reinicie o Yopgram após alterar.</string>
     <string name="YopgramHidePhone">Ocultar números de telefone</string>
-    <string name="YopgramHidePhoneInfo">Cobrir o meio dos números com um spoiler nos perfis e nas configurações. O código do país e os dois últimos dígitos continuam visíveis. Toque para revelar o número. Muda apenas a exibição neste aparelho.</string>
+    <string name="YopgramHidePhoneInfo">Ocultar os números com um spoiler nos perfis e nas configurações. Toque para revelar. Muda apenas a exibição neste aparelho.</string>
     <string name="YopgramSmoothMenus">Menus suaves</string>
     <string name="YopgramSmoothMenusInfo">Escala e transição suaves ao abrir e fechar o menu principal.</string>
     <string name="YopgramAvatarDrop">Avatar em gota</string>

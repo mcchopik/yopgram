@@ -1269,7 +1269,7 @@
     <string name="YopgramOriginalNames">الأسماء الأصلية</string>
     <string name="YopgramOriginalNamesInfo">عرض أسماء Telegram الأصلية في الواجهة. أعد تشغيل Yopgram بعد التغيير.</string>
     <string name="YopgramHidePhone">إخفاء أرقام الهاتف</string>
-    <string name="YopgramHidePhoneInfo">تغطية وسط الأرقام بمؤثر إخفاء في الملفات الشخصية والإعدادات. يبقى رمز الدولة وآخر رقمين ظاهرين. اضغط لإظهار الرقم. يتغير العرض على هذا الجهاز فقط.</string>
+    <string name="YopgramHidePhoneInfo">إخفاء أرقام الهاتف بمؤثر إخفاء في الملفات الشخصية والإعدادات. اضغط لإظهار الرقم. يتغير العرض على هذا الجهاز فقط.</string>
     <string name="YopgramSmoothMenus">قوائم سلسة</string>
     <string name="YopgramSmoothMenusInfo">تحجيم وتلاشٍ سلسان عند فتح القائمة الرئيسية وإغلاقها.</string>
     <string name="YopgramAvatarDrop">قطرة الصورة الشخصية</string>

@@ -1110,7 +1110,7 @@
     <string name="YopgramOriginalNames">Oorspronkelijke namen</string>
     <string name="YopgramOriginalNamesInfo">Toon de oorspronkelijke Telegram-namen in de interface. Start Yopgram daarna opnieuw.</string>
     <string name="YopgramHidePhone">Telefoonnummers verbergen</string>
-    <string name="YopgramHidePhoneInfo">Bedek het midden van telefoonnummers in profielen en instellingen met een spoiler. Landcode en laatste twee cijfers blijven zichtbaar. Tik om het nummer te tonen. Verandert alleen de weergave op dit apparaat.</string>
+    <string name="YopgramHidePhoneInfo">Verberg telefoonnummers met een spoiler in profielen en instellingen. Tik om ze te tonen. Verandert alleen de weergave op dit apparaat.</string>
     <string name="YopgramSmoothMenus">Vloeiende menu’s</string>
     <string name="YopgramSmoothMenusInfo">Soepel schalen en vervagen bij openen en sluiten van het hoofdmenu.</string>
     <string name="YopgramAvatarDrop">Avatar-druppel</string>

@@ -4,8 +4,6 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 
-import org.telegram.PhoneFormat.CallingCodeInfo;
-import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.ui.Components.TextStyleSpan;
 
 /** Local display protection, inspired by exteraGram's hidePhoneNumber preference. */
@@ -16,20 +14,10 @@ public final class YopgramPhone {
         if (formatted == null || !YopgramConfig.isEnabled(YopgramConfig.Option.HIDE_PHONE)) return formatted;
         String digits = formatted.replaceAll("\\D", "");
         if (digits.length() < 6) return formatted;
-        CallingCodeInfo info = PhoneFormat.getInstance().findCallingCodeInfo(digits);
-        int prefix = info == null ? 1 : info.callingCode.length();
-        int start = -1, end = formatted.length(), count = 0;
-        for (int i = 0; i < formatted.length(); i++) {
-            if (!Character.isDigit(formatted.charAt(i))) continue;
-            if (count == prefix) start = i;
-            if (count == digits.length() - 2) { end = i; break; }
-            count++;
-        }
-        if (start < 0 || start >= end) return formatted;
         SpannableString text = new SpannableString(formatted);
         TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
         run.flags = TextStyleSpan.FLAG_STYLE_SPOILER;
-        text.setSpan(new TextStyleSpan(run), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new TextStyleSpan(run), 0, formatted.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return text;
     }
 
@@ -47,18 +35,5 @@ public final class YopgramPhone {
             result.setSpan(new TextStyleSpan(run), offset + source.getSpanStart(span), offset + source.getSpanEnd(span), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return result;
-    }
-
-    public static String masked(String formatted) {
-        CharSequence text = protect(formatted);
-        if (!(text instanceof Spanned)) return formatted;
-        Spanned spans = (Spanned) text;
-        StringBuilder result = new StringBuilder(formatted);
-        for (TextStyleSpan span : spans.getSpans(0, text.length(), TextStyleSpan.class)) {
-            for (int i = spans.getSpanStart(span); i < spans.getSpanEnd(span); i++) {
-                if (Character.isDigit(result.charAt(i))) result.setCharAt(i, '•');
-            }
-        }
-        return result.toString();
     }
 }
