@@ -15,6 +15,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.badges.Badge;
+import org.telegram.messenger.badges.BadgeMembership;
 import org.telegram.messenger.badges.BadgesController;
 import org.telegram.messenger.badges.integration.BadgesSession;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -101,14 +102,13 @@ public final class ProfileBadgeBinding implements View.OnAttachStateChangeListen
 
     private void render() {
         title.removeCallbacks(expire);
-        boolean member = isCurrent() && target == owner;
-        boolean creator = false;
         long now = System.currentTimeMillis() / 1000L, next = Long.MAX_VALUE;
+        BadgeMembership.Status status = BadgeMembership.evaluate(isCurrent() ? owner : 0, target, badges, now);
+        boolean member = status != BadgeMembership.Status.NONE;
+        boolean creator = status == BadgeMembership.Status.CREATOR;
         if (isCurrent()) {
             for (Badge badge : badges) {
                 if (badge.isExpired(now) || !("creator".equals(badge.id) || "yopgram".equals(badge.id))) continue;
-                member = true;
-                creator |= "creator".equals(badge.id);
                 if (badge.expiresAt != null) next = Math.min(next, badge.expiresAt);
             }
         }

@@ -323,8 +323,8 @@ public class AppUtils {
     }
 
     public static int compareVersionValues(String version1, String version2) {
-        String[] parts1 = version1.split("\\.");
-        String[] parts2 = version2.split("\\.");
+        String[] parts1 = version1.replaceAll("[-+].*$", "").split("\\.");
+        String[] parts2 = version2.replaceAll("[-+].*$", "").split("\\.");
 
         int maxLength = Math.max(parts1.length, parts2.length);
 

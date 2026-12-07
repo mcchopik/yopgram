@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Based on exteraGram; see third_party/exteraGram. -->
 <resources>
+  <string name="PluginEngineNotEnabled">Habilite o **Sistema de Plugins** para abrir as configurações de **%1$s**.</string>
+  <string name="PluginHasNoSettings">**%1$s** não possui configurações.</string>
+  <string name="PluginInstallFromStranger">Reply to this chat to install plugins from it.</string>
+  <string name="PluginIsNotRespondingAlert">%1$s não está respondendo</string>
+  <string name="PluginNoAuthor">Autor Desconhecido</string>
+  <string name="PluginNoDescription">Nenhuma descrição fornecida.</string>
+  <string name="PluginNotEnabled">Habilite o **Sistema de Plugins** para instalar **%1$s**.</string>
+  <string name="PluginNotFound">**%1$s** não encontrado.</string>
+  <string name="PluginsPySdkEngineDisabled">Plugin Engine is disabled</string>
   <string name="ShareFile">Share</string>
 </resources>

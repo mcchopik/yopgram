@@ -359,6 +359,21 @@ public final class BadgeHostTest {
         } finally { release.countDown(); }
     }
 
+    static void membership() {
+        check(BadgeMembership.evaluate(123,456,List.of(),100)==BadgeMembership.Status.NONE);
+        check(BadgeMembership.evaluate(123,123,List.of(),100)==BadgeMembership.Status.MEMBER);
+        check(BadgeMembership.evaluate(0,123,List.of(),100)==BadgeMembership.Status.NONE);
+        Badge unrelated=new Badge("supporter","Supporter","#ffffff","Team",null);
+        Badge member=new Badge("yopgram","Yopgram","#ffffff","Team",101L);
+        Badge creator=new Badge("creator","Creator","#ffffff","Team",102L);
+        check(BadgeMembership.evaluate(123,456,List.of(unrelated),100)==BadgeMembership.Status.NONE);
+        check(BadgeMembership.evaluate(123,456,List.of(member),100)==BadgeMembership.Status.MEMBER);
+        check(BadgeMembership.evaluate(123,456,List.of(member),101)==BadgeMembership.Status.NONE);
+        check(BadgeMembership.evaluate(123,456,List.of(member,creator),101)==BadgeMembership.Status.CREATOR);
+        check(BadgeMembership.evaluate(123,456,List.of(member,creator),102)==BadgeMembership.Status.NONE);
+        check(BadgeMembership.evaluate(0,456,List.of(member,creator),100)==BadgeMembership.Status.NONE);
+    }
+
     public static void main(String[] args) throws Exception {
         // Initialize the fake main looper on the harness main thread.
         android.os.Looper.getMainLooper();
@@ -367,6 +382,7 @@ public final class BadgeHostTest {
             case "controller": controller(); break;
             case "races": races(); break; case "deadline": deadline(); break;
             case "queue": boundedQueue(); break;
+            case "membership": membership(); break;
             default: throw new AssertionError();
         }
     }
@@ -406,6 +422,7 @@ class BadgeJvmTests(unittest.TestCase):
     def test_cancel_logout_and_tls_account_change(self): self.run_case("races")
     def test_whole_call_deadline(self): self.run_case("deadline")
     def test_bounded_queue_and_queued_request_account_switch(self): self.run_case("queue")
+    def test_membership_requires_identity_or_live_service_award(self): self.run_case("membership")
 
 
 @unittest.skipUnless(JAVAC and GSON and ANDROID, "JDK, Gson 2.11 and ANDROID_JAR are required")

@@ -4,6 +4,15 @@
   <string name="Back">Back</string>
   <string name="Delete">Delete</string>
   <string name="Enable">Enable</string>
+  <string name="PluginEngineNotEnabled">Schakel de **Plugin-engine** in om de instellingen van **%1$s** te openen.</string>
+  <string name="PluginHasNoSettings">**%1$s** heeft geen instellingen.</string>
+  <string name="PluginInstallFromStranger">Reply to this chat to install plugins from it.</string>
+  <string name="PluginIsNotRespondingAlert">%1$s reageert niet</string>
+  <string name="PluginNoAuthor">Onbekende auteur</string>
+  <string name="PluginNoDescription">Geen beschrijving opgegeven.</string>
+  <string name="PluginNotEnabled">Schakel de **Plugin-engine** in om **%1$s** te installeren.</string>
+  <string name="PluginNotFound">**%1$s** niet gevonden.</string>
+  <string name="PluginsPySdkEngineDisabled">Plugin Engine is disabled</string>
   <string name="ShareFile">Share</string>
   <string name="WaitMore">Wait more</string>
 </resources>

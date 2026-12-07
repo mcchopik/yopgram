@@ -913,9 +913,6 @@ class PluginsController private constructor() : PluginsHooks {
     }
 
     fun executeOnAppEvent(eventType: String?) {
-        if (eventType == PluginsConstants.APP_RESUME) {
-            AnalyzerUpdater.check()
-        }
         if (!initialized || !isPluginEngineAvailable() || eventType == null) {
             return
         }

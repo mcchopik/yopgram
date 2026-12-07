@@ -38,6 +38,15 @@ class YopgramResourcesTest(unittest.TestCase):
             with self.subTest(language=path.parent.name):
                 self.assertEqual(ET.parse(path).getroot().find("string[@name='AppName']").text, "Yopgram")
 
+    def test_imported_plugin_strings_are_resolved(self):
+        names = {item.get("name") for path in (RES / "values").glob("*.xml")
+                 for item in ET.parse(path).getroot()}
+        for path in (ROOT / "third_party/exteraGram/java").rglob("*"):
+            if path.suffix in {".kt", ".java"}:
+                for name in re.findall(r"R\.string\.(\w+)", path.read_text()):
+                    with self.subTest(source=str(path), resource=name):
+                        self.assertIn(name, names)
+
     def test_removed_alpha_and_local_badge_visibility_options_are_not_exposed(self):
         for path in RES.glob("values*/strings.xml"):
             with self.subTest(language=path.parent.name):

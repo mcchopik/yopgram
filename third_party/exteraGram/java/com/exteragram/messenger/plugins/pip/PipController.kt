@@ -438,7 +438,7 @@ object PipController {
                 throw IOException("Failed to fetch metadata for $pkg: ${response.code}")
             }
 
-            val bodyString = response.body.string()
+            val bodyString = response.body?.string() ?: throw IOException("Empty package metadata response")
             val json = gson.fromJson(bodyString, JsonObject::class.java)
                 ?: throw IOException("Invalid metadata response from PyPI for $pkg")
 

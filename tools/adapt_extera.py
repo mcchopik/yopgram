@@ -110,6 +110,10 @@ def main():
         "com.exteragram.messenger.plugins.ui.components.SafeModeBottomSheet",
         "com.exteragram.messenger.plugins.utils.NativeCrashHandler")
     controller = controller.replace("        NativeCrashHandler.checkAndHandleNativeCrash()\n", "")
+    controller = controller.replace('''        if (eventType == PluginsConstants.APP_RESUME) {
+            AnalyzerUpdater.check()
+        }
+''', "")
     controller = controller.replace("SafeModeBottomSheet(fragment).show()", "com.exteragram.messenger.plugins.ui.YopgramPluginUi.safeMode(fragment)")
     controller = controller.replace("fragment.presentFragment(PluginsActivity())", "com.exteragram.messenger.plugins.ui.YopgramPluginUi.manager(fragment)")
     controller = controller.replace("import com.exteragram.messenger.plugins.ui.PluginsActivity\n", "")
@@ -118,6 +122,10 @@ def main():
     controller = controller.replace('''        const val PREF_PLUGIN_ENABLED_KEY_PREFIX''', '''        @Volatile private var pluginQueue: DispatchQueue? = null
         const val PREF_PLUGIN_ENABLED_KEY_PREFIX''')
     controller = controller.replace("pluginQueue.handler", "pluginQueue!!.handler").replace("pluginQueue.isAlive", "pluginQueue!!.isAlive").replace("pluginQueue.postRunnable", "pluginQueue!!.postRunnable")
+    controller = controller.replace('''        return pluginQueue != null &&
+                pluginQueue!!.handler != null &&
+                Thread.currentThread() == pluginQueue!!.handler.looper.thread''', '''        val queue = pluginQueue ?: return false
+        return Thread.currentThread() == queue.handler.looper.thread''')
     (DEST / "java/com/exteragram/messenger/plugins/PluginsController.kt").write_text(controller)
 
     app_path = args.checkout / "TMessagesProj/src/main/java/com/exteragram/messenger/utils/AppUtils.java"
@@ -126,6 +134,8 @@ def main():
         return builder.toString();
     }
 ''' + lines(app_path, 317, 360)
+    app = app.replace('version1.split("\\\\.")', 'version1.replaceAll("[-+].*$", "").split("\\\\.")')
+    app = app.replace('version2.split("\\\\.")', 'version2.replaceAll("[-+].*$", "").split("\\\\.")')
     (DEST / "java/com/exteragram/messenger/utils/AppUtils.java").write_text(app)
     # Import only missing resource definitions, retaining Telegram's existing translations.
     res = ROOT / "TMessagesProj/src/main/res"
@@ -141,11 +151,12 @@ def main():
         for resource in values.glob("*.xml"):
             if resource.name != "extera_plugins.xml":
                 definitions.update(item.get("name") for item in ET.parse(resource).getroot())
-        fallback = ET.parse(upstream_res / "values/strings.xml").getroot()
-        translated_path = upstream_res / values.name / "strings.xml"
-        translated = ET.parse(translated_path).getroot() if translated_path.exists() else fallback
-        by_name = {item.get("name"): item for item in fallback}
-        by_name.update({item.get("name"): item for item in translated})
+        by_name = {item.get("name"): item
+                   for resource in (upstream_res / "values").glob("*.xml")
+                   for item in ET.parse(resource).getroot()}
+        by_name.update({item.get("name"): item
+                        for resource in (upstream_res / values.name).glob("*.xml")
+                        for item in ET.parse(resource).getroot()})
         output = ET.Element("resources")
         for name in sorted(reference_names - definitions):
             if name in by_name:

@@ -4,6 +4,15 @@
   <string name="Back">Back</string>
   <string name="Delete">Delete</string>
   <string name="Enable">Enable</string>
+  <string name="PluginEngineNotEnabled">Увімкніть **Систему плагінів**, щоб відкрити налаштування **%1$s**.</string>
+  <string name="PluginHasNoSettings">**%1$s** не має налаштувань.</string>
+  <string name="PluginInstallFromStranger">Reply to this chat to install plugins from it.</string>
+  <string name="PluginIsNotRespondingAlert">%1$s не відповідає</string>
+  <string name="PluginNoAuthor">Невідомий автор</string>
+  <string name="PluginNoDescription">Опис не надано.</string>
+  <string name="PluginNotEnabled">Увімкніть **Систему плагінів** для встановлення **%1$s**.</string>
+  <string name="PluginNotFound">**%1$s** не знайдено.</string>
+  <string name="PluginsPySdkEngineDisabled">Систему плагінів вимкнено</string>
   <string name="ShareFile">Share</string>
   <string name="WaitMore">Wait more</string>
 </resources>

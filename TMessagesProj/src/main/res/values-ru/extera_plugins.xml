@@ -4,6 +4,15 @@
   <string name="Back">Back</string>
   <string name="Delete">Delete</string>
   <string name="Enable">Enable</string>
+  <string name="PluginEngineNotEnabled">Включите **Систему плагинов**, чтобы открыть настройки **%1$s**.</string>
+  <string name="PluginHasNoSettings">**%1$s** не имеет настроек.</string>
+  <string name="PluginInstallFromStranger">Ответьте в этом чате, чтобы устанавливать из него плагины.</string>
+  <string name="PluginIsNotRespondingAlert">%1$s не отвечает</string>
+  <string name="PluginNoAuthor">Неизвестный автор</string>
+  <string name="PluginNoDescription">Описание отсутствует.</string>
+  <string name="PluginNotEnabled">Включите **Систему плагинов**, чтобы установить **%1$s**.</string>
+  <string name="PluginNotFound">**%1$s** не найден.</string>
+  <string name="PluginsPySdkEngineDisabled">Система плагинов выключена</string>
   <string name="ShareFile">Share</string>
   <string name="WaitMore">Wait more</string>
 </resources>
