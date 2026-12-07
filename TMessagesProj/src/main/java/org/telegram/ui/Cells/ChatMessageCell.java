@@ -8444,7 +8444,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else {
                         phone = MessageObject.getMedia(messageObject.messageOwner).phone_number;
                         if (!TextUtils.isEmpty(phone)) {
-                            phone = PhoneFormat.getInstance().format((String) phone);
+                            phone = org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format((String) phone));
                         } else {
                             phone = getString("NumberUnknown", R.string.NumberUnknown);
                         }
@@ -8462,7 +8462,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
                 CharSequence currentNameString = ContactsController.formatName(MessageObject.getMedia(messageObject.messageOwner).first_name, MessageObject.getMedia(messageObject.messageOwner).last_name).replace('\n', ' ');
                 if (currentNameString.length() == 0) {
-                    currentNameString = MessageObject.getMedia(messageObject.messageOwner).phone_number;
+                    currentNameString = org.telegram.messenger.YopgramPhone.display(MessageObject.getMedia(messageObject.messageOwner).phone_number);
                     if (currentNameString == null) {
                         currentNameString = "";
                     }

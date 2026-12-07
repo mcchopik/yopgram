@@ -101,8 +101,9 @@ class DevServer:
 
         cls._server_thread = threading.Thread(target=cls._server_thread_function)
         cls._server_thread.daemon = True
-        cls._server_thread.start()
+        # Publish the running state before the worker can enter its accept loop.
         cls._is_running = True
+        cls._server_thread.start()
         _set_dev_mode(True)
         log(f"Server started in background thread on localabstract:{cls.SOCKET_NAME}")
         return cls._server_thread

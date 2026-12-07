@@ -25,6 +25,18 @@ public class BuildVars {
     public static boolean CHECK_UPDATES = true;
     public static boolean NO_SCOPED_STORAGE = Build.VERSION.SDK_INT <= 29;
     public static String BUILD_VERSION_STRING = BuildConfig.BUILD_VERSION_STRING;
+    public static int BUILD_VERSION = resolveBuildVersion();
+
+    private static int resolveBuildVersion() {
+        Context context = ApplicationLoader.applicationContext;
+        if (context != null) {
+            try {
+                return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionCode;
+            } catch (Exception ignored) {
+            }
+        }
+        return BuildConfig.BUILD_VERSION_CODE;
+    }
 
     public static int APP_ID = 4;
     public static String APP_HASH = "014b35b6184100b085b0d0572f9b5103";

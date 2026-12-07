@@ -154,6 +154,7 @@ android {
 
     defaultConfig {
         minSdk 23
+        buildConfigField "int", "BUILD_VERSION_CODE", "${Integer.parseInt(APP_VERSION_CODE) * 10 + 9}"
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 

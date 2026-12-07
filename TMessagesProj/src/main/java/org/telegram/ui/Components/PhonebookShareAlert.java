@@ -124,7 +124,7 @@ public class PhonebookShareAlert extends BottomSheet {
             String status;
             boolean needPadding = true;
             if (phones.size() == 1 && other.size() == 0) {
-                status = phones.get(0).getValue(true);
+                status = org.telegram.messenger.YopgramPhone.display(phones.get(0).getValue(true));
                 needPadding = false;
             } else if (currentUser.status != null && currentUser.status.expires != 0) {
                 status = LocaleController.formatUserStatus(currentAccount, currentUser);
@@ -229,7 +229,7 @@ public class PhonebookShareAlert extends BottomSheet {
         }
 
         public void setVCardItem(AndroidUtilities.VcardItem item, int icon, boolean divider) {
-            textView.setText(item.getValue(true));
+            textView.setText(item.type == 0 ? org.telegram.messenger.YopgramPhone.display(item.getValue(true)) : item.getValue(true));
             valueTextView.setText(item.getType());
             if (checkBox != null) {
                 checkBox.setChecked(item.checked, false);

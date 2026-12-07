@@ -18,6 +18,7 @@ import struct
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 import stubs
 
@@ -56,6 +57,14 @@ class PeerCheckTest(unittest.TestCase):
         self.assertEqual(DevServer._address(), "\0exteragram_devserver")
         self.assertFalse(hasattr(DevServer, "DEFAULT_PORT"))
 
+    def test_running_state_is_visible_when_worker_starts(self):
+        with patch.object(DevServer, "_is_running", False), \
+                patch.object(DevServer, "_server_thread", None), \
+                patch.object(dev_server.threading, "Thread") as thread:
+            thread.return_value.start.side_effect = lambda: self.assertTrue(DevServer._is_running)
+            DevServer.start_server()
+            thread.return_value.start.assert_called_once()
+
 
 class ServerTest(unittest.TestCase):
     def setUp(self):
@@ -82,18 +91,26 @@ class ServerTest(unittest.TestCase):
 
         self.addCleanup(restore)
         DevServer.start_server()
-        deadline = time.time() + 2
-        while not os.path.exists(self.path) and time.time() < deadline:
+        # bind() creates the path before listen() accepts connections.
+        deadline = time.monotonic() + 2
+        while True:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+                try:
+                    probe.connect(self.path)
+                    break
+                except (FileNotFoundError, ConnectionRefusedError):
+                    if time.monotonic() >= deadline:
+                        self.fail("Development server did not start listening")
             time.sleep(0.01)
 
     def request(self, payload: dict) -> bytes:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
             client.settimeout(2)
             client.connect(self.path)
-            client.sendall(json.dumps(payload).encode())
             try:
+                client.sendall(json.dumps(payload).encode())
                 return client.recv(4096)
-            except (ConnectionResetError, socket.timeout):
+            except (BrokenPipeError, ConnectionResetError, socket.timeout):
                 return b""
 
     def test_untrusted_peer_is_disconnected_without_running_commands(self):

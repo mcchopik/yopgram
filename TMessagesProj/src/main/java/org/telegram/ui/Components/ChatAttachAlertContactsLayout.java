@@ -936,14 +936,14 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                         user = contact.user;
                     } else {
                         userCell.setCurrentId(contact.contact_id);
-                        userCell.setData(null, ContactsController.formatName(contact.first_name, contact.last_name), () -> contact.phones.isEmpty() ? "" : PhoneFormat.getInstance().format(contact.phones.get(0)), divider);
+                        userCell.setData(null, ContactsController.formatName(contact.first_name, contact.last_name), () -> contact.phones.isEmpty() ? "" : org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format(contact.phones.get(0))), divider);
                     }
                 } else {
                     user = (TLRPC.User) object;
                 }
                 if (user != null) {
                     final TLRPC.User finalUser = user;
-                    userCell.setData(user, null, () -> PhoneFormat.getInstance().format("+" + finalUser.phone), divider);
+                    userCell.setData(user, null, () -> org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format("+" + finalUser.phone)), divider);
                 }
 
                 userCell.setChecked(selectedContacts.containsKey(ListItemID.of(object)), false);
@@ -1175,14 +1175,14 @@ public class ChatAttachAlertContactsLayout extends ChatAttachAlert.AttachAlertLa
                         user = contact.user;
                     } else {
                         userCell.setCurrentId(contact.contact_id);
-                        userCell.setData(null, searchResultNames.get(position - 1), () -> contact.phones.isEmpty() ? "" : PhoneFormat.getInstance().format(contact.phones.get(0)), divider);
+                        userCell.setData(null, searchResultNames.get(position - 1), () -> contact.phones.isEmpty() ? "" : org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format(contact.phones.get(0))), divider);
                     }
                 } else {
                     user = (TLRPC.User) object;
                 }
                 if (user != null) {
                     final TLRPC.User finalUser = user;
-                    userCell.setData(user, searchResultNames.get(position - 1), () -> PhoneFormat.getInstance().format("+" + finalUser.phone), divider);
+                    userCell.setData(user, searchResultNames.get(position - 1), () -> org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format("+" + finalUser.phone)), divider);
                 }
 
                 userCell.setChecked(selectedContacts.containsKey(ListItemID.of(object)), false);

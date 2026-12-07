@@ -14,6 +14,8 @@ with the APK. The separate Elyx engine is not part of the `.plugin` integration.
 Host adaptations connect the engine to Yopgram's settings, installer and application
 lifecycle. SDK updates ship through signed Yopgram APK updates. exteraGram's remote
 SDK updater, catalog, donation screens and native crash handler are not integrated.
+The development server sets its running state before starting the worker; its host tests
+wait for the socket to accept connections, avoiding startup races on CI runners.
 
 To import from the pinned checkout without overwriting host adaptations:
 
