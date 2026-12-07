@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "ui/controls/userpic_button.h"
+#include "core/yopgram_settings.h"
 
 #include "api/api_peer_photo.h"
 #include "api/api_peer_photo.h"
@@ -1042,7 +1043,11 @@ void UserpicButton::startNewPhotoShowing() {
 
 void UserpicButton::startAnimation() {
 	_a_appearance.stop();
-	_a_appearance.start([this] { update(); }, 0, 1, _st.duration);
+	if (Yopgram::MotionEnabled(Yopgram::Motion::Avatar)) {
+		_a_appearance.start([this] { update(); }, 0, 1, Yopgram::AnimationDuration(_st.duration));
+	} else {
+		update();
+	}
 }
 
 void UserpicButton::switchChangePhotoOverlay(

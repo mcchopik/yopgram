@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/main_window.h"
+#include "core/yopgram_settings.h"
 
 #include "api/api_updates.h"
 #include "apiwrap.h"
@@ -575,6 +576,7 @@ QRect MainWindow::desktopRect() const {
 
 void MainWindow::init() {
 	initHook();
+	Yopgram::ApplyWindowEffects(this);
 
 	updatePalette();
 

@@ -28,6 +28,8 @@ inline constexpr bool is_flag_type(Flag) { return true; }
 using Flags = base::flags<Flag>;
 
 void Set(Flags flags);
+void SetYopgramAnimationsEnabled(bool enabled);
+bool YopgramAnimationsEnabled();
 [[nodiscard]] Flags Current();
 
 void SetForceAll(bool force);
@@ -36,7 +38,7 @@ void SetForceAll(bool force);
 [[nodiscard]] rpl::producer<> Changes();
 
 [[nodiscard]] inline bool On(Flag flag) {
-	return ForceAll() || (Current() & flag);
+	return ForceAll() || (Current() & flag) || (flag == kAnimations && !YopgramAnimationsEnabled());
 }
 [[nodiscard]] inline rpl::producer<bool> OnValue(Flag flag) {
 	return rpl::single(On(flag)) | rpl::then(Changes() | rpl::map([=] {

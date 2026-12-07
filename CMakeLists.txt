@@ -19,8 +19,8 @@ endif()
 project(Telegram
     LANGUAGES C CXX
     VERSION ${desktop_app_version_cmake}
-    DESCRIPTION "Official Telegram Desktop messenger"
-    HOMEPAGE_URL "https://desktop.telegram.org"
+    DESCRIPTION "Yopgram Desktop messenger based on Telegram Desktop"
+    HOMEPAGE_URL "https://github.com/mcchopik/yopgram"
 )
 
 if (APPLE)
@@ -54,6 +54,8 @@ include(cmake/nuget.cmake)
 include(cmake/validate_d3d_compiler.cmake)
 include(cmake/target_prepare_qrc.cmake)
 
+# A fork must not download official Telegram binaries over its own code.
+set(DESKTOP_APP_DISABLE_AUTOUPDATE ON CACHE BOOL "Yopgram updates are distributed separately" FORCE)
 include(cmake/options.cmake)
 
 include(cmake/external/qt/package.cmake)

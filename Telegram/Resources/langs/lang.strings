@@ -9632,3 +9632,24 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_dictation_original" = "Restore Original";
 
 // Keys finished
+
+// Yopgram Desktop
+"lng_yopgram_settings" = "Yopgram Settings";
+"lng_yopgram_amoled" = "Apply AMOLED theme";
+"lng_yopgram_opacity" = "Window opacity (click: 100 / 90 / 80 / 70%)";
+"lng_yopgram_blur" = "Windows backdrop (click: None / Basic / Current / Max / Full)";
+"lng_yopgram_animations" = "Interface animations";
+"lng_yopgram_effects_info" = "Opacity affects the whole window. Backdrop requires Windows 11 22H2 or later and may be hidden by opaque theme surfaces. Windows 10 keeps the standard background. Basic/Current use Mica; Max/Full use Acrylic. These are Windows effects, not Android Liquid Glass.";
+"lng_yopgram_plugins_folder" = "Open plugin folder";
+"lng_yopgram_plugins_reload" = "Reload plugins (reopen this page to refresh list)";
+"lng_yopgram_plugins_info" = "Plugins run with your Windows user permissions. Enable only plugins you trust. New plugins start disabled. Android .so files require recompilation as DLLs. Python .plugin support requires CPython 3.11+ and supports the portable Yopgram SDK subset; Android Java hooks are unavailable. Reopen this page after importing. See README_YOPGRAM.md.";
+"lng_yopgram_seconds" = "Show message seconds (reopen chat to refresh)";
+"lng_yopgram_counts" = "Exact counts (reopen views to refresh)";
+"lng_yopgram_hide_phone" = "Hide my phone number in the interface";
+"lng_yopgram_enable_plugin" = "Enable trusted plugin";
+"lng_yopgram_duration" = "Animation duration (50 / 100 / 150 / 200%)";
+"lng_yopgram_scroll" = "Animated chat scrolling";
+"lng_yopgram_avatar" = "Avatar transitions";
+"lng_yopgram_import_python" = "Import Python plugin";
+
+"lng_yopgram_message_events" = "Allow enabled plugins to receive message text from all accounts";

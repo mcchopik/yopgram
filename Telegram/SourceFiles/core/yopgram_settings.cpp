@@ -1,0 +1,163 @@
+// Yopgram Desktop. SPDX-License-Identifier: GPL-3.0-or-later
+#include "core/yopgram_settings.h"
+
+#include "core/application.h"
+#include "core/core_settings.h"
+#include "window/themes/window_theme.h"
+#include "ui/power_saving.h"
+
+#include <QtCore/QLibrary>
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QWidget>
+#include <algorithm>
+#include <atomic>
+#include <rpl/event_stream.h>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
+namespace Yopgram {
+namespace {
+rpl::event_stream<> Events;
+bool Seconds = false;
+std::atomic<bool> Counts = false;
+bool MessageEvents = false;
+bool Scroll = true;
+bool Avatar = true;
+int DurationPercent = 100;
+constexpr auto kAnimations = "yopgram/animations";
+constexpr auto kOpacity = "yopgram/opacity";
+constexpr auto kBlur = "yopgram/blur";
+} // namespace
+
+rpl::producer<> Changes() {
+	return Events.events();
+}
+
+bool ShowSeconds() { return Seconds; }
+bool ExactCounts() { return Counts; }
+
+void InitializeCustomization() {
+	MessageEvents = Core::App().settings().readPref<bool>("yopgram/message-events", false);
+	Scroll = Core::App().settings().readPref<bool>("yopgram/scroll", true);
+	Avatar = Core::App().settings().readPref<bool>("yopgram/avatar", true);
+	DurationPercent = std::clamp(Core::App().settings().readPref<int>("yopgram/duration", 100), 50, 200);
+	Seconds = Core::App().settings().readPref<bool>("yopgram/seconds", false);
+	Counts = Core::App().settings().readPref<bool>("yopgram/counts", false);
+}
+
+bool MessageEventsEnabled() { return MessageEvents; }
+
+void SetMessageEventsEnabled(bool enabled) {
+	MessageEvents = enabled;
+	Core::App().settings().writePref<bool>("yopgram/message-events", enabled);
+	Core::App().saveSettingsDelayed();
+	Events.fire({});
+}
+
+bool MotionEnabled(Motion motion) {
+	return (motion == Motion::Scroll) ? Scroll : Avatar;
+}
+
+void SetMotionEnabled(Motion motion, bool enabled) {
+	const auto key = (motion == Motion::Scroll) ? "yopgram/scroll" : "yopgram/avatar";
+	((motion == Motion::Scroll) ? Scroll : Avatar) = enabled;
+	Core::App().settings().writePref<bool>(key, enabled);
+	Core::App().saveSettingsDelayed();
+	Events.fire({});
+}
+
+int AnimationPercent() { return DurationPercent; }
+
+void SetAnimationPercent(int percent) {
+	DurationPercent = std::clamp(percent, 50, 200);
+	Core::App().settings().writePref<int>("yopgram/duration", DurationPercent);
+	Core::App().saveSettingsDelayed();
+	Events.fire({});
+}
+
+std::int64_t AnimationDuration(std::int64_t duration) {
+	return std::max<std::int64_t>(1, duration * DurationPercent / 100);
+}
+
+void SetShowSeconds(bool value) {
+	Seconds = value;
+	Core::App().settings().writePref<bool>("yopgram/seconds", value);
+	Core::App().saveSettingsDelayed();
+	Events.fire({});
+}
+
+void SetExactCounts(bool value) {
+	Counts = value;
+	Core::App().settings().writePref<bool>("yopgram/counts", value);
+	Core::App().saveSettingsDelayed();
+	Events.fire({});
+}
+
+bool AnimationsEnabled() {
+	return Core::App().settings().readPref<bool>(kAnimations, true);
+}
+
+void SetAnimationsEnabled(bool enabled) {
+	Core::App().settings().writePref<bool>(kAnimations, enabled);
+	PowerSaving::SetYopgramAnimationsEnabled(enabled);
+	Core::App().saveSettingsDelayed();
+	Events.fire({});
+}
+
+int WindowOpacity() {
+	return std::clamp(Core::App().settings().readPref<int>(kOpacity, 100), 70, 100);
+}
+
+void SetWindowOpacity(int percent) {
+	Core::App().settings().writePref<int>(kOpacity, std::clamp(percent, 70, 100));
+	Core::App().saveSettingsDelayed();
+	Events.fire({});
+	RefreshWindowEffects();
+}
+
+int BlurPreset() {
+	return std::clamp(Core::App().settings().readPref<int>(kBlur, 0), 0, 4);
+}
+
+void SetBlurPreset(int preset) {
+	Core::App().settings().writePref<int>(kBlur, std::clamp(preset, 0, 4));
+	Core::App().saveSettingsDelayed();
+	Events.fire({});
+	RefreshWindowEffects();
+}
+
+void ApplyWindowEffects(QWidget *window) {
+	window->setProperty("yopgramMainWindow", true);
+	window->setWindowOpacity(WindowOpacity() / 100.);
+#ifdef Q_OS_WIN
+	// The undocumented Windows 10 accent API is intentionally not used.
+	// Windows 11 22H2+ implements DWMWA_SYSTEMBACKDROP_TYPE (38).
+	// Earlier Windows versions return E_INVALIDARG and keep an opaque window.
+	using SetAttribute = HRESULT (WINAPI *)(HWND, DWORD, LPCVOID, DWORD);
+	static const auto setAttribute = reinterpret_cast<SetAttribute>(
+		QLibrary::resolve(QStringLiteral("dwmapi"), "DwmSetWindowAttribute"));
+	if (setAttribute) {
+		const auto preset = BlurPreset();
+		const int backdrop = (preset == 0) ? 1 : (preset >= 3 ? 3 : 2);
+		setAttribute(reinterpret_cast<HWND>(window->winId()), 38,
+			&backdrop, sizeof(backdrop));
+	}
+#endif
+}
+
+void RefreshWindowEffects() {
+	for (const auto window : QApplication::topLevelWidgets()) {
+		if (window->property("yopgramMainWindow").toBool()) {
+			ApplyWindowEffects(window);
+		}
+	}
+}
+
+void ApplyAmoledTheme() {
+	if (Window::Theme::Apply(QStringLiteral(":/gui/yopgram-amoled.tdesktop-theme"))) {
+		Window::Theme::KeepApplied();
+	}
+}
+} // namespace Yopgram

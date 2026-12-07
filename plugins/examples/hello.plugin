@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+__id__ = "hello_python"
+__name__ = "Hello Python for Windows"
+__version__ = "1.0"
+__description__ = "A portable Yopgram plugin; no Android Java dependencies."
+
+from base_plugin import BasePlugin
+
+
+class Plugin(BasePlugin):
+    def on_plugin_load(self):
+        self.log(self.host.call("get_app_info")["app"])
+        self.add_hook("message", self.received)
+
+    def received(self, account, message):
+        count = self.host.get_storage("received", 0) + 1
+        self.host.set_storage("received", count)
+        self.log(f"Account {account}: received {count} messages")

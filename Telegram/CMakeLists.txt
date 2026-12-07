@@ -2162,6 +2162,15 @@ PRIVATE
     settings/sections/settings_local_storage.h
     settings/sections/settings_main.cpp
     settings/sections/settings_main.h
+    settings/sections/settings_yopgram.cpp
+    settings/sections/settings_yopgram.h
+    core/yopgram_settings.cpp
+    core/yopgram_settings.h
+    core/yopgram_plugins.cpp
+    core/yopgram_plugins.h
+    core/yopgram_python.cpp
+    core/yopgram_python.h
+    core/yougram_plugin.h
     settings/settings_recent_searches.cpp
     settings/settings_recent_searches.h
     settings/settings_search.cpp

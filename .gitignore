@@ -75,3 +75,10 @@ settings.local.json
 
 # Generated changelog page (built by CI, deployed to GitHub Pages)
 /docs/changelog/
+
+# Local Yopgram build credentials
+/.yopgram-build.env
+/.yopgram-check/
+/plugins/examples/native/build/
+/packaging/input/
+/packaging/output/

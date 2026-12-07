@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_session.h"
+#include "core/yopgram_plugins.h"
 
 #include "api/api_bot.h"
 #include "api/api_chat_participants.h"
@@ -3144,6 +3145,7 @@ void Session::updateEditedMessage(const MTPMessage &data) {
 	}, [&](const auto &data) {
 		existing->applyEdition(HistoryMessageEdition(_session, data));
 	});
+	Yopgram::PublishMessageSnapshot(_session, existing, true);
 }
 
 void Session::processMessages(
@@ -3699,6 +3701,7 @@ HistoryItem *Session::addNewMessage(
 		type);
 	if (type == NewMessageType::Unread) {
 		CheckForSwitchInlineButton(result);
+		Yopgram::PublishMessageSnapshot(_session, result);
 	}
 	return result;
 }

@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "settings/sections/settings_main.h"
+#include "settings/sections/settings_yopgram.h"
 
 #include "api/api_cloud_password.h"
 #include "api/api_credits.h"
@@ -360,6 +361,13 @@ void Cover::refreshQrButtonGeometry(int newWidth) {
 }
 
 void BuildSectionButtons(SectionBuilder &builder) {
+	// The fork's controls use the same section navigation and search index.
+	builder.addSectionButton({
+		.title = tr::lng_yopgram_settings(),
+		.targetSection = YopgramId(),
+		.icon = { &st::menuIconManage },
+		.keywords = { u"yopgram"_q, u"amoled"_q, u"plugins"_q },
+	});
 	const auto session = builder.session();
 	const auto controller = builder.controller();
 	const auto showOther = builder.showOther();

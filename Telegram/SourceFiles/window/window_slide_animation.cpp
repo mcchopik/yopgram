@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_slide_animation.h"
+#include "core/yopgram_settings.h"
 
 #include "styles/style_basic.h"
 
@@ -212,7 +213,7 @@ void SlideAnimation::start() {
 		[this] { animationCallback(); },
 		fromLeft ? 1. : 0.,
 		fromLeft ? 0. : 1.,
-		duration,
+		Yopgram::AnimationDuration(duration),
 		curve);
 	if (const auto onstack = _repaintCallback) {
 		onstack();

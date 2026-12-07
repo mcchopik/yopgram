@@ -13,8 +13,21 @@ namespace {
 Flags Data/* = {}*/;
 rpl::event_stream<> Events;
 bool AllForced/* = false*/;
+bool YopgramAnimations = true;
 
 } // namespace
+
+void SetYopgramAnimationsEnabled(bool enabled) {
+	if (YopgramAnimations != enabled) {
+		YopgramAnimations = enabled;
+		anim::SetDisabled(On(kAnimations));
+		Events.fire({});
+	}
+}
+
+bool YopgramAnimationsEnabled() {
+	return YopgramAnimations;
+}
 
 void Set(Flags flags) {
 	if (const auto diff = Data ^ flags) {

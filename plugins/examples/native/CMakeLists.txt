@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.25)
+project(yopgram_hello LANGUAGES CXX)
+add_library(hello SHARED hello.cpp)
+target_compile_features(hello PRIVATE cxx_std_17)
+target_include_directories(hello PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../../Telegram/SourceFiles")
+set_target_properties(hello PROPERTIES PREFIX "")

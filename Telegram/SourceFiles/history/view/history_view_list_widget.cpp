@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/view/history_view_list_widget.h"
+#include "core/yopgram_settings.h"
 
 #include "api/api_views.h"
 #include "api/api_who_reacted.h"
@@ -1254,7 +1255,7 @@ void ListWidget::scrollTo(
 	if (_kept) {
 		_kept->holding = false;
 	}
-	if (!delta || _items.empty() || type == AnimatedScroll::None) {
+	if (!Yopgram::MotionEnabled(Yopgram::Motion::Scroll) || anim::Disabled() || !delta || _items.empty() || type == AnimatedScroll::None) {
 		_delegate->listScrollTo(scrollTop);
 		return;
 	}
@@ -1276,7 +1277,7 @@ void ListWidget::scrollTo(
 			[=] { scrollToAnimationCallback(FullMsgId(), 0); },
 			-delta,
 			0,
-			duration ? duration : st::slideDuration,
+			Yopgram::AnimationDuration(duration ? duration : st::slideDuration),
 			transition);
 		return;
 	}
@@ -1306,7 +1307,7 @@ void ListWidget::scrollTo(
 		[=] { scrollToAnimationCallback(attachToId, relativeFinish); },
 		relativeStart,
 		relativeFinish,
-		duration ? duration : st::slideDuration,
+		Yopgram::AnimationDuration(duration ? duration : st::slideDuration),
 		transition);
 }
 

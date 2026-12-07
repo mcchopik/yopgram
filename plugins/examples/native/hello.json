@@ -1,0 +1,7 @@
+{
+  "id": "hello",
+  "name": "Hello Yougram for Windows",
+  "api_version": 2,
+  "library": "hello.dll",
+  "capabilities": ["chat.read"]
+}
