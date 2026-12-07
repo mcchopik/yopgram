@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Возможности Yopgram</title>
+  <desc id="desc">Иллюстрация трёх возможностей: оформление чатов, персонализация и Python-модули на основе exteraGram.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#07131c"/>
+      <stop offset="1" stop-color="#111a2c"/>
+    </linearGradient>
+    <linearGradient id="accent" x2="1" y2="1">
+      <stop stop-color="#39e4ed"/>
+      <stop offset="1" stop-color="#6ba6ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="560" rx="28" fill="url(#bg)"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif">
+    <text x="48" y="59" fill="#5ee1eb" font-size="14" font-weight="700" letter-spacing="3">YOPGRAM / ANDROID</text>
+    <text x="48" y="111" fill="#f4f8ff" font-size="36" font-weight="700">Твои чаты. Твой стиль.</text>
+    <text x="48" y="145" fill="#9faec3" font-size="17">Оформление, настройки и модули в одном клиенте</text>
+
+    <rect x="40" y="184" width="360" height="328" rx="22" fill="#152233" stroke="#27394b"/>
+    <text x="64" y="222" fill="#f4f8ff" font-size="20" font-weight="700">Чаты</text>
+    <rect x="64" y="242" width="62" height="27" rx="13" fill="#37d9e5"/>
+    <text x="80" y="261" fill="#071b27" font-size="12" font-weight="700">Все</text>
+    <text x="145" y="261" fill="#b8c8da" font-size="12">Личные</text>
+    <text x="235" y="261" fill="#b8c8da" font-size="12">Каналы</text>
+    <rect x="58" y="284" width="324" height="66" rx="22" fill="#223a4b"/>
+    <circle cx="92" cy="317" r="21" fill="url(#accent)"/>
+    <path d="M81 317l24-9-6 22-8-7-5 3 1-7z" fill="#082336"/>
+    <text x="126" y="311" fill="#eff8ff" font-size="14" font-weight="700">Yopgram</text>
+    <text x="126" y="334" fill="#a8bfd0" font-size="12">Новости клиента</text>
+    <circle cx="92" cy="385" r="21" fill="#364361"/>
+    <path d="M83 389v-12h18v12zm2 0v5l5-5" fill="none" stroke="#cad8ff" stroke-width="2" stroke-linejoin="round"/>
+    <text x="126" y="379" fill="#eff8ff" font-size="14" font-weight="700">Друзья</text>
+    <text x="126" y="402" fill="#9faec3" font-size="12">Увидимся в чате</text>
+    <path d="M64 435h312" stroke="#2a3b4e"/>
+    <text x="64" y="468" fill="#b9cbdf" font-size="13">Папки · свайпы · анимации</text>
+
+    <rect x="420" y="184" width="360" height="328" rx="22" fill="#152233" stroke="#27394b"/>
+    <text x="444" y="222" fill="#f4f8ff" font-size="20" font-weight="700">Оформление</text>
+    <rect x="444" y="246" width="88" height="87" rx="18" fill="#01050a" stroke="#34465a"/>
+    <path d="M503 262a22 22 0 1 0 9 35 24 24 0 0 1-9-35" fill="#b8c9f4"/>
+    <rect x="545" y="246" width="88" height="87" rx="18" fill="#28405b"/>
+    <circle cx="589" cy="289" r="19" fill="#69dce7" opacity="0.85"/>
+    <circle cx="577" cy="278" r="17" fill="#91b9ff" opacity="0.55"/>
+    <rect x="646" y="246" width="108" height="87" rx="18" fill="#e4edf7"/>
+    <circle cx="700" cy="289" r="19" fill="#eabf5b"/>
+    <text x="444" y="366" fill="#d7e4f1" font-size="14">AMOLED и размытие</text>
+    <path d="M448 392h300" stroke="#3d5065" stroke-width="5" stroke-linecap="round"/>
+    <path d="M448 392h195" stroke="#45dbe6" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="643" cy="392" r="9" fill="#b1f9ff"/>
+    <path d="M444 435h312" stroke="#2a3b4e"/>
+    <text x="444" y="468" fill="#b9cbdf" font-size="13">Темы · эффекты · две иконки</text>
+
+    <rect x="800" y="184" width="360" height="328" rx="22" fill="#152233" stroke="#27394b"/>
+    <text x="824" y="222" fill="#f4f8ff" font-size="20" font-weight="700">Модули</text>
+    <rect x="824" y="246" width="312" height="75" rx="16" fill="#23394b"/>
+    <text x="844" y="278" fill="#64e2ed" font-size="19" font-weight="700" font-family="DejaVu Sans Mono,monospace">.plugin</text>
+    <text x="844" y="301" fill="#bed0df" font-size="12">Python SDK на основе exteraGram</text>
+    <text x="824" y="359" fill="#d7e4f1" font-size="14">Установка из файла</text>
+    <rect x="1090" y="343" width="42" height="23" rx="12" fill="#3ac8d7"/>
+    <circle cx="1120" cy="354.5" r="8" fill="#efffff"/>
+    <text x="824" y="399" fill="#d7e4f1" font-size="14">Настройки модулей</text>
+    <path d="M1120 386l7 7-7 7" fill="none" stroke="#a6bbcd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M824 435h312" stroke="#2a3b4e"/>
+    <text x="824" y="468" fill="#b9cbdf" font-size="13">Импорт · включение · управление</text>
+
+    <text x="48" y="541" fill="#7e92a9" font-size="11">Иллюстрация возможностей; оформление приложения зависит от темы и версии.</text>
+  </g>
+</svg>
