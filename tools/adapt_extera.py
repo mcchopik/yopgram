@@ -136,6 +136,8 @@ def main():
 ''' + lines(app_path, 317, 360)
     app = app.replace('version1.split("\\\\.")', 'version1.replaceAll("[-+].*$", "").split("\\\\.")')
     app = app.replace('version2.split("\\\\.")', 'version2.replaceAll("[-+].*$", "").split("\\\\.")')
+    app = app.replace('ContextCompat.getColor(ApplicationLoader.applicationContext, R.color.ic_background)',
+                      'Theme.getColor(Theme.key_actionBarDefault)')
     (DEST / "java/com/exteragram/messenger/utils/AppUtils.java").write_text(app)
     # Import only missing resource definitions, retaining Telegram's existing translations.
     res = ROOT / "TMessagesProj/src/main/res"

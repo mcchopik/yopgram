@@ -98,7 +98,7 @@ public class AppUtils {
             }
             return color;
         } else {
-            return ContextCompat.getColor(ApplicationLoader.applicationContext, R.color.ic_background);
+            return Theme.getColor(Theme.key_actionBarDefault);
         }
     }
 
