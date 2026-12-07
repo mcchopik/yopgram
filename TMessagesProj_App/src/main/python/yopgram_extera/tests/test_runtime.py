@@ -112,7 +112,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_metadata_rejection_never_installs_source(self):
         cases = [
-            (self.source("../escape"), "ID must match"),
+            (self.source("../escape"), "ASCII letter"),
             (self.source().replace(b'__version__ = "1.0"', b'__version__ = str(1)'), "literal string"),
             (self.source().replace(b'__name__ = "Sample"', b'__name__ = ""'), "Invalid metadata"),
             (self.source() + b'__id__ = "other"\n', "literal string"),
@@ -129,6 +129,19 @@ class RuntimeTests(unittest.TestCase):
         path.write_bytes(self.source())
         self.fails("install", "expected ID", path=str(path), expected_id="other")
         self.assertFalse(list((self.runtime.root / "sources").iterdir()))
+
+    def test_exteragram_plugin_ids_allow_common_ascii_punctuation_and_case(self):
+        for plugin_id in ("SamplePlugin", "plugin.name", "plugin-name", "plugin_name2"):
+            with self.subTest(plugin_id=plugin_id):
+                info = self.install(plugin_id)
+                self.assertEqual(info["id"], plugin_id)
+                self.assertEqual(self.ok("enable", id=plugin_id)["id"], plugin_id)
+                self.ok("uninstall", id=plugin_id)
+        for plugin_id in ("_leading", "../escape", "plugin/name", "bad id", "éclair"):
+            with self.subTest(plugin_id=plugin_id):
+                path = self.directory / "invalid.plugin"
+                path.write_bytes(self.source(plugin_id))
+                self.fails("install", "ASCII letter", path=str(path))
 
     def test_runtime_metadata_changes_are_rejected(self):
         self.install(prefix='globals()["__id__"] = "other"\n')
@@ -309,7 +322,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(self.runtime.data_path("sample").exists())
         self.assertFalse(self.runtime.source_path("sample").exists())
         self.assertFalse(self.ok("list"))
-        self.fails("disable", "ID must match", id="../../outside")
+        self.fails("disable", "ASCII letter", id="../../outside")
 
     def test_explicit_source_update_and_failed_persistence_roll_back(self):
         original = self.install()
@@ -402,11 +415,11 @@ class RuntimeTests(unittest.TestCase):
         state.write_text('{"format":1,"plugins":{"../escape":{}}}')
         original = state.read_bytes()
         self.runtime = Runtime(self.directory / "runtime", self.host)
-        self.fails("initialize", "ID must match")
+        self.fails("initialize", "ASCII letter")
         self.assertEqual(state.read_bytes(), original)
 
     def test_malformed_id_and_unusual_exception_text_still_return_json_errors(self):
-        self.fails("enable", "ID must match", id=[])
+        self.fails("enable", "ASCII letter", id=[])
         self.install(prefix='raise ValueError("\\ud800")\n')
         response = self.fails("enable", "ValueError", id="sample")
         self.assertTrue(response["error"].encode("utf-8"))

@@ -1,13 +1,13 @@
 """Validate APKs and generate schema-1 updater metadata.
 
-CI channels use alpha-N/beta-N/release-N tags and update-CHANNEL.json assets.
+CI channels use beta-N/release-N tags and update-CHANNEL.json assets.
 The CHANNEL-latest tag serves that same metadata name, pointing to the numbered
 tag's yopgram.apk. Only Release also publishes update.json and becomes GitHub's
 global latest, preserving the existing in-app updater URL and old build-N URLs.
-Clients choosing Alpha/Beta must read /releases/download/CHANNEL-latest/update-CHANNEL.json
+Beta clients must read /releases/download/CHANNEL-latest/update-CHANNEL.json
 instead of /releases/latest/download/update.json, which defaults the app to Release.
 
-Alpha/Beta use afatDebug (Beta ends in exactly _beta). Release uses afatRelease,
+Beta uses afatDebug and ends in exactly _beta. Release uses afatRelease,
 including release sources and optimizations, with APP_PACKAGE overridden to the
 installed org.telegram.messenger.beta identity and the existing signing key.
 All channels share the historical (7407 + run) * 10 + 9 version-code sequence.
@@ -26,7 +26,7 @@ import xml.etree.ElementTree as ET
 
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
-CHANNELS = ("alpha", "beta", "release")
+CHANNELS = ("beta", "release")
 UPDATE_PACKAGE = "org.telegram.messenger.beta"
 MAX_APK_SIZE = 256 * 1024 * 1024
 VERSION_CODE_BASE = 7407
@@ -63,10 +63,8 @@ def update_manifest(manifest, digest, size, tag, abi, expected_code, channel=Non
         if code != (VERSION_CODE_BASE + run) * 10 + 9:
             raise ValueError("Update version code must follow the shared CI run sequence")
         version_pattern = r"[0-9]+\.[0-9]+\.[0-9]+"
-        if channel in ("alpha", "beta"):
-            version_pattern += rf"-yopgram\.{run}"
         if channel == "beta":
-            version_pattern += "_beta"
+            version_pattern += rf"-yopgram\.{run}_beta"
         if not re.fullmatch(version_pattern, version):
             raise ValueError(f"Unexpected {channel} version name or suffix")
         application = root.find("application")

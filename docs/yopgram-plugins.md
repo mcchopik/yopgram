@@ -33,7 +33,8 @@ not sandbox arbitrary native or Python code.
 ## Management screen and settings entry points
 
 `org.telegram.ui.YopgramPluginsActivity` is a non-exported Android activity declared in the regular
-app manifest. It imports `.plugin` and `.ygplugin` documents using `ACTION_OPEN_DOCUMENT`, lists
+app manifest. It imports Extera `.plugin` documents using `ACTION_OPEN_DOCUMENT` or a direct file-open
+intent from a file manager, lists
 both runtimes, enables/disables plugins, and uninstalls them. File/provider operations and runtime
 execution occur on workers. Imports start disabled. Python imports reject replacing an existing
 ID; Yougram's importer replaces an existing ID and resets enablement/grants, as its runtime API

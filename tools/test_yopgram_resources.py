@@ -15,6 +15,7 @@ class YopgramResourcesTest(unittest.TestCase):
         sources = [
             source_root / "ui/YopgramSettingsActivity.java",
             source_root / "messenger/YopgramUpdater.java",
+            ROOT / "TMessagesProj_App/src/main/java/org/telegram/ui/YopgramPluginsActivity.java",
         ]
         required = set()
         for source in sources:
@@ -34,6 +35,15 @@ class YopgramResourcesTest(unittest.TestCase):
         for path in RES.glob("values*/strings.xml"):
             with self.subTest(language=path.parent.name):
                 self.assertEqual(ET.parse(path).getroot().find("string[@name='AppName']").text, "Yopgram")
+
+    def test_removed_alpha_and_local_badge_visibility_options_are_not_exposed(self):
+        for path in RES.glob("values*/strings.xml"):
+            with self.subTest(language=path.parent.name):
+                document = ET.parse(path).getroot()
+                names = {item.get("name") for item in document.findall("string")}
+                self.assertNotIn("YopgramUpdateAlpha", names)
+                self.assertNotIn("YopgramBadgeDisplay", names)
+                self.assertNotIn("YopgramBadgeDisplayInfo", names)
 
     def test_telegram_product_names_remain_native_while_app_brand_stays_yopgram(self):
         english = ET.parse(RES / "values/strings.xml").getroot()

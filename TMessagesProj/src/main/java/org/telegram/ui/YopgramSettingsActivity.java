@@ -22,9 +22,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.YopgramConfig;
 import org.telegram.messenger.YopgramUpdater;
-import org.telegram.messenger.badges.BadgePreferences;
-import org.telegram.messenger.badges.BadgesController;
-import org.telegram.messenger.badges.integration.BadgesSession;
+import org.telegram.messenger.YopgramPhone;
 import org.telegram.messenger.plugins.YopgramPluginController;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
@@ -35,7 +33,7 @@ import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
-import org.telegram.ui.badges.integration.BadgeRequestActivity;
+import org.telegram.ui.Cells.TextDetailCell;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -47,8 +45,7 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private static final int CHECK_UPDATES = 4;
     private static final int INSTALL_UPDATE = 5;
     private static final int SETTINGS_ORDER = 12;
-    private static final int PLUGINS = 13, BADGE_DISPLAY = 14, BADGE_REQUEST = 15,
-            UPDATE_CHANNEL = 16, TELEGRAM_ID = 17;
+    private static final int PLUGINS = 13, UPDATE_CHANNEL = 16, TELEGRAM_ID = 17;
     private static final int INSTALL_PERMISSION = 701;
     private static final int APPEARANCE = 100, PRIVACY = 101, CHATS = 102, DEVICE = 103, UPDATES = 104;
     private static final int HIDE_PHONE = 7, SMOOTH_MENUS = 8,
@@ -66,7 +63,6 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private boolean pluginsAvailable;
     private Thread pluginsThread;
     private int pluginsGeneration;
-    private BadgePreferences.Subscription badgePreferenceSubscription;
 
     public YopgramSettingsActivity() {
         this(false);
@@ -130,19 +126,20 @@ public class YopgramSettingsActivity extends UniversalFragment {
             items.add(UItem.asShadow(getString(R.string.YopgramSettingsOrderInfo)));
             addOption(items, HIDE_PHONE, R.string.YopgramHidePhone, R.string.YopgramHidePhoneInfo, YopgramConfig.Option.HIDE_PHONE);
             if (isSelectedAccount()) {
-                items.add(UItem.asButton(TELEGRAM_ID, getString(R.string.YopgramTelegramId),
-                        Long.toString(UserConfig.getInstance(currentAccount).getClientUserId())));
+                long userId = UserConfig.getInstance(currentAccount).getClientUserId();
+                TextDetailCell idCell = new TextDetailCell(getContext(), getResourceProvider());
+                idCell.setTextAndValue(YopgramPhone.protectTelegramId(userId),
+                        getString(R.string.YopgramTelegramId), false);
+                idCell.setImage(getContext().getDrawable(R.drawable.msg_copy),
+                        getString(R.string.YopgramTelegramId));
+                idCell.setImageClickListener(view -> copyTelegramId());
+                items.add(UItem.asCustom(TELEGRAM_ID, idCell));
                 items.add(UItem.asShadow(getString(R.string.YopgramTelegramIdInfo)));
             }
             return;
         }
         if (section == PRIVACY) {
             addOption(items, HIDE_PHONE, R.string.YopgramHidePhone, R.string.YopgramHidePhoneInfo, YopgramConfig.Option.HIDE_PHONE);
-            items.add(UItem.asCheck(BADGE_DISPLAY, getString(R.string.YopgramBadgeDisplay))
-                    .setChecked(BadgePreferences.isBadgeDisplayEnabled(currentAccount)).setEnabled(isSelectedAccount()));
-            items.add(UItem.asShadow(getString(R.string.YopgramBadgeDisplayInfo)));
-            items.add(UItem.asButton(BADGE_REQUEST, getString(R.string.YopgramBadgeRequest)).setEnabled(isSelectedAccount()));
-            items.add(UItem.asShadow(getString(R.string.YopgramBadgeRequestInfo)));
             return;
         }
         if (section == CHATS) {
@@ -196,26 +193,6 @@ public class YopgramSettingsActivity extends UniversalFragment {
         switch (item.id) {
             case PLUGINS:
                 openPlugins();
-                break;
-            case BADGE_DISPLAY:
-                if (isSelectedAccount()) {
-                    BadgePreferences.setBadgeDisplayEnabled(currentAccount, !BadgePreferences.isBadgeDisplayEnabled(currentAccount));
-                    updateRows();
-                }
-                break;
-            case BADGE_REQUEST:
-                BadgesController badges = BadgesSession.get(getParentActivity(), currentAccount);
-                if (badges != null) {
-                    presentFragment(new BadgeRequestActivity(badges, currentAccount));
-                } else {
-                    Toast.makeText(getContext(), getString(R.string.YopgramBadgeSignIn), Toast.LENGTH_LONG).show();
-                }
-                break;
-            case TELEGRAM_ID:
-                if (isSelectedAccount()) {
-                    AndroidUtilities.addToClipboard(Long.toString(UserConfig.getInstance(currentAccount).getClientUserId()));
-                    Toast.makeText(getContext(), getString(R.string.YopgramTelegramIdCopied), Toast.LENGTH_SHORT).show();
-                }
                 break;
             case UPDATE_CHANNEL:
                 chooseUpdateChannel();
@@ -272,9 +249,6 @@ public class YopgramSettingsActivity extends UniversalFragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (badgePreferenceSubscription == null && section == PRIVACY) {
-            badgePreferenceSubscription = BadgePreferences.observe(currentAccount, this::updateRows);
-        }
         updateRows();
         if (section == 0) checkPluginAvailability();
     }
@@ -282,6 +256,13 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private boolean isSelectedAccount() {
         return currentAccount == UserConfig.selectedAccount && UserConfig.getInstance(currentAccount).isConfigLoaded()
                 && UserConfig.getInstance(currentAccount).isClientActivated();
+    }
+
+    private void copyTelegramId() {
+        if (isSelectedAccount()) {
+            AndroidUtilities.addToClipboard(Long.toString(UserConfig.getInstance(currentAccount).getClientUserId()));
+            Toast.makeText(getContext(), getString(R.string.YopgramTelegramIdCopied), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void checkPluginAvailability() {
@@ -327,8 +308,8 @@ public class YopgramSettingsActivity extends UniversalFragment {
     }
 
     private String channelName(YopgramConfig.UpdateChannel channel) {
-        return getString(channel == YopgramConfig.UpdateChannel.ALPHA ? R.string.YopgramUpdateAlpha
-                : channel == YopgramConfig.UpdateChannel.BETA ? R.string.YopgramUpdateBeta : R.string.YopgramUpdateRelease);
+        return getString(channel == YopgramConfig.UpdateChannel.BETA
+                ? R.string.YopgramUpdateBeta : R.string.YopgramUpdateRelease);
     }
 
     private void chooseUpdateChannel() {
@@ -466,8 +447,6 @@ public class YopgramSettingsActivity extends UniversalFragment {
         destroyed = true;
         ++pluginsGeneration;
         if (pluginsThread != null) pluginsThread.interrupt();
-        if (badgePreferenceSubscription != null) badgePreferenceSubscription.close();
-        badgePreferenceSubscription = null;
         if (updateThread != null) {
             updateThread.interrupt();
         }

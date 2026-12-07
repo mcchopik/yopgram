@@ -34,7 +34,7 @@ MAX_COMMAND = 128 * 1024
 MAX_RESULT = 2 * 1024 * 1024
 MAX_PLUGINS = 64
 MAX_HOOKS = 128  # per plugin, including automatic callbacks
-ID_PATTERN = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
+ID_PATTERN = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,63}\Z")
 EVENT_PATTERN = re.compile(r"[a-z][a-z0-9_.]{0,95}\Z")
 FIELDS = {"id": "__id__", "name": "__name__", "version": "__version__",
           "description": "__description__", "author": "__author__"}
@@ -71,7 +71,7 @@ def decode_json(text, limit):
 
 def valid_id(value):
     if not isinstance(value, str) or not ID_PATTERN.fullmatch(value):
-        raise ValueError("ID must match [a-z][a-z0-9_]{0,63}")
+        raise ValueError("ID must start with an ASCII letter and contain only ASCII letters, digits, '.', '_' or '-' (max 64 characters)")
     return value
 
 

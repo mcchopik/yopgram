@@ -4,6 +4,7 @@ Set ANDROID_JAR for the compile check. A JDK 17+ must be on PATH. Runtime source
 """
 from pathlib import Path
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -32,6 +33,9 @@ class PluginIntegrationTest(unittest.TestCase):
     def test_android_integration_compile(self):
         # Only the surrounding Telegram app is stubbed. Compile production controller, activity,
         # account/filesystem helpers, both library runtime APIs and the Android platform adapter.
+        activity_source = ROOT / "TMessagesProj_App/src/main/java/org/telegram/ui/YopgramPluginsActivity.java"
+        resource_ids = sorted(set(re.findall(
+            r"R\.string\.(\w+)", activity_source.read_text(encoding="utf-8"))))
         stubs = {
             "org/telegram/messenger/ApplicationLoader.java": """package org.telegram.messenger;
                 public class ApplicationLoader extends android.app.Application {
@@ -46,7 +50,103 @@ class PluginIntegrationTest(unittest.TestCase):
                     public static UserConfig getInstance(int account) { return new UserConfig(); }
                     public static boolean isValidAccount(int account) { return account>=0 && account<4; }
                     public boolean isConfigLoaded() { return true; }
+                    public boolean isClientActivated() { return true; }
                     public long getClientUserId() { return 123; }
+                }""",
+            "org/telegram/messenger/LocaleController.java": """package org.telegram.messenger;
+                public class LocaleController {
+                    public static String getString(int id) { return "text"; }
+                    public static String formatString(int id, Object... args) { return "text"; }
+                }""",
+            "org/telegram/messenger/R.java": """package org.telegram.messenger;
+                public final class R {
+                    public static final class string { %s }
+                    public static final class drawable { public static final int ic_ab_back=1; }
+                }""" % " ".join(
+                    "public static final int %s=%d;" % (name, index + 1)
+                    for index, name in enumerate(resource_ids)),
+            "androidx/annotation/NonNull.java": """package androidx.annotation;
+                @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.CLASS)
+                public @interface NonNull {}""",
+            "androidx/recyclerview/widget/RecyclerView.java": """package androidx.recyclerview.widget;
+                public class RecyclerView extends android.view.ViewGroup {
+                    public RecyclerView(android.content.Context c) { super(c); }
+                    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {}
+                    public void setLayoutManager(LayoutManager manager) {}
+                    public void setAdapter(Adapter<?> adapter) {}
+                    public static class LayoutManager {}
+                    public static class LayoutParams extends android.view.ViewGroup.LayoutParams {
+                        public LayoutParams(int w, int h) { super(w, h); }
+                    }
+                    public static class ViewHolder {
+                        public final android.view.View itemView;
+                        public ViewHolder(android.view.View item) { itemView=item; }
+                        public int getAdapterPosition() { return 0; }
+                    }
+                    public abstract static class Adapter<VH extends ViewHolder> {
+                        public abstract VH onCreateViewHolder(android.view.ViewGroup parent, int type);
+                        public abstract void onBindViewHolder(VH holder, int position);
+                        public abstract int getItemCount();
+                        public int getItemViewType(int position) { return 0; }
+                        public void notifyDataSetChanged() {}
+                    }
+                }""",
+            "androidx/recyclerview/widget/LinearLayoutManager.java": """package androidx.recyclerview.widget;
+                public class LinearLayoutManager extends RecyclerView.LayoutManager {
+                    public LinearLayoutManager(android.content.Context context) {}
+                }""",
+            "org/telegram/ui/ActionBar/Theme.java": """package org.telegram.ui.ActionBar;
+                public class Theme {
+                    public static final int key_windowBackgroundWhite=1, key_actionBarDefault=2;
+                    public static int getColor(int key) { return 0; }
+                }""",
+            "org/telegram/ui/ActionBar/ActionBar.java": """package org.telegram.ui.ActionBar;
+                public class ActionBar extends android.view.View {
+                    public ActionBar(android.content.Context context) { super(context); }
+                    public static int getCurrentActionBarHeight() { return 56; }
+                    public void setBackButtonImage(int id) {}
+                    public void setTitle(CharSequence title) {}
+                    public void setBackgroundColor(int color) {}
+                    public void setActionBarMenuOnItemClick(ActionBarMenuOnItemClick click) {}
+                    public abstract static class ActionBarMenuOnItemClick {
+                        public abstract void onItemClick(int id);
+                    }
+                }""",
+            "org/telegram/ui/Cells/HeaderCell.java": """package org.telegram.ui.Cells;
+                public class HeaderCell extends android.view.View {
+                    public HeaderCell(android.content.Context c) { super(c); }
+                    public void setText(CharSequence text) {}
+                }""",
+            "org/telegram/ui/Cells/TextCheckCell.java": """package org.telegram.ui.Cells;
+                public class TextCheckCell extends android.view.View {
+                    public TextCheckCell(android.content.Context c) { super(c); }
+                    public void setTextAndValueAndCheck(String text, String value, boolean checked,
+                            boolean multiline, boolean divider) {}
+                }""",
+            "org/telegram/ui/Cells/TextInfoPrivacyCell.java": """package org.telegram.ui.Cells;
+                public class TextInfoPrivacyCell extends android.view.View {
+                    public TextInfoPrivacyCell(android.content.Context c) { super(c); }
+                    public void setText(CharSequence text) {}
+                }""",
+            "org/telegram/ui/Cells/TextSettingsCell.java": """package org.telegram.ui.Cells;
+                public class TextSettingsCell extends android.view.View {
+                    public TextSettingsCell(android.content.Context c) { super(c); }
+                    public void setText(CharSequence text, boolean divider) {}
+                }""",
+            "org/telegram/ui/Components/RecyclerListView.java": """package org.telegram.ui.Components;
+                public class RecyclerListView extends androidx.recyclerview.widget.RecyclerView {
+                    public RecyclerListView(android.content.Context c) { super(c); }
+                    public void setVerticalScrollBarEnabled(boolean value) {}
+                    public void setSections() {}
+                    public void setSectionsDrawBackground(boolean value) {}
+                    public void setOnItemClickListener(ItemClickListener listener) {}
+                    public static class Holder extends ViewHolder {
+                        public Holder(android.view.View view) { super(view); }
+                    }
+                    public abstract static class SelectionAdapter extends Adapter<ViewHolder> {
+                        public boolean isEnabled(ViewHolder holder) { return true; }
+                    }
+                    public interface ItemClickListener { void onClick(android.view.View view, int position); }
                 }""",
             "org/telegram/messenger/DialogObject.java": """package org.telegram.messenger;
                 public class DialogObject { public static boolean isEncryptedDialog(long id) { return false; } }""",

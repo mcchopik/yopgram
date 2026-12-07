@@ -281,6 +281,14 @@ public final class YopgramPluginController implements NotificationCenter.Notific
         submit(account, () -> snapshot(account), callback);
     }
 
+    /** Extera-only listing for the app's Python plugin manager. */
+    public void listExtera(int account, Callback<Snapshot> callback) {
+        submit(account, () -> {
+            requireExtera();
+            return snapshotExtera(account);
+        }, callback);
+    }
+
     /** SAF URI metadata, reads, validation and installation all happen on the controller worker. */
     public void importPlugin(int account, Uri uri, Callback<Snapshot> callback) {
         submit(account, () -> {
@@ -295,40 +303,52 @@ public final class YopgramPluginController implements NotificationCenter.Notific
                 }
             }
             String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
-            if (!lower.endsWith(".plugin") && !lower.endsWith(".ygplugin")) {
-                throw new IOException("Choose a .plugin or .ygplugin file");
+            if (!lower.endsWith(".plugin")) {
+                throw new IOException("Choose an Extera .plugin file");
             }
+            requireExtera();
             try (InputStream input = application.getContentResolver().openInputStream(uri)) {
                 if (input == null) {
                     throw new IOException("The document provider did not open the plugin");
                 }
-                if (lower.endsWith(".ygplugin")) {
-                    yougram(account).install(input);
-                } else {
-                    requireExtera();
-                    File source = File.createTempFile("plugin-import-", ".plugin", application.getCacheDir());
-                    try {
-                        try (FileOutputStream output = new FileOutputStream(source)) {
-                            byte[] buffer = new byte[16384];
-                            int count, total = 0;
-                            while ((count = input.read(buffer)) != -1) {
-                                total += count;
-                                if (total > 2 * 1024 * 1024) {
-                                    throw new IOException("Python plugin input exceeds 2 MiB");
-                                }
-                                output.write(buffer, 0, count);
+                File source = File.createTempFile("plugin-import-", ".plugin", application.getCacheDir());
+                try {
+                    try (FileOutputStream output = new FileOutputStream(source)) {
+                        byte[] buffer = new byte[16384];
+                        int count, total = 0;
+                        while ((count = input.read(buffer)) != -1) {
+                            total += count;
+                            if (total > 1024 * 1024) {
+                                throw new IOException("Extera .plugin input exceeds 1 MiB");
                             }
+                            output.write(buffer, 0, count);
                         }
-                        checkCurrentAccount(account);
-                        awaitExtera(extera.install(source, null, false));
-                    } finally {
-                        if (!source.delete()) {
-                            Log.w(TAG, "Could not remove temporary plugin import");
-                        }
+                    }
+                    checkCurrentAccount(account);
+                    awaitExtera(extera.install(source, null, false));
+                } finally {
+                    if (!source.delete()) {
+                        Log.w(TAG, "Could not remove temporary plugin import");
                     }
                 }
             }
-            return snapshot(account);
+            return snapshotExtera(account);
+        }, callback);
+    }
+
+    public void setExteraEnabled(int account, String id, boolean enabled, Callback<Snapshot> callback) {
+        submit(account, () -> {
+            requireExtera();
+            awaitExtera(enabled ? extera.enable(id) : extera.disable(id));
+            return snapshotExtera(account);
+        }, callback);
+    }
+
+    public void uninstallExtera(int account, String id, Callback<Snapshot> callback) {
+        submit(account, () -> {
+            requireExtera();
+            awaitExtera(extera.uninstall(id));
+            return snapshotExtera(account);
         }, callback);
     }
 
@@ -448,6 +468,20 @@ public final class YopgramPluginController implements NotificationCenter.Notific
         return new Snapshot(account, entries, yougramError, exteraError);
     }
 
+    private Snapshot snapshotExtera(int account) throws Exception {
+        JSONArray list = (JSONArray) awaitValue(extera.listPlugins(), 0);
+        List<Entry> entries = new ArrayList<>();
+        for (int index = 0; index < list.length(); index++) {
+            JSONObject plugin = list.getJSONObject(index);
+            entries.add(new Entry(Type.EXTERA, plugin.getString("id"), plugin.getString("name"),
+                    plugin.getString("version"), plugin.optString("description", ""),
+                    plugin.getBoolean("enabled"), Collections.emptySet(), Collections.emptySet(),
+                    plugin.isNull("last_error") ? null : plugin.optString("last_error")));
+        }
+        exteraError = null;
+        return new Snapshot(account, entries, null, null);
+    }
+
     private YougramPluginManager yougram(int account) {
         checkCurrentAccount(account);
         return session.require(account, selection.userId);
@@ -530,7 +564,11 @@ public final class YopgramPluginController implements NotificationCenter.Notific
         }
         JSONObject response = new JSONObject(json);
         if (!response.getBoolean("ok")) {
-            throw new IOException(response.optString("error", "Plugin operation failed"));
+            String error = response.optString("error", "Plugin operation failed").trim();
+            int lastLine = error.lastIndexOf('\n');
+            if (lastLine >= 0) error = error.substring(lastLine + 1).trim();
+            if (error.isEmpty()) error = "Plugin operation failed";
+            throw new IOException(bounded(error, 512));
         }
         return response.opt("result");
     }

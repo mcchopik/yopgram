@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the original Yopgram dark launcher mark into legacy Android mipmaps."""
+"""Render the Yopgram dark shield-and-check launcher avatar into legacy mipmaps."""
 
 from pathlib import Path
 import math
@@ -29,14 +29,9 @@ def distance_to_segment(x: float, y: float, x1: float, y1: float, x2: float, y2:
     return math.hypot(x - (x1 + t * dx), y - (y1 + t * dy))
 
 
-def mix(a: int, b: int, t: float) -> int:
-    return round(a + (b - a) * max(0.0, min(1.0, t)))
-
-
 def render(size: int, circular: bool) -> bytearray:
     hi = size * SUPERSAMPLE
     raw = bytearray(hi * hi * 4)
-    arms = ((0.32, 0.35, 0.5, 0.52), (0.68, 0.35, 0.5, 0.52), (0.5, 0.52, 0.5, 0.69))
     for py in range(hi):
         y = (py + 0.5) / hi
         for px in range(hi):
@@ -46,16 +41,15 @@ def render(size: int, circular: bool) -> bytearray:
             i = (py * hi + px) * 4
             if radius > (0.475 if circular else 0.5):
                 continue
-            t = max(0.0, min(1.0, (x + y - 0.15) / 1.7))
-            r = mix(17, 36, t)
-            g = mix(24, 23, t)
-            b = mix(39, 63, t)
-            if abs(radius - 0.37) < 0.012:
-                r, g, b = 67, 103, 168
-            if any(distance_to_segment(x, y, *line) < 0.043 for line in arms):
-                r, g, b = 98, 217, 255
-            if math.hypot(x - 0.68, y - 0.69) < 0.052:
-                r, g, b = 138, 123, 255
+            r, g, b = 16, 18, 22
+            shield = ((0.5, 0.16), (0.78, 0.27), (0.78, 0.48), (0.73, 0.64),
+                      (0.63, 0.77), (0.5, 0.87), (0.37, 0.77), (0.27, 0.64),
+                      (0.22, 0.48), (0.22, 0.27), (0.5, 0.16))
+            if any(distance_to_segment(x, y, *shield[i], *shield[i + 1]) < 0.009 for i in range(len(shield) - 1)):
+                r, g, b = 48, 54, 63
+            check = ((0.35, 0.49, 0.46, 0.60), (0.46, 0.60, 0.67, 0.39))
+            if any(distance_to_segment(x, y, *line) < 0.038 for line in check):
+                r, g, b = 245, 247, 250
             alpha = 255 if not circular or radius <= 0.45 else round(255 * max(0.0, (0.475 - radius) / 0.025))
             raw[i:i + 4] = bytes((r, g, b, alpha))
 

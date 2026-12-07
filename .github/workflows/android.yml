@@ -9,9 +9,8 @@ on:
         description: Update channel
         type: choice
         required: true
-        default: alpha
+        default: beta
         options:
-          - alpha
           - beta
           - release
       publish:
@@ -24,7 +23,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: android-${{ github.ref }}-${{ inputs.channel || 'alpha' }}
+  group: android-${{ github.ref }}-${{ inputs.channel || 'beta' }}
   cancel-in-progress: false
 
 jobs:
@@ -73,7 +72,7 @@ jobs:
       - name: Configure update channel
         id: update
         env:
-          CHANNEL: ${{ inputs.channel || 'alpha' }}
+          CHANNEL: ${{ inputs.channel || 'beta' }}
         run: |
           python3 -B - <<'PY'
           import hashlib
@@ -113,7 +112,7 @@ jobs:
               for key, value in outputs.items():
                   output.write(f"{key}={value}\n")
           PY
-      - name: Build Alpha or Beta for ARM devices
+      - name: Build Beta for ARM devices
         if: steps.update.outputs.channel != 'release'
         run: >-
           bash ./gradlew :TMessagesProj:compileDebugJavaWithJavac

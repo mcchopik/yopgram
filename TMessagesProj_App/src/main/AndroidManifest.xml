@@ -7,8 +7,14 @@
         <activity
             android:name="org.telegram.ui.YopgramPluginsActivity"
             android:exported="false"
-            android:label="Plugins"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+            android:label="@string/YopgramPlugins"
+            android:theme="@style/Theme.TMessages.Start">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" android:pathPattern=".*\\.plugin" />
+            </intent-filter>
+        </activity>
         <service
             android:name="org.telegram.messenger.GoogleVoiceClientService"
             android:exported="true"

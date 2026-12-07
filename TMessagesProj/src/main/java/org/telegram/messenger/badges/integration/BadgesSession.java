@@ -6,14 +6,10 @@ import android.os.Bundle;
 import android.os.Looper;
 
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
-import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
-import org.telegram.messenger.badges.BadgeRequestOption;
 import org.telegram.messenger.badges.BadgesController;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -34,13 +30,8 @@ public final class BadgesSession implements NotificationCenter.NotificationCente
         application = host.getApplication();
         this.account = account;
         this.owner = owner;
-        // Deliberate, limited request catalog: no staff, verification, or administrative badges.
-        // These are request choices, never claims that an award is available or has been granted.
-        controller = new BadgesController(ORIGIN, Arrays.asList(
-                new BadgeRequestOption("supporter", LocaleController.getString(R.string.YopgramBadgeSupporter)),
-                new BadgeRequestOption("helper", LocaleController.getString(R.string.YopgramBadgeHelper)),
-                new BadgeRequestOption("translator", LocaleController.getString(R.string.YopgramBadgeTranslator)),
-                new BadgeRequestOption("tester", LocaleController.getString(R.string.YopgramBadgeTester))));
+        // Only manually issued Creator records are read from the service. No public request catalog.
+        controller = new BadgesController(ORIGIN, Collections.emptyList());
         activities.add(host); // The host may have been created before callbacks were registered.
         application.registerActivityLifecycleCallbacks(this);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.activeAccountChanged);

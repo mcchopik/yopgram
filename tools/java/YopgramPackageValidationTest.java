@@ -59,8 +59,9 @@ public final class YopgramPackageValidationTest {
     }
 
     private static void updateChannels() {
-        if (YopgramConfig.getUpdateChannel() != YopgramConfig.UpdateChannel.RELEASE) {
-            throw new AssertionError("Release must be the default update channel");
+        if (YopgramConfig.getUpdateChannel() != YopgramConfig.UpdateChannel.BETA
+                || YopgramConfig.UpdateChannel.fromId("alpha") != YopgramConfig.UpdateChannel.BETA) {
+            throw new AssertionError("Beta must be the default channel and replace Alpha");
         }
         for (YopgramConfig.UpdateChannel channel : YopgramConfig.UpdateChannel.values()) {
             YopgramConfig.setUpdateChannel(channel);

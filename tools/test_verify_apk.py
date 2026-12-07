@@ -111,12 +111,11 @@ class VerifyApkTest(unittest.TestCase):
 
     def test_version_codes_increase_across_channels(self):
         codes = [channel_metadata(channel, run)["versionCode"]
-                 for channel, run in (("alpha", 10), ("beta", 11), ("release", 12), ("alpha", 13))]
-        self.assertEqual(codes, [74179, 74189, 74199, 74209])
+                 for channel, run in (("beta", 10), ("release", 11), ("beta", 12))]
+        self.assertEqual(codes, [74179, 74189, 74199])
 
     def test_rejects_wrong_suffix_for_each_channel(self):
         versions = {
-            "alpha": ("13.4.4", "13.4.4-yopgram.11", "13.4.4-yopgram.10_beta"),
             "beta": ("13.4.4-yopgram.10", "13.4.4-yopgram.10-beta", "13.4.4-yopgram.10_beta.1",
                      "13.4.4-yopgram.10_beta_beta", "13.4.4-yopgram.10_BETA"),
             "release": ("13.4.4_beta", "13.4.4-yopgram.10", "13.4.4-alpha.10"),
@@ -176,7 +175,7 @@ class VerifyApkTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must not be debuggable"):
             channel_metadata("release", manifest=channel_manifest("release", attributes='android:debuggable="true"'))
         channel_metadata("release", manifest=channel_manifest("release", attributes='android:debuggable="false"'))
-        for channel in ("alpha", "beta"):
+        for channel in ("beta",):
             channel_metadata(channel, manifest=channel_manifest(channel, attributes='android:debuggable="true"'))
 
     def test_rejects_incomplete_or_incompatible_metadata_for_each_channel(self):
@@ -255,7 +254,7 @@ class VerifyApkCliTest(unittest.TestCase):
     def test_legacy_cli_does_not_require_new_signer_argument(self):
         args = [str(self.apk), "--metadata", str(self.metadata), "--tag", "build-10", "--expected-version-code", "74179"]
         with patch("verify_apk.android_tool", return_value="apkanalyzer"), \
-                patch("verify_apk.subprocess.run", return_value=subprocess.CompletedProcess([], 0, stdout=channel_manifest("alpha"))) as run, \
+                patch("verify_apk.subprocess.run", return_value=subprocess.CompletedProcess([], 0, stdout=channel_manifest("beta"))) as run, \
                 redirect_stdout(io.StringIO()):
             main(args)
         self.assertEqual(run.call_count, 1)
@@ -362,11 +361,20 @@ sys.exit(status)
                 variant = "afatRelease" if channel == "release" else "afatDebug"
                 self.assertEqual(values["apk"], f"TMessagesProj_App/build/ci-apk/{variant}/yopgram.apk")
 
+    def test_push_and_manual_defaults_build_beta_without_alpha_channel(self):
+        workflow = (ROOT / ".github/workflows/android.yml").read_text()
+        self.assertIn("default: beta", workflow)
+        self.assertIn("inputs.channel || 'beta'", workflow)
+        self.assertIn("Build Beta for ARM devices", workflow)
+        self.assertNotIn("          - alpha\n", workflow)
+        with self.assertRaisesRegex(ValueError, "update channel"):
+            channel_metadata("alpha")
+
     def test_channels_keep_separate_feeds_and_only_release_becomes_global_latest(self):
-        for channel, run in (("alpha", 10), ("beta", 11), ("release", 12), ("alpha", 13), ("beta", 14)):
+        for channel, run in (("beta", 10), ("release", 11), ("beta", 12), ("beta", 13), ("beta", 14)):
             with self.subTest(channel=channel, run=run):
                 state = self.publish(channel, run)
-                self.assertEqual(state["latest"], "release-12" if run >= 12 else "build-9")
+                self.assertEqual(state["latest"], "release-11" if run >= 11 else "build-9")
                 numbered = state["releases"][f"{channel}-{run}"]
                 self.assertEqual(numbered["prerelease"], channel != "release")
                 metadata_name = f"update-{channel}.json"

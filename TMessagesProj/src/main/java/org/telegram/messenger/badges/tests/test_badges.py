@@ -265,21 +265,6 @@ public final class BadgeHostTest {
         cache.clear(); check(cache.get(1,1,10,now)==null);
     }
 
-    static void preferences() throws Exception {
-        signIn(); check(BadgePreferences.isBadgeDisplayEnabled(0));
-        AtomicInteger observed=new AtomicInteger(); var subscription=BadgePreferences.observe(0,observed::incrementAndGet);
-        BadgePreferences.setBadgeDisplayEnabled(0,false);
-        check(!BadgePreferences.isBadgeDisplayEnabled(0) && BadgePreferences.isBadgeDisplayEnabled(1));
-        check(observed.get()>0 && ApplicationLoader.applicationContext.lastMode==0);
-        check(!BadgePreferences.isBadgeDisplayEnabled(0)); // Reread private storage, not an in-memory singleton flag.
-        UserConfig.getInstance(0).id=987; check(BadgePreferences.isBadgeDisplayEnabled(0));
-        BadgePreferences.setBadgeDisplayEnabled(0,false); UserConfig.getInstance(0).id=123456789;
-        check(BadgePreferences.isBadgeDisplayEnabled(0)); // The old slot preference was replaced, not inherited.
-        subscription.close(); int count=observed.get(); BadgePreferences.setBadgeDisplayEnabled(0,true); check(observed.get()==count);
-        UserConfig.getInstance(0).id=0;
-        try { BadgePreferences.setBadgeDisplayEnabled(0,false); throw new AssertionError(); } catch(IllegalStateException expected) {}
-    }
-
     static void controller() throws Exception {
         signIn(); AtomicInteger opened=new AtomicInteger(); AtomicReference<Fake> last=new AtomicReference<>();
         BadgeHttpClient http=new BadgeHttpClient("https://badges.example",url->{
@@ -290,23 +275,18 @@ public final class BadgeHostTest {
         try(BadgesController controller=new BadgesController(http,catalog())) {
             var first=new Result<List<Badge>>(); controller.lookup(0,777,first); first.await(); check(first.value.size()==1);
             var cached=new Result<List<Badge>>(); controller.lookup(0,777,cached); cached.await(); check(opened.get()==1);
-            BadgePreferences.setBadgeDisplayEnabled(0,false);
-            var hidden=new Result<List<Badge>>(); controller.lookup(0,777,hidden); hidden.await();
-            check(hidden.error==BadgeError.DISPLAY_DISABLED && opened.get()==1);
-            BadgePreferences.setBadgeDisplayEnabled(0,true);
-            var again=new Result<List<Badge>>(); controller.lookup(0,777,again); again.await(); check(opened.get()==2);
+            var again=new Result<List<Badge>>(); controller.lookup(0,777,again); again.await(); check(opened.get()==1);
             var unknown=new Result<BadgeRequestReceipt>(); controller.submitRequestForCurrentAccount(0,"admin",unknown); unknown.await();
-            check(unknown.error==BadgeError.INVALID_INPUT && opened.get()==2);
+            check(unknown.error==BadgeError.INVALID_INPUT && opened.get()==1);
             UserConfig.selectedAccount=1;
             var other=new Result<BadgeRequestReceipt>(); controller.submitRequestForCurrentAccount(0,"supporter",other); other.await();
-            check(other.error==BadgeError.ACCOUNT_CHANGED && opened.get()==2); UserConfig.selectedAccount=0;
-            BadgePreferences.setBadgeDisplayEnabled(0,false); // Display preference does not suppress an explicit request.
+            check(other.error==BadgeError.ACCOUNT_CHANGED && opened.get()==1); UserConfig.selectedAccount=0;
             var request=new Result<BadgeRequestReceipt>(); controller.submitRequestForCurrentAccount(0,"supporter",request); request.await();
-            check(request.value==BadgeRequestReceipt.RECEIVED_UNVERIFIED && opened.get()==3);
+            check(request.value==BadgeRequestReceipt.RECEIVED_UNVERIFIED && opened.get()==2);
             check(last.get().sent.toString(StandardCharsets.UTF_8).contains("\"123456789\""));
             UserConfig.getInstance(0).id=0;
             var signedOut=new Result<BadgeRequestReceipt>(); controller.submitRequestForCurrentAccount(0,"supporter",signedOut); signedOut.await();
-            check(signedOut.error==BadgeError.SIGN_IN_REQUIRED && opened.get()==3);
+            check(signedOut.error==BadgeError.SIGN_IN_REQUIRED && opened.get()==2);
         }
     }
 
@@ -325,15 +305,7 @@ public final class BadgeHostTest {
             check(entered.await(3,TimeUnit.SECONDS)); operation.cancel(); release.countDown();
             waitFor(()->blocked.disconnected,3000); AndroidUtilities.drain(); check(!callback.done);
         }
-        signIn(); BadgePreferences.setBadgeDisplayEnabled(0,true);
-        Fake hidden=new Fake(); CountDownLatch reading=new CountDownLatch(1),resume=new CountDownLatch(1);
-        hidden.responseHook=()->{reading.countDown(); latch(resume);};
-        try(BadgesController controller=new BadgesController(client(hidden),catalog())) {
-            var callback=new Result<List<Badge>>(); controller.lookup(0,777,callback); check(reading.await(3,TimeUnit.SECONDS));
-            BadgePreferences.setBadgeDisplayEnabled(0,false); resume.countDown(); callback.await();
-            check(callback.error==BadgeError.DISPLAY_DISABLED);
-        }
-        signIn(); BadgePreferences.setBadgeDisplayEnabled(0,true);
+        signIn();
         Fake logout=new Fake(); CountDownLatch started=new CountDownLatch(1),finish=new CountDownLatch(1);
         logout.responseHook=()->{started.countDown(); latch(finish);};
         try(BadgesController controller=new BadgesController(client(logout),catalog())) {
@@ -341,7 +313,7 @@ public final class BadgeHostTest {
             UserConfig.getInstance(0).id=0; NotificationCenter.getInstance(0).fire(NotificationCenter.appDidLogout);
             finish.countDown(); callback.await(); check(callback.error==BadgeError.ACCOUNT_CHANGED);
         }
-        signIn(); BadgePreferences.setBadgeDisplayEnabled(0,true);
+        signIn();
         Fake deliveredLater=new Fake();
         try(BadgesController controller=new BadgesController(client(deliveredLater),catalog())) {
             var callback=new Result<List<Badge>>(); controller.lookup(0,777,callback);
@@ -392,7 +364,7 @@ public final class BadgeHostTest {
         android.os.Looper.getMainLooper();
         switch(args[0]) {
             case "codec": codec(); break; case "transport": transport(); break; case "cache": cache(); break;
-            case "preferences": preferences(); break; case "controller": controller(); break;
+            case "controller": controller(); break;
             case "races": races(); break; case "deadline": deadline(); break;
             case "queue": boundedQueue(); break;
             default: throw new AssertionError();
@@ -430,9 +402,8 @@ class BadgeJvmTests(unittest.TestCase):
     def test_strict_public_dto_codec(self): self.run_case("codec")
     def test_https_transport_limits_and_request_body(self): self.run_case("transport")
     def test_private_bounded_cache_and_expiry(self): self.run_case("cache")
-    def test_identity_bound_private_display_preference(self): self.run_case("preferences")
-    def test_display_gate_and_current_account_request(self): self.run_case("controller")
-    def test_cancel_disable_logout_and_tls_account_change(self): self.run_case("races")
+    def test_public_lookup_cache_and_current_account_request(self): self.run_case("controller")
+    def test_cancel_logout_and_tls_account_change(self): self.run_case("races")
     def test_whole_call_deadline(self): self.run_case("deadline")
     def test_bounded_queue_and_queued_request_account_switch(self): self.run_case("queue")
 

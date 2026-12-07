@@ -149,7 +149,8 @@ binds its host APIs even if an overridden `__init__` does not call `super()`.
 
 Required literal metadata is module-level `__id__`, `__name__`, `__version__`, `__description__`,
 or class-level `id`, `name`, `version`, `description`; `author`/`__author__` is optional. If both
-forms are present they must agree. IDs match `[a-z][a-z0-9_]{0,63}`. Name/version must be nonempty;
+forms are present they must agree. IDs start with an ASCII letter and may contain ASCII letters,
+digits, `.`, `_` or `-`, up to 64 characters. Name/version must be nonempty;
 limits are 128/64 characters, description 4096, author 256. Duplicate/computed declarations are
 rejected. Metadata is checked without executing source, checked again after module execution and
 construction, and compared to the install record and source SHA-256 on enable/reload. This checks

@@ -2,14 +2,15 @@ package org.telegram.ui.badges.integration;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
-
-import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
@@ -17,7 +18,6 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.badges.Badge;
-import org.telegram.messenger.badges.BadgePreferences;
 import org.telegram.messenger.badges.BadgesController;
 import org.telegram.messenger.badges.integration.BadgesSession;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -40,7 +40,6 @@ public final class BadgeStripView extends ViewGroup implements NotificationCente
     private long target;
     private int generation;
     private BadgesController.Cancellable lookup;
-    private BadgePreferences.Subscription subscription;
     private boolean observing;
     private List<Badge> badges = Collections.emptyList();
     private final Runnable expire = this::render;
@@ -76,8 +75,7 @@ public final class BadgeStripView extends ViewGroup implements NotificationCente
     }
 
     private boolean mayDisplay() {
-        return observing && service != null && BadgesSession.isCurrent(service, account, owner)
-                && BadgePreferences.isBadgeDisplayEnabled(account);
+        return observing && service != null && BadgesSession.isCurrent(service, account, owner);
     }
 
     private void reload() {
@@ -104,7 +102,6 @@ public final class BadgeStripView extends ViewGroup implements NotificationCente
         service = BadgesSession.get(host.get(), account);
         if (service == null) return;
         observing = true;
-        subscription = BadgePreferences.observe(account, this::reload);
         NotificationCenter center = NotificationCenter.getInstance(account);
         center.addObserver(this, NotificationCenter.appDidLogout);
         center.addObserver(this, NotificationCenter.mainUserInfoChanged);
@@ -117,8 +114,6 @@ public final class BadgeStripView extends ViewGroup implements NotificationCente
         ++generation;
         if (lookup != null) lookup.cancel();
         lookup = null;
-        if (subscription != null) subscription.close();
-        subscription = null;
         if (observing) {
             NotificationCenter center = NotificationCenter.getInstance(account);
             center.removeObserver(this, NotificationCenter.appDidLogout);
@@ -148,35 +143,13 @@ public final class BadgeStripView extends ViewGroup implements NotificationCente
         long nextExpiry = Long.MAX_VALUE;
         ArrayList<Badge> active = new ArrayList<>();
         if (mayDisplay()) {
+            addChip(LocaleController.getString(R.string.YopgramBadge),
+                    LocaleController.getString(R.string.YopgramBadgeDefaultDetails), false, null);
             for (Badge badge : badges) {
-                if (badge.isExpired(now)) continue;
+                if (!"creator".equals(badge.id) || badge.isExpired(now)) continue;
                 active.add(badge);
                 if (badge.expiresAt != null) nextExpiry = Math.min(nextExpiry, badge.expiresAt);
-                TextView chip = new TextView(getContext());
-                chip.setText(badge.label);
-                chip.setTextSize(13);
-                chip.setSingleLine(true);
-                chip.setEllipsize(TextUtils.TruncateAt.END);
-                chip.setGravity(android.view.Gravity.CENTER);
-                chip.setMinHeight(AndroidUtilities.dp(48));
-                chip.setPadding(AndroidUtilities.dp(10), AndroidUtilities.dp(4), AndroidUtilities.dp(10), AndroidUtilities.dp(4));
-                int color = Color.parseColor(badge.color);
-                chip.setTextColor(ColorUtils.calculateLuminance(color) > 0.179 ? Color.BLACK : Color.WHITE);
-                GradientDrawable background = new GradientDrawable();
-                background.setColor(color);
-                background.setCornerRadius(AndroidUtilities.dp(12));
-                chip.setBackground(background);
-                chip.setContentDescription(description(badge));
-                chip.setOnClickListener(view -> {
-                    if (!mayDisplay() || badge.isExpired(System.currentTimeMillis() / 1000L)) return;
-                    Activity activity = host.get();
-                    if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
-                    if (details != null) details.dismiss();
-                    details = new AlertDialog.Builder(activity, resourcesProvider).setTitle(badge.label)
-                            .setMessage(description(badge)).setPositiveButton(LocaleController.getString(R.string.OK), null).create();
-                    details.show();
-                });
-                addView(chip, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+                addChip(LocaleController.getString(R.string.YopgramBadgeCreator), description(badge), true, badge);
             }
         }
         badges = Collections.unmodifiableList(active);
@@ -193,7 +166,70 @@ public final class BadgeStripView extends ViewGroup implements NotificationCente
         String expiry = badge.expiresAt == null ? LocaleController.getString(R.string.YopgramBadgeNoExpiry)
                 : LocaleController.formatString(R.string.YopgramBadgeExpires,
                 DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(new Date(badge.expiresAt * 1000L)));
+        if ("creator".equals(badge.id)) {
+            return LocaleController.formatString(R.string.YopgramBadgeCreatorDetails, badge.awardedBy, expiry);
+        }
         return LocaleController.formatString(R.string.YopgramBadgeDetails, badge.label, badge.awardedBy, expiry);
+    }
+
+    private void addChip(String label, String detailsText, boolean creator, Badge badge) {
+        FrameLayout chip = new FrameLayout(getContext());
+        chip.setMinimumHeight(AndroidUtilities.dp(34));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(0xFF22252A);
+        background.setCornerRadius(AndroidUtilities.dp(10));
+        background.setStroke(AndroidUtilities.dp(1), 0xFF41464F);
+        chip.setBackground(background);
+
+        LinearLayout content = new LinearLayout(getContext());
+        content.setGravity(Gravity.CENTER_VERTICAL);
+        content.setOrientation(LinearLayout.HORIZONTAL);
+        content.setPadding(AndroidUtilities.dp(9), AndroidUtilities.dp(4),
+                AndroidUtilities.dp(creator ? 16 : 9), AndroidUtilities.dp(4));
+        ImageView check = new ImageView(getContext());
+        check.setImageResource(R.drawable.yopgram_badge_check);
+        check.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        content.addView(check, new LinearLayout.LayoutParams(AndroidUtilities.dp(16), AndroidUtilities.dp(16)));
+        TextView text = new TextView(getContext());
+        text.setText(label);
+        text.setTextSize(13);
+        text.setTextColor(0xFFF5F6F7);
+        text.setSingleLine(true);
+        text.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        textParams.leftMargin = AndroidUtilities.dp(6);
+        content.addView(text, textParams);
+        chip.addView(content, new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER_VERTICAL | (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT)));
+
+        if (creator) {
+            TextView star = new TextView(getContext());
+            star.setText("★");
+            star.setTextSize(8);
+            star.setTextColor(0xFFFFD15A);
+            star.setGravity(Gravity.CENTER);
+            GradientDrawable starBackground = new GradientDrawable();
+            starBackground.setShape(GradientDrawable.OVAL);
+            starBackground.setColor(0xFF353A42);
+            star.setBackground(starBackground);
+            FrameLayout.LayoutParams starParams = new FrameLayout.LayoutParams(AndroidUtilities.dp(13), AndroidUtilities.dp(13),
+                    Gravity.TOP | (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT));
+            starParams.topMargin = AndroidUtilities.dp(-1);
+            chip.addView(star, starParams);
+        }
+
+        chip.setContentDescription(detailsText);
+        chip.setOnClickListener(view -> {
+            if (!mayDisplay() || (badge != null && badge.isExpired(System.currentTimeMillis() / 1000L))) return;
+            Activity activity = host.get();
+            if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+            if (details != null) details.dismiss();
+            details = new AlertDialog.Builder(activity, resourcesProvider).setTitle(label)
+                    .setMessage(detailsText).setPositiveButton(LocaleController.getString(R.string.OK), null).create();
+            details.show();
+        });
+        addView(chip, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
     }
 
     @Override

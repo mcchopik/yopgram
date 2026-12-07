@@ -7,7 +7,7 @@ import android.os.Build;
 /** App-wide yopgram preferences, shared by all signed-in accounts. */
 public final class YopgramConfig {
     public enum UpdateChannel {
-        ALPHA("alpha"), BETA("beta"), RELEASE("release");
+        BETA("beta"), RELEASE("release");
 
         public final String id;
 
@@ -16,6 +16,7 @@ public final class YopgramConfig {
         }
 
         static UpdateChannel fromId(String id) {
+            if ("alpha".equals(id)) return BETA;
             for (UpdateChannel channel : values()) {
                 if (channel.id.equals(id)) return channel;
             }
@@ -41,7 +42,7 @@ public final class YopgramConfig {
     private static boolean scrollAnimations = true;
     private static boolean fullEffects = true;
     private static String deviceName = "";
-    private static volatile UpdateChannel updateChannel = UpdateChannel.RELEASE;
+    private static volatile UpdateChannel updateChannel = UpdateChannel.BETA;
 
     private YopgramConfig() {}
 
@@ -57,7 +58,7 @@ public final class YopgramConfig {
         scrollAnimations = preferences.getBoolean("scroll_animations", true);
         fullEffects = preferences.getBoolean("full_effects", true);
         deviceName = preferences.getString("device_name", "");
-        updateChannel = UpdateChannel.fromId(preferences.getString("update_channel", "release"));
+        updateChannel = UpdateChannel.fromId(preferences.getString("update_channel", "beta"));
         for (Option option : Option.values()) {
             option.value = preferences.getBoolean(option.key, option.value);
         }

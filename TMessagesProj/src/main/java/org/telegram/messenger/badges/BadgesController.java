@@ -1,6 +1,7 @@
 package org.telegram.messenger.badges;
 
 import android.os.SystemClock;
+import android.os.Looper;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.NotificationCenter;
@@ -47,7 +48,6 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
     private final BadgeCache cache = new BadgeCache(128, SystemClock::elapsedRealtime);
     private final Set<Operation<?>> operations = ConcurrentHashMap.newKeySet();
     private final ConcurrentHashMap<Integer, Operation<?>> requests = new ConcurrentHashMap<>();
-    private final List<BadgePreferences.Subscription> subscriptions = new ArrayList<>();
     private final ThreadPoolExecutor executor = new ThreadPoolExecutor(2, 2, 30, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(32), runnable -> {
                 Thread thread = new Thread(runnable, "YopgramBadges");
@@ -67,7 +67,7 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
     }
 
     BadgesController(BadgeHttpClient http, List<BadgeRequestOption> availableBadges) {
-        BadgePreferences.requireMainThread();
+        requireMainThread();
         if (availableBadges == null || availableBadges.size() > BadgeCodec.MAX_BADGES) {
             throw new IllegalArgumentException("Invalid badge catalog");
         }
@@ -83,17 +83,6 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
         executor.allowCoreThreadTimeOut(true);
         deadlines.setRemoveOnCancelPolicy(true);
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
-            final int localAccount = account;
-            subscriptions.add(BadgePreferences.observe(account, () -> {
-                cache.clearAccount(localAccount);
-                if (!isBadgeDisplayEnabled(localAccount)) {
-                    for (Operation<?> operation : operations) {
-                        if (operation.account == localAccount && operation.display) {
-                            operation.abort(BadgeError.DISPLAY_DISABLED);
-                        }
-                    }
-                }
-            }));
             NotificationCenter.getInstance(account).addObserver(this, NotificationCenter.appDidLogout);
         }
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.activeAccountChanged);
@@ -101,24 +90,18 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
 
     public List<BadgeRequestOption> getAvailableBadges() { return options; }
 
-    /** Local display only. Defaults to true; never changes the public Worker record. */
-    public boolean isBadgeDisplayEnabled(int account) {
-        return BadgePreferences.isBadgeDisplayEnabled(account);
-    }
-
-    /** Fetches only public data and refuses network/cache delivery while local display is disabled. */
+    /** Fetches only the public badge records for the resolved Telegram user ID. */
     public Cancellable lookup(int account, long telegramUserId, Callback<List<Badge>> callback) {
-        BadgePreferences.requireMainThread();
-        long owner = BadgePreferences.owner(account);
+        requireMainThread();
+        long owner = owner(account);
         List<Badge> cached = cache.get(account, owner, telegramUserId, System.currentTimeMillis() / 1000L);
-        Operation<List<Badge>> operation = new Operation<>(account, owner, true, callback, badges -> {
+        Operation<List<Badge>> operation = new Operation<>(account, owner, false, callback, badges -> {
             List<Badge> active = BadgeCodec.active(badges, System.currentTimeMillis() / 1000L);
             if (cached == null) cache.put(account, owner, telegramUserId, active);
             return active;
         });
         if (!Badge.isValidUserId(telegramUserId)) operation.finish(null, BadgeError.INVALID_INPUT);
         else if (owner == 0) operation.finish(null, BadgeError.SIGN_IN_REQUIRED);
-        else if (!isBadgeDisplayEnabled(account)) operation.finish(null, BadgeError.DISPLAY_DISABLED);
         else if (cached != null) operation.finish(cached, null);
         else start(operation, call -> http.lookup(telegramUserId, call));
         return operation;
@@ -131,9 +114,9 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
      */
     public Cancellable submitRequestForCurrentAccount(int account, String badgeId,
                                                      Callback<BadgeRequestReceipt> callback) {
-        BadgePreferences.requireMainThread();
-        long owner = BadgePreferences.owner(account);
-        Operation<BadgeRequestReceipt> operation = new Operation<>(account, owner, false, callback, value -> value);
+        requireMainThread();
+        long owner = owner(account);
+        Operation<BadgeRequestReceipt> operation = new Operation<>(account, owner, true, callback, value -> value);
         if (!requestableIds.contains(badgeId)) operation.finish(null, BadgeError.INVALID_INPUT);
         else if (owner == 0) operation.finish(null, BadgeError.SIGN_IN_REQUIRED);
         else if (UserConfig.selectedAccount != account) operation.finish(null, BadgeError.ACCOUNT_CHANGED);
@@ -145,8 +128,8 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
 
     /** Invalidates only this instance's private memory. Does not write to the Worker. */
     public void clearAccountCache(int account) {
-        BadgePreferences.requireMainThread();
-        BadgePreferences.owner(account); // Validate the slot, including signed-out slots.
+        requireMainThread();
+        checkAccount(account);
         cache.clearAccount(account);
     }
 
@@ -191,7 +174,7 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
             }
         } else if (id == NotificationCenter.activeAccountChanged) {
             for (Operation<?> operation : operations) {
-                if (!operation.display && operation.account != UserConfig.selectedAccount) {
+                if (operation.currentAccountOnly && operation.account != UserConfig.selectedAccount) {
                     operation.abort(BadgeError.ACCOUNT_CHANGED);
                 }
             }
@@ -200,11 +183,10 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
 
     @Override
     public void close() {
-        BadgePreferences.requireMainThread();
+        requireMainThread();
         if (closed) return;
         closed = true;
         for (Operation<?> operation : operations) operation.cancel();
-        for (BadgePreferences.Subscription subscription : subscriptions) subscription.close();
         for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
             NotificationCenter.getInstance(account).removeObserver(this, NotificationCenter.appDidLogout);
         }
@@ -217,7 +199,7 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
     private final class Operation<T> implements Cancellable, BadgeHttpClient.Call {
         final int account;
         final long owner;
-        final boolean display;
+        final boolean currentAccountOnly;
         final Callback<T> callback;
         final UnaryOperator<T> prepare;
         final AtomicBoolean done = new AtomicBoolean();
@@ -227,11 +209,11 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
         volatile ScheduledFuture<?> timeout;
         volatile HttpsURLConnection connection;
 
-        Operation(int account, long owner, boolean display, Callback<T> callback, UnaryOperator<T> prepare) {
+        Operation(int account, long owner, boolean currentAccountOnly, Callback<T> callback, UnaryOperator<T> prepare) {
             if (callback == null) throw new IllegalArgumentException("A callback is required");
             this.account = account;
             this.owner = owner;
-            this.display = display;
+            this.currentAccountOnly = currentAccountOnly;
             this.callback = callback;
             this.prepare = prepare;
         }
@@ -239,9 +221,8 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
         private BadgeError guard() {
             if (closed) return BadgeError.CLOSED;
             if (owner == 0) return BadgeError.SIGN_IN_REQUIRED;
-            if (BadgePreferences.owner(account) != owner
-                    || (!display && UserConfig.selectedAccount != account)) return BadgeError.ACCOUNT_CHANGED;
-            if (display && !isBadgeDisplayEnabled(account)) return BadgeError.DISPLAY_DISABLED;
+            if (owner(account) != owner
+                    || (currentAccountOnly && UserConfig.selectedAccount != account)) return BadgeError.ACCOUNT_CHANGED;
             return null;
         }
 
@@ -296,5 +277,20 @@ public final class BadgesController implements AutoCloseable, NotificationCenter
             finish(null, BadgeError.CLOSED);
             stopTransport();
         }
+    }
+
+    private static long owner(int account) {
+        checkAccount(account);
+        UserConfig config = UserConfig.getInstance(account);
+        long id = config.getClientUserId();
+        return config.isClientActivated() && Badge.isValidUserId(id) ? id : 0;
+    }
+
+    private static void requireMainThread() {
+        if (Looper.myLooper() != Looper.getMainLooper()) throw new IllegalStateException("Use the UI thread");
+    }
+
+    private static void checkAccount(int account) {
+        if (account < 0 || account >= UserConfig.MAX_ACCOUNT_COUNT) throw new IllegalArgumentException("Invalid account");
     }
 }

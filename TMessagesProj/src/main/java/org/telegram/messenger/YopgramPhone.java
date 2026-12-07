@@ -21,6 +21,11 @@ public final class YopgramPhone {
         return text;
     }
 
+    /** Applies the same local tap-to-reveal spoiler to a numeric Telegram user ID. */
+    public static CharSequence protectTelegramId(long userId) {
+        return protect(Long.toString(userId));
+    }
+
     public static CharSequence protectInText(CharSequence message, String formattedPhone) {
         if (message == null || formattedPhone == null) return message;
         CharSequence protectedPhone = protect(formattedPhone);
