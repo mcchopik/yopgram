@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import struct
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -34,11 +35,29 @@ class YopgramResourcesTest(unittest.TestCase):
             with self.subTest(language=path.parent.name):
                 self.assertEqual(ET.parse(path).getroot().find("string[@name='AppName']").text, "Yopgram")
 
+    def test_telegram_product_names_remain_native_while_app_brand_stays_yopgram(self):
+        english = ET.parse(RES / "values/strings.xml").getroot()
+        self.assertEqual(english.find("string[@name='AppName']").text, "Yopgram")
+        self.assertEqual(english.find("string[@name='TelegramPremium']").text, "Telegram Premium")
+        self.assertEqual(english.find("string[@name='TelegramBusiness']").text, "Telegram Business")
+        self.assertEqual(english.find("string[@name='YopgramSettings']").text, "Yopgram")
+        locale_controller = (ROOT / "TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java").read_text(encoding="utf-8")
+        self.assertNotIn("YopgramBranding.replace(value)", locale_controller)
+
     def test_updater_cache_is_available_to_file_provider(self):
         document = ET.parse(RES / "xml/provider_paths.xml")
         paths = [item.get("path") for item in document.getroot().findall("cache-path")
                  if item.get("name") == "yopgram_updates"]
         self.assertEqual(paths, ["yopgram-updates/"])
+
+    def test_dark_yopgram_icon_exists_for_legacy_android_densities(self):
+        sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+        for density, size in sizes.items():
+            for name in ("ic_launcher.png", "ic_launcher_round.png"):
+                with self.subTest(density=density, name=name):
+                    content = (RES / f"mipmap-{density}" / name).read_bytes()
+                    self.assertEqual(content[:8], b"\x89PNG\r\n\x1a\n")
+                    self.assertEqual(struct.unpack(">II", content[16:24]), (size, size))
 
 
 if __name__ == "__main__":

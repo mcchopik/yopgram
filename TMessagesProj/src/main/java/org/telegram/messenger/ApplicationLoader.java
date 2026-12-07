@@ -264,6 +264,8 @@ public class ApplicationLoader extends Application {
             }
         }
 
+        org.telegram.messenger.plugins.YopgramPluginController.onApplicationReady();
+
         ApplicationLoader app = (ApplicationLoader) ApplicationLoader.applicationContext;
         app.initPushServices();
         if (BuildVars.LOGS_ENABLED) {

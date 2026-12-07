@@ -67,6 +67,24 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         return Build.VERSION.SDK_INT >= 31 && (SharedConfig.useNewBlur || org.telegram.messenger.YopgramConfig.isFullEffectsEnabled());
     }
 
+    private static boolean chatBlurEnabled() {
+        return BlurPreferences.getPreset().allowsBlur(SharedConfig.chatBlurEnabled());
+    }
+
+    private int blurGeneration;
+    private int blurPreferencesGeneration = -1;
+    private boolean backgroundBlurApplied;
+    private boolean wasChatBlurEnabled;
+
+    private void updateBackgroundBlur() {
+        if (Build.VERSION.SDK_INT >= 31 && backgroundView != null) {
+            backgroundBlurApplied = BlurPreferences.isBackgroundBlurEnabled() && chatBlurEnabled();
+            float radius = dp(18) * BlurPreferences.getPreset().radiusMultiplier;
+            backgroundView.setRenderEffect(backgroundBlurApplied
+                    ? RenderEffect.createBlurEffect(Math.max(1f, radius), Math.max(1f, radius), Shader.TileMode.CLAMP) : null);
+        }
+    }
+
     private Rect rect = new Rect();
     private Drawable backgroundDrawable;
     private boolean backgroundMotion;
@@ -132,7 +150,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     //
 
     public void invalidateBlur() {
-        if (!SharedConfig.chatBlurEnabled()) {
+        if (!chatBlurEnabled()) {
             return;
         }
         invalidateBlur = true;
@@ -786,7 +804,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     final BlurBackgroundTask blurBackgroundTask = new BlurBackgroundTask();
 
     public void startBlur() {
-        if (!blurIsRunning || blurGeneratingTuskIsRunning || !invalidateBlur || !SharedConfig.chatBlurEnabled() || DRAW_USING_RENDERNODE()) {
+        if (!blurIsRunning || blurGeneratingTuskIsRunning || !invalidateBlur || !chatBlurEnabled() || DRAW_USING_RENDERNODE()) {
             return;
         }
 
@@ -796,7 +814,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         }
         int lastW = getMeasuredWidth();
         int lastH = ActionBar.getCurrentActionBarHeight() + AndroidUtilities.statusBarHeight + dp(100);
-        if (lastW == 0 || lastH == 0) {
+        if (lastW < DOWN_SCALE || lastH == 0) {
             return;
         }
 // TODO uncomment for support saturation in blur
@@ -818,8 +836,14 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
 
         long time = System.currentTimeMillis();
         BlurBitmap bitmap = null;
-        if (unusedBitmaps.size() > 0) {
-            bitmap = unusedBitmaps.remove(unusedBitmaps.size() - 1);
+        while (!unusedBitmaps.isEmpty()) {
+            BlurBitmap candidate = unusedBitmaps.remove(unusedBitmaps.size() - 1);
+            if (candidate != null && candidate.topBitmap.getWidth() == bitmapW && candidate.topBitmap.getHeight() == bitmapH
+                    && (!needBlurBottom || candidate.bottomBitmap != null)) {
+                bitmap = candidate;
+                break;
+            }
+            if (candidate != null) candidate.recycle();
         }
 
         if (bitmap == null) {
@@ -889,7 +913,9 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         if (blurQueue == null) {
             blurQueue = new DispatchQueue("BlurQueue");
         }
-        blurBackgroundTask.radius = (int) ((int) (Math.max(6, Math.max(lastH, lastW) / 180) * 2.5f) * BlurSettingsBottomSheet.blurRadius);
+        blurBackgroundTask.radius = Math.max(1, (int) ((int) (Math.max(6, Math.max(lastH, lastW) / 180) * 2.5f)
+                * BlurSettingsBottomSheet.blurRadius * BlurPreferences.getPreset().radiusMultiplier));
+        blurBackgroundTask.generation = blurGeneration;
         blurBackgroundTask.finalBitmap = finalBitmap;
         blurQueue.postRunnable(blurBackgroundTask);
     }
@@ -897,15 +923,28 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     private class BlurBackgroundTask implements Runnable {
 
         int radius;
+        int generation;
         BlurBitmap finalBitmap;
 
         @Override
         public void run() {
+            final BlurBitmap finalBitmap = this.finalBitmap;
+            final int generation = this.generation;
+            this.finalBitmap = null;
             long time = System.currentTimeMillis();
 
-            Utilities.stackBlurBitmap(finalBitmap.topBitmap, radius);
-            if (finalBitmap.needBlurBottom && finalBitmap.bottomBitmap != null) {
-                Utilities.stackBlurBitmap(finalBitmap.bottomBitmap, radius);
+            try {
+                Utilities.stackBlurBitmap(finalBitmap.topBitmap, radius);
+                if (finalBitmap.needBlurBottom && finalBitmap.bottomBitmap != null) {
+                    Utilities.stackBlurBitmap(finalBitmap.bottomBitmap, radius);
+                }
+            } catch (Throwable error) {
+                FileLog.e(error);
+                AndroidUtilities.runOnUIThread(() -> {
+                    finalBitmap.recycle();
+                    blurGeneratingTuskIsRunning = false;
+                });
+                return;
             }
             times += System.currentTimeMillis() - time;
             count++;
@@ -916,12 +955,17 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
             }
 
             AndroidUtilities.runOnUIThread(() -> {
-                if (!blurIsRunning) {
+                if (!blurIsRunning || generation != blurGeneration || !chatBlurEnabled()) {
                     if (finalBitmap != null) {
                         finalBitmap.recycle();
                     }
                     blurGeneratingTuskIsRunning = false;
+                    if (attached) invalidate();
                     return;
+                }
+                if (blurCrossfade != null) {
+                    blurCrossfade.cancel();
+                    blurCrossfade = null;
                 }
                 prevBitmap = currentBitmap;
                 BlurBitmap oldBitmap = currentBitmap;
@@ -936,9 +980,6 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
                     blurPaintBottom.setShader(bitmapShader);
                 }
 
-                if (blurCrossfade != null) {
-                    blurCrossfade.cancel();
-                }
                 blurCrossfadeProgress = 0;
                 blurCrossfade = ValueAnimator.ofFloat(0, 1f);
                 blurCrossfade.addUpdateListener(valueAnimator -> {
@@ -949,9 +990,16 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
                     @Override
                     public void onAnimationEnd(Animator animation) {
                         blurCrossfadeProgress = 1f;
-                        unusedBitmaps.add(oldBitmap);
                         blurPaintTop2.setShader(null);
                         blurPaintBottom2.setShader(null);
+                        prevBitmap = null;
+                        if (oldBitmap != null) {
+                            if (attached && unusedBitmaps.size() < 2) unusedBitmaps.add(oldBitmap);
+                            else oldBitmap.recycle();
+                        }
+                        if (blurCrossfade == animation) blurCrossfade = null;
+                        animation.removeAllListeners();
+                        ((ValueAnimator) animation).removeAllUpdateListeners();
                         invalidateBlurredViews();
                         super.onAnimationEnd(animation);
                     }
@@ -1010,6 +1058,30 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
+        boolean enabled = chatBlurEnabled();
+        if (wasChatBlurEnabled != enabled) {
+            wasChatBlurEnabled = enabled;
+            blurGeneration++;
+            invalidateBlur = true;
+            invalidateBlurredViews();
+            if (!enabled) releaseBlurResources();
+        }
+        if (blurPreferencesGeneration != BlurPreferences.getGeneration()) {
+            blurPreferencesGeneration = BlurPreferences.getGeneration();
+            blurGeneration++;
+            invalidateBlur = true;
+            invalidateBlurredViews();
+            if (Build.VERSION.SDK_INT >= 31 && blurNodes != null) {
+                for (RenderNode node : blurNodes) {
+                    if (node != null) node.discardDisplayList();
+                }
+                blurNodes = null;
+            }
+            updateBackgroundBlur();
+        }
+        if (Build.VERSION.SDK_INT >= 31 && backgroundBlurApplied != (BlurPreferences.isBackgroundBlurEnabled() && chatBlurEnabled())) {
+            updateBackgroundBlur();
+        }
         blurNodeInvalidatedThisFrame[0] = false;
         blurNodeInvalidatedThisFrame[1] = false;
         if (blurIsRunning) {
@@ -1022,6 +1094,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         attached = true;
+        blurPreferencesGeneration = -1;
         if (backgroundDrawable instanceof MotionBackgroundDrawable) {
             ((MotionBackgroundDrawable) backgroundDrawable).setOnStaticChangedListener(staticChangedListener);
             checkLayerType();
@@ -1048,27 +1121,13 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         attached = false;
+        blurGeneration++;
+        blurIsRunning = false;
+        releaseBlurResources();
+        if (Build.VERSION.SDK_INT >= 31 && backgroundView != null) backgroundView.setRenderEffect(null);
         if (backgroundDrawable instanceof MotionBackgroundDrawable) {
             ((MotionBackgroundDrawable) backgroundDrawable).setOnStaticChangedListener(null);
         }
-        blurPaintTop.setShader(null);
-        blurPaintTop2.setShader(null);
-        blurPaintBottom.setShader(null);
-        blurPaintBottom2.setShader(null);
-        if (blurCrossfade != null) {
-            blurCrossfade.cancel();
-        }
-        if (currentBitmap != null) {
-            currentBitmap.recycle();
-            currentBitmap = null;
-        }
-        for (int i = 0; i < unusedBitmaps.size(); i++) {
-            if (unusedBitmaps.get(i) != null) {
-                unusedBitmaps.get(i).recycle();
-            }
-        }
-        unusedBitmaps.clear();
-        blurIsRunning = false;
 
         if (backgroundDrawable instanceof ChatBackgroundDrawable) {
             ((ChatBackgroundDrawable) backgroundDrawable).onDetachedFromWindow(backgroundView);
@@ -1084,8 +1143,38 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         }
     }
 
+    private void releaseBlurResources() {
+        for (IViewWithInvalidateCallback view : views) view.listenInvalidate(null);
+        for (IViewWithInvalidateCallback view : lastViews) view.listenInvalidate(null);
+        views.clear();
+        lastViews.clear();
+        if (Build.VERSION.SDK_INT >= 31 && blurNodes != null) {
+            for (RenderNode node : blurNodes) {
+                if (node != null) node.discardDisplayList();
+            }
+            blurNodes = null;
+        }
+        blurPaintTop.setShader(null);
+        blurPaintTop2.setShader(null);
+        blurPaintBottom.setShader(null);
+        blurPaintBottom2.setShader(null);
+        if (blurCrossfade != null) {
+            blurCrossfade.cancel();
+            blurCrossfade = null;
+        }
+        if (currentBitmap != null) {
+            currentBitmap.recycle();
+            currentBitmap = null;
+        }
+        prevBitmap = null;
+        for (BlurBitmap bitmap : unusedBitmaps) {
+            if (bitmap != null) bitmap.recycle();
+        }
+        unusedBitmaps.clear();
+    }
+
     public boolean blurWasDrawn() {
-        return SharedConfig.chatBlurEnabled() && (DRAW_USING_RENDERNODE() || currentBitmap != null);
+        return chatBlurEnabled() && (DRAW_USING_RENDERNODE() || currentBitmap != null);
     }
 
     private float lastDrawnBottomBlurOffset;
@@ -1144,7 +1233,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     }
 
     protected float getBlurRadiusInternal() {
-        return getBlurRadius();
+        return Math.max(.01f, getBlurRadius() * BlurPreferences.getPreset().radiusMultiplier);
     }
 
     public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint, boolean top) {
@@ -1158,7 +1247,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     }
 
     public void drawBlurRect(Canvas canvas, float y, Rect rectTmp, Paint blurScrimPaint, boolean top, int blurAlpha) {
-        if (!SharedConfig.chatBlurEnabled()) {
+        if (!chatBlurEnabled()) {
             canvas.drawRect(rectTmp, blurScrimPaint);
             return;
         }
@@ -1251,7 +1340,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
 
     public void drawBlurCircle(Canvas canvas, float viewY, float cx, float cy, float radius, Paint blurScrimPaint, boolean top) {
         int blurAlpha = Color.alpha(Theme.getColor(DRAW_USING_RENDERNODE() ? Theme.key_chat_BlurAlpha : Theme.key_chat_BlurAlphaSlow));
-        if (currentBitmap == null || !SharedConfig.chatBlurEnabled()) {
+        if (currentBitmap == null || !chatBlurEnabled()) {
             canvas.drawCircle(cx, cy, radius, blurScrimPaint);
             return;
         }

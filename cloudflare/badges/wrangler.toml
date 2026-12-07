@@ -1,0 +1,31 @@
+name = "yopgram-badges"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB_0"
+database_name = "yopgram-badges"
+# Existing deployed database, reused as shard 0.
+database_id = "e30097a9-1be7-498a-90e8-3e7d93572c1d"
+migrations_dir = "migrations"
+
+[[d1_databases]]
+binding = "DB_1"
+database_name = "yopgram-badges-1"
+# Placeholder: replace with the ID of a NEW, independently bound D1 database.
+database_id = "46805ee9-1924-41b6-ac4d-31b8e358721b"
+migrations_dir = "migrations"
+
+[[d1_databases]]
+binding = "DB_2"
+database_name = "yopgram-badges-2"
+# Placeholder: replace with the ID of a second NEW D1 database, distinct from DB_0/1.
+database_id = "677a4e5b-afd3-45d2-ae5c-11de4094ec59"
+migrations_dir = "migrations"
+
+# Cloudflare secrets only; never put these in [vars] or client/app files:
+# BADGE_ADMIN_TOKEN: existing admin bearer token; retain its configured value.
+# BADGE_INDEX_KEY: independent random 32-byte HMAC-SHA-256 key.
+# BADGE_ENCRYPTION_KEY: independent random 32-byte AES-256-GCM key.
+# Both storage keys must be canonical unpadded base64url (43 chars) or hex (64 chars).

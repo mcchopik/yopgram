@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Yopgram contributors. See ../NOTICE.md.
+# This example uses only the supported Yopgram event SDK.
+__id__ = "prefix_example"
+__name__ = "Outgoing prefix"
+__version__ = "1.0.0"
+__description__ = "Adds a configurable prefix to outgoing text; /local_cancel cancels locally."
+
+from base_plugin import BasePlugin, HookResult
+
+
+class PrefixExample(BasePlugin):
+    def on_plugin_load(self):
+        self.log("Loaded")
+        self.add_hook("app_resume")
+        self.add_hook("setting_changed")
+
+    def on_plugin_unload(self):
+        self.log("Unloaded")
+
+    def on_send_message(self, account, params):
+        text = params.get("text", "")
+        if text == "/local_cancel":
+            return HookResult.cancel()
+        params["text"] = self.get_setting("prefix", "[Yopgram] ") + text
+        return HookResult.replace(params)
+
+    def on_message(self, account, message):
+        self.host.set_storage("received_count", self.host.get_storage("received_count", 0) + 1)
+
+    def on_event(self, event, account, payload):
+        self.log("Event: " + event)

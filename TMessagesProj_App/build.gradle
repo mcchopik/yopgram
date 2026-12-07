@@ -1,5 +1,25 @@
 apply plugin: 'com.android.application'
+apply plugin: 'com.chaquo.python'
 apply plugin: 'org.telegram.build-app-plugin'
+
+// CI must install Python 3.11 before Gradle. A property or environment variable may
+// point to its absolute path; never silently compile 3.11 assets with another Python.
+chaquopy {
+    defaultConfig {
+        version = '3.11'
+        buildPython(providers.gradleProperty('yopgramBuildPython')
+                .orElse(providers.environmentVariable('YOPGRAM_BUILD_PYTHON'))
+                .getOrElse('python3.11'))
+        pyc {
+            src = true
+        }
+    }
+    sourceSets {
+        getByName('main') {
+            exclude('yopgram_extera/tests/**')
+        }
+    }
+}
 
 repositories {
     mavenCentral()
@@ -103,6 +123,11 @@ android {
         }
     }
 
+    buildTypes.configureEach {
+        proguardFile 'src/main/java/org/telegram/messenger/plugins/extera/proguard-extera.pro'
+        proguardFile 'proguard-plugins.pro'
+    }
+
     sourceSets.debug {
         manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest.xml'
     }
@@ -144,7 +169,7 @@ android {
     defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
 
     defaultConfig {
-        minSdk 23
+        minSdk 24
         targetSdk 36
         versionName APP_VERSION_NAME
         ndkVersion "27.2.12479018"
@@ -156,7 +181,7 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.22.1'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-24' // , '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                 targets 'tmessages.49', 'twidget'
             }
         }

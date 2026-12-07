@@ -19,6 +19,7 @@ public class RenderNodeWithHash {
 
     private long lastHash = 0;
     private int lastWidth, lastHeight;
+    private boolean invalidated;
 
     public RenderNodeWithHash(RenderNode renderNode, Renderer renderer) {
         this.renderNode = renderNode;
@@ -44,6 +45,7 @@ public class RenderNodeWithHash {
 
         final long hash = hashBuilder.get();
         boolean needUpdateDisplayList = !renderNode.hasDisplayList()
+            || invalidated
             || width != lastWidth
             || height != lastHeight
             || hash != lastHash
@@ -54,13 +56,18 @@ public class RenderNodeWithHash {
         lastHash = hash;
 
         if (needUpdateDisplayList) {
+            invalidated = true;
             RecordingCanvas canvas = renderNode.beginRecording();
-            renderer.renderNodeUpdateDisplayList(canvas);
-            renderNode.endRecording();
+            try {
+                renderer.renderNodeUpdateDisplayList(canvas);
+                invalidated = false;
+            } finally {
+                renderNode.endRecording();
+            }
         }
     }
 
     public void invalidate() {
-        lastHash = 0;
+        invalidated = true;
     }
 }

@@ -19,8 +19,13 @@ import android.widget.Toast;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.R;
+import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.YopgramConfig;
 import org.telegram.messenger.YopgramUpdater;
+import org.telegram.messenger.badges.BadgePreferences;
+import org.telegram.messenger.badges.BadgesController;
+import org.telegram.messenger.badges.integration.BadgesSession;
+import org.telegram.messenger.plugins.YopgramPluginController;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
@@ -30,6 +35,7 @@ import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
+import org.telegram.ui.badges.integration.BadgeRequestActivity;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -40,9 +46,12 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private static final int DEVICE_NAME = 3;
     private static final int CHECK_UPDATES = 4;
     private static final int INSTALL_UPDATE = 5;
+    private static final int SETTINGS_ORDER = 12;
+    private static final int PLUGINS = 13, BADGE_DISPLAY = 14, BADGE_REQUEST = 15,
+            UPDATE_CHANNEL = 16, TELEGRAM_ID = 17;
     private static final int INSTALL_PERMISSION = 701;
     private static final int APPEARANCE = 100, PRIVACY = 101, CHATS = 102, DEVICE = 103, UPDATES = 104;
-    private static final int ORIGINAL_NAMES = 6, HIDE_PHONE = 7, SMOOTH_MENUS = 8,
+    private static final int HIDE_PHONE = 7, SMOOTH_MENUS = 8,
             AVATAR_DROP = 9, SHOW_SECONDS = 10, EXACT_COUNTS = 11;
     private final int section;
     private YopgramUpdater.Update availableUpdate;
@@ -53,6 +62,11 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private int downloadProgress;
     private volatile boolean destroyed;
     private final boolean checkUpdatesOnOpen;
+    private boolean checkingPlugins;
+    private boolean pluginsAvailable;
+    private Thread pluginsThread;
+    private int pluginsGeneration;
+    private BadgePreferences.Subscription badgePreferenceSubscription;
 
     public YopgramSettingsActivity() {
         this(false);
@@ -108,10 +122,27 @@ public class YopgramSettingsActivity extends UniversalFragment {
             items.add(UItem.asButton(DEVICE, getString(R.string.YopgramDeviceName)));
             items.add(UItem.asButton(UPDATES, getString(R.string.YopgramUpdates)));
             items.add(UItem.asShadow(getString(R.string.YopgramSettingsInfo)));
+            items.add(UItem.asButton(PLUGINS, getString(R.string.YopgramPlugins), getString(checkingPlugins
+                    ? R.string.Loading : pluginsAvailable ? R.string.YopgramPluginsManage : R.string.YopgramPluginsUnavailable))
+                    .setEnabled(pluginsAvailable && !checkingPlugins));
+            items.add(UItem.asShadow(getString(R.string.YopgramPluginsInfo)));
+            items.add(UItem.asButton(SETTINGS_ORDER, R.drawable.msg_reorder, getString(R.string.YopgramSettingsOrder)));
+            items.add(UItem.asShadow(getString(R.string.YopgramSettingsOrderInfo)));
+            addOption(items, HIDE_PHONE, R.string.YopgramHidePhone, R.string.YopgramHidePhoneInfo, YopgramConfig.Option.HIDE_PHONE);
+            if (isSelectedAccount()) {
+                items.add(UItem.asButton(TELEGRAM_ID, getString(R.string.YopgramTelegramId),
+                        Long.toString(UserConfig.getInstance(currentAccount).getClientUserId())));
+                items.add(UItem.asShadow(getString(R.string.YopgramTelegramIdInfo)));
+            }
             return;
         }
         if (section == PRIVACY) {
             addOption(items, HIDE_PHONE, R.string.YopgramHidePhone, R.string.YopgramHidePhoneInfo, YopgramConfig.Option.HIDE_PHONE);
+            items.add(UItem.asCheck(BADGE_DISPLAY, getString(R.string.YopgramBadgeDisplay))
+                    .setChecked(BadgePreferences.isBadgeDisplayEnabled(currentAccount)).setEnabled(isSelectedAccount()));
+            items.add(UItem.asShadow(getString(R.string.YopgramBadgeDisplayInfo)));
+            items.add(UItem.asButton(BADGE_REQUEST, getString(R.string.YopgramBadgeRequest)).setEnabled(isSelectedAccount()));
+            items.add(UItem.asShadow(getString(R.string.YopgramBadgeRequestInfo)));
             return;
         }
         if (section == CHATS) {
@@ -121,6 +152,8 @@ public class YopgramSettingsActivity extends UniversalFragment {
         }
         if (section == APPEARANCE) {
         items.add(UItem.asHeader(getString(R.string.YopgramAppearance)));
+        items.add(UItem.asButton(SETTINGS_ORDER, R.drawable.msg_reorder, getString(R.string.YopgramSettingsOrder)));
+        items.add(UItem.asShadow(getString(R.string.YopgramSettingsOrderInfo)));
         items.add(UItem.asCheck(SCROLL_ANIMATIONS, getString(R.string.YopgramScrollAnimations))
                 .setChecked(YopgramConfig.areScrollAnimationsEnabled()));
         items.add(UItem.asShadow(getString(R.string.YopgramScrollAnimationsInfo)));
@@ -129,7 +162,6 @@ public class YopgramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YopgramFullEffectsInfo)));
             addOption(items, SMOOTH_MENUS, R.string.YopgramSmoothMenus, R.string.YopgramSmoothMenusInfo, YopgramConfig.Option.SMOOTH_MENUS);
             addOption(items, AVATAR_DROP, R.string.YopgramAvatarDrop, R.string.YopgramAvatarDropInfo, YopgramConfig.Option.AVATAR_DROP);
-            addOption(items, ORIGINAL_NAMES, R.string.YopgramOriginalNames, R.string.YopgramOriginalNamesInfo, YopgramConfig.Option.ORIGINAL_NAMES);
             return;
         }
         if (section == DEVICE) {
@@ -140,6 +172,9 @@ public class YopgramSettingsActivity extends UniversalFragment {
             return;
         }
         items.add(UItem.asHeader(getString(R.string.YopgramUpdates)));
+        items.add(UItem.asButton(UPDATE_CHANNEL, getString(R.string.YopgramUpdateChannel),
+                channelName(YopgramConfig.getUpdateChannel())).setEnabled(!checkingUpdate && !downloadingUpdate));
+        items.add(UItem.asShadow(getString(R.string.YopgramUpdateChannelInfo)));
         items.add(UItem.asButton(0, getString(R.string.YopgramInstalledVersion), YopgramUpdater.installedVersion()));
         items.add(UItem.asButton(CHECK_UPDATES, getString(checkingUpdate
                 ? R.string.YopgramCheckingUpdates : R.string.YopgramCheckUpdates)));
@@ -159,18 +194,49 @@ public class YopgramSettingsActivity extends UniversalFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case PLUGINS:
+                openPlugins();
+                break;
+            case BADGE_DISPLAY:
+                if (isSelectedAccount()) {
+                    BadgePreferences.setBadgeDisplayEnabled(currentAccount, !BadgePreferences.isBadgeDisplayEnabled(currentAccount));
+                    updateRows();
+                }
+                break;
+            case BADGE_REQUEST:
+                BadgesController badges = BadgesSession.get(getParentActivity(), currentAccount);
+                if (badges != null) {
+                    presentFragment(new BadgeRequestActivity(badges, currentAccount));
+                } else {
+                    Toast.makeText(getContext(), getString(R.string.YopgramBadgeSignIn), Toast.LENGTH_LONG).show();
+                }
+                break;
+            case TELEGRAM_ID:
+                if (isSelectedAccount()) {
+                    AndroidUtilities.addToClipboard(Long.toString(UserConfig.getInstance(currentAccount).getClientUserId()));
+                    Toast.makeText(getContext(), getString(R.string.YopgramTelegramIdCopied), Toast.LENGTH_SHORT).show();
+                }
+                break;
+            case UPDATE_CHANNEL:
+                chooseUpdateChannel();
+                break;
+            case SETTINGS_ORDER:
+                presentFragment(new SettingsCategoryOrderActivity());
+                break;
             case APPEARANCE: case PRIVACY: case CHATS: case DEVICE: case UPDATES:
                 presentFragment(new YopgramSettingsActivity(item.id));
                 break;
-            case ORIGINAL_NAMES: case HIDE_PHONE: case SMOOTH_MENUS: case AVATAR_DROP: case SHOW_SECONDS: case EXACT_COUNTS:
-                YopgramConfig.Option option = item.id == ORIGINAL_NAMES ? YopgramConfig.Option.ORIGINAL_NAMES
-                        : item.id == HIDE_PHONE ? YopgramConfig.Option.HIDE_PHONE
-                        : item.id == SMOOTH_MENUS ? YopgramConfig.Option.SMOOTH_MENUS
+            case HIDE_PHONE:
+                YopgramConfig.toggle(YopgramConfig.Option.HIDE_PHONE);
+                updateRows();
+                break;
+            case SMOOTH_MENUS: case AVATAR_DROP: case SHOW_SECONDS: case EXACT_COUNTS:
+                YopgramConfig.Option option = item.id == SMOOTH_MENUS ? YopgramConfig.Option.SMOOTH_MENUS
                         : item.id == AVATAR_DROP ? YopgramConfig.Option.AVATAR_DROP
                         : item.id == SHOW_SECONDS ? YopgramConfig.Option.SHOW_SECONDS : YopgramConfig.Option.EXACT_COUNTS;
                 YopgramConfig.toggle(option);
                 updateRows();
-                if (item.id == ORIGINAL_NAMES || item.id == AVATAR_DROP || item.id == SHOW_SECONDS || item.id == EXACT_COUNTS) showRestartHint();
+                if (item.id == AVATAR_DROP || item.id == SHOW_SECONDS || item.id == EXACT_COUNTS) showRestartHint();
                 break;
             case SCROLL_ANIMATIONS:
                 YopgramConfig.setScrollAnimationsEnabled(!YopgramConfig.areScrollAnimationsEnabled());
@@ -201,6 +267,85 @@ public class YopgramSettingsActivity extends UniversalFragment {
         if (!destroyed && listView != null) {
             listView.adapter.update(true);
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (badgePreferenceSubscription == null && section == PRIVACY) {
+            badgePreferenceSubscription = BadgePreferences.observe(currentAccount, this::updateRows);
+        }
+        updateRows();
+        if (section == 0) checkPluginAvailability();
+    }
+
+    private boolean isSelectedAccount() {
+        return currentAccount == UserConfig.selectedAccount && UserConfig.getInstance(currentAccount).isConfigLoaded()
+                && UserConfig.getInstance(currentAccount).isClientActivated();
+    }
+
+    private void checkPluginAvailability() {
+        if (destroyed || checkingPlugins || getContext() == null) return;
+        checkingPlugins = true;
+        pluginsAvailable = false;
+        int generation = ++pluginsGeneration;
+        long owner = isSelectedAccount() ? UserConfig.getInstance(currentAccount).getClientUserId() : 0;
+        Context context = getContext().getApplicationContext();
+        updateRows();
+        pluginsThread = new Thread(() -> {
+            boolean available;
+            try {
+                available = owner > 0 && YopgramPluginController.commands() != null
+                        && YopgramPluginController.createActivityIntent(context).resolveActivity(context.getPackageManager()) != null;
+            } catch (RuntimeException | LinkageError error) {
+                available = false;
+            }
+            boolean result = available;
+            AndroidUtilities.runOnUIThread(() -> {
+                if (destroyed || generation != pluginsGeneration) return;
+                checkingPlugins = false;
+                pluginsAvailable = result && isSelectedAccount()
+                        && UserConfig.getInstance(currentAccount).getClientUserId() == owner;
+                updateRows();
+            });
+        }, "yopgram-plugin-navigation");
+        pluginsThread.start();
+    }
+
+    private void openPlugins() {
+        if (destroyed || !isSelectedAccount() || getParentActivity() == null) return;
+        try {
+            if (!pluginsAvailable || YopgramPluginController.commands() == null) {
+                throw new IllegalStateException("Plugin host unavailable");
+            }
+            getParentActivity().startActivity(YopgramPluginController.createActivityIntent(getParentActivity()));
+        } catch (RuntimeException | LinkageError error) {
+            pluginsAvailable = false;
+            updateRows();
+            Toast.makeText(getContext(), getString(R.string.YopgramPluginsUnavailable), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private String channelName(YopgramConfig.UpdateChannel channel) {
+        return getString(channel == YopgramConfig.UpdateChannel.ALPHA ? R.string.YopgramUpdateAlpha
+                : channel == YopgramConfig.UpdateChannel.BETA ? R.string.YopgramUpdateBeta : R.string.YopgramUpdateRelease);
+    }
+
+    private void chooseUpdateChannel() {
+        if (checkingUpdate || downloadingUpdate || getParentActivity() == null) return;
+        YopgramConfig.UpdateChannel[] channels = YopgramConfig.UpdateChannel.values();
+        CharSequence[] names = new CharSequence[channels.length];
+        for (int index = 0; index < channels.length; index++) names[index] = channelName(channels[index]);
+        showDialog(new AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                .setTitle(getString(R.string.YopgramUpdateChannel)).setItems(names, (dialog, which) -> {
+                    if (destroyed || checkingUpdate || downloadingUpdate || channels[which] == YopgramConfig.getUpdateChannel()) return;
+                    YopgramConfig.setUpdateChannel(channels[which]);
+                    YopgramUpdater.clearAvailableUpdate();
+                    availableUpdate = null;
+                    if (downloadedUpdate != null) downloadedUpdate.delete();
+                    downloadedUpdate = null;
+                    updateRows();
+                }).create());
     }
 
     private void checkUpdates() {
@@ -319,6 +464,10 @@ public class YopgramSettingsActivity extends UniversalFragment {
     @Override
     public void onFragmentDestroy() {
         destroyed = true;
+        ++pluginsGeneration;
+        if (pluginsThread != null) pluginsThread.interrupt();
+        if (badgePreferenceSubscription != null) badgePreferenceSubscription.close();
+        badgePreferenceSubscription = null;
         if (updateThread != null) {
             updateThread.interrupt();
         }

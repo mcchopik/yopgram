@@ -4,6 +4,11 @@
     android:installLocation="auto">
 
     <application android:name="org.telegram.messenger.ApplicationLoaderImpl" tools:replace="name">
+        <activity
+            android:name="org.telegram.ui.YopgramPluginsActivity"
+            android:exported="false"
+            android:label="Plugins"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <service
             android:name="org.telegram.messenger.GoogleVoiceClientService"
             android:exported="true"

@@ -6,8 +6,24 @@ import android.os.Build;
 
 /** App-wide yopgram preferences, shared by all signed-in accounts. */
 public final class YopgramConfig {
+    public enum UpdateChannel {
+        ALPHA("alpha"), BETA("beta"), RELEASE("release");
+
+        public final String id;
+
+        UpdateChannel(String id) {
+            this.id = id;
+        }
+
+        static UpdateChannel fromId(String id) {
+            for (UpdateChannel channel : values()) {
+                if (channel.id.equals(id)) return channel;
+            }
+            return RELEASE;
+        }
+    }
+
     public enum Option {
-        ORIGINAL_NAMES("original_names", false),
         HIDE_PHONE("hide_phone", true),
         SMOOTH_MENUS("smooth_menus", true),
         AVATAR_DROP("avatar_drop", true),
@@ -25,6 +41,7 @@ public final class YopgramConfig {
     private static boolean scrollAnimations = true;
     private static boolean fullEffects = true;
     private static String deviceName = "";
+    private static volatile UpdateChannel updateChannel = UpdateChannel.RELEASE;
 
     private YopgramConfig() {}
 
@@ -32,7 +49,7 @@ public final class YopgramConfig {
         return ApplicationLoader.applicationContext.getSharedPreferences("yopgram", Context.MODE_PRIVATE);
     }
 
-    private static void load() {
+    private static synchronized void load() {
         if (loaded || ApplicationLoader.applicationContext == null) {
             return;
         }
@@ -40,6 +57,7 @@ public final class YopgramConfig {
         scrollAnimations = preferences.getBoolean("scroll_animations", true);
         fullEffects = preferences.getBoolean("full_effects", true);
         deviceName = preferences.getString("device_name", "");
+        updateChannel = UpdateChannel.fromId(preferences.getString("update_channel", "release"));
         for (Option option : Option.values()) {
             option.value = preferences.getBoolean(option.key, option.value);
         }
@@ -82,6 +100,18 @@ public final class YopgramConfig {
     public static String getDeviceName() {
         load();
         return deviceName;
+    }
+
+    public static UpdateChannel getUpdateChannel() {
+        load();
+        return updateChannel;
+    }
+
+    public static void setUpdateChannel(UpdateChannel channel) {
+        if (channel == null) throw new IllegalArgumentException("An update channel is required");
+        load();
+        updateChannel = channel;
+        preferences().edit().putString("update_channel", channel.id).apply();
     }
 
     public static String getSystemDeviceName() {

@@ -4795,9 +4795,11 @@ public class LocaleController {
         if (stringRes == R.string.YopgramOriginalNames || stringRes == R.string.YopgramOriginalNamesInfo
                 || "YopgramOriginalNames".equals(key) || "YopgramOriginalNamesInfo".equals(key)) return value;
         if (stringRes == R.string.AppName || "AppName".equals(key)) {
-            return YopgramConfig.isEnabled(YopgramConfig.Option.ORIGINAL_NAMES) ? "Telegram" : "Yopgram";
+            return "Yopgram";
         }
-        return YopgramConfig.isEnabled(YopgramConfig.Option.ORIGINAL_NAMES) ? value : YopgramBranding.replace(value);
+        // Keep Telegram product and feature names (for example Telegram Premium) intact.
+        // The application itself is branded through AppName and the Yopgram menu entry.
+        return value;
     }
 
     @Nullable

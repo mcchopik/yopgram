@@ -20,6 +20,8 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.SectionsScrollView;
 import org.telegram.ui.Components.ViewPagerFixed;
+import org.telegram.ui.Components.BlurPreferences;
+import org.telegram.ui.Components.BlurPreset;
 import org.telegram.ui.Components.blur3.DownscaleScrollableNoiseSuppressor;
 import org.telegram.utils.glass.source.GlassSourceColor;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
@@ -323,6 +325,7 @@ public class GlassEngine {
     private int onDrawUpdateFlags;
 
     private void onDraw() {
+        checkGlassSettings();
         int flags = 0;
         if (lastGlassSettingsGenerationId != glassSettingsGenerationId) {
             lastGlassSettingsGenerationId = glassSettingsGenerationId;
@@ -659,16 +662,19 @@ public class GlassEngine {
 
     private static GlassSettings glassSettings;
     private static int glassSettingsGenerationId;
+    private static int blurPreferencesGeneration = -1;
 
     private static void checkGlassSettings() {
-        final boolean isBlurEnabled = LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
-        final boolean isLiquidGlassEnabled = LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
+        final BlurPreset preset = BlurPreferences.getPreset();
+        final boolean isBlurEnabled = preset.allowsBlur(LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR));
+        final boolean isLiquidGlassEnabled = isBlurEnabled && preset.allowsLiquidGlass && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
 
-        final boolean glassSettingsInvalidated = glassSettings == null
+        final boolean glassSettingsInvalidated = blurPreferencesGeneration != BlurPreferences.getGeneration() || glassSettings == null
             || glassSettings.isBlurEnabled != isBlurEnabled
             || glassSettings.isLiquidGlassEnabled != isLiquidGlassEnabled;
 
         if (glassSettingsInvalidated) {
+            blurPreferencesGeneration = BlurPreferences.getGeneration();
             glassSettings = new GlassSettings(isBlurEnabled, isLiquidGlassEnabled);
             glassSettingsGenerationId++;
         }
@@ -681,6 +687,7 @@ public class GlassEngine {
 
     /** Changes with the glass settings (LiteMode reports its changes here): a cheap check for drawables drawn by hand. */
     public static int getGlassSettingsGenerationId() {
+        checkGlassSettings();
         return glassSettingsGenerationId;
     }
 }

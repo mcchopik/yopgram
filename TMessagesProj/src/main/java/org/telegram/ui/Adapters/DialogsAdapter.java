@@ -135,6 +135,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
     private boolean isReordering;
     private long lastSortTime;
     private boolean collapsedView;
+    private float expressiveInsetProgress;
     private boolean firstUpdate = true;
     RecyclerListView recyclerListView;
     private PullForegroundDrawable pullForegroundDrawable;
@@ -901,7 +902,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
         view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, viewType == VIEW_TYPE_EMPTY || viewType == VIEW_TYPE_ARCHIVE_FULLSCREEN ? RecyclerView.LayoutParams.MATCH_PARENT : RecyclerView.LayoutParams.WRAP_CONTENT));
         if (view instanceof ExpressiveDialogCell) {
             RecyclerView.LayoutParams params = (RecyclerView.LayoutParams) view.getLayoutParams();
-            params.leftMargin = params.rightMargin = AndroidUtilities.dp(12);
+            int inset = Math.round(AndroidUtilities.dp(12) * (1f - expressiveInsetProgress));
+            params.leftMargin = params.rightMargin = inset;
         }
         return new RecyclerListView.Holder(view);
     }
@@ -1377,24 +1379,63 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
         this.collapsedView = collapsedView;
         for (int i = 0; i < listView.getChildCount(); i++) {
             if (listView.getChildAt(i) instanceof DialogCell) {
-                ((DialogCell) listView.getChildAt(i)).collapsed = collapsedView;
+                View child = listView.getChildAt(i);
+                ((DialogCell) child).collapsed = collapsedView;
+                updateExpressiveInset(child);
             }
         }
         for (int i = 0; i < listView.getCachedChildCount(); i++) {
             if (listView.getCachedChildAt(i) instanceof DialogCell) {
-                ((DialogCell) listView.getCachedChildAt(i)).collapsed = collapsedView;
+                View child = listView.getCachedChildAt(i);
+                ((DialogCell) child).collapsed = collapsedView;
+                updateExpressiveInset(child);
             }
         }
         for (int i = 0; i < listView.getHiddenChildCount(); i++) {
             if (listView.getHiddenChildAt(i) instanceof DialogCell) {
-                ((DialogCell) listView.getHiddenChildAt(i)).collapsed = collapsedView;
+                View child = listView.getHiddenChildAt(i);
+                ((DialogCell) child).collapsed = collapsedView;
+                updateExpressiveInset(child);
             }
         }
         for (int i = 0; i < listView.getAttachedScrapChildCount(); i++) {
             if (listView.getAttachedScrapChildAt(i) instanceof DialogCell) {
-                ((DialogCell) listView.getAttachedScrapChildAt(i)).collapsed = collapsedView;
+                View child = listView.getAttachedScrapChildAt(i);
+                ((DialogCell) child).collapsed = collapsedView;
+                updateExpressiveInset(child);
             }
         }
+    }
+
+    public void setOpenRightFragmentProgress(float progress, RecyclerListView listView) {
+        expressiveInsetProgress = Math.max(0f, Math.min(1f, progress));
+        updateExpressiveInsets(listView);
+    }
+
+    private void updateExpressiveInsets(RecyclerListView listView) {
+        if (listView == null) return;
+        boolean changed = false;
+        for (int i = 0; i < listView.getChildCount(); i++) {
+            changed |= updateExpressiveInset(listView.getChildAt(i));
+        }
+        for (int i = 0; i < listView.getCachedChildCount(); i++) {
+            changed |= updateExpressiveInset(listView.getCachedChildAt(i));
+        }
+        if (changed) listView.requestLayout();
+    }
+
+    private boolean updateExpressiveInset(View child) {
+        if (!(child instanceof ExpressiveDialogCell)) return false;
+        ViewGroup.LayoutParams rawParams = child.getLayoutParams();
+        if (!(rawParams instanceof RecyclerView.LayoutParams)) return false;
+        RecyclerView.LayoutParams params = (RecyclerView.LayoutParams) rawParams;
+        int inset = Math.round(AndroidUtilities.dp(12) * (1f - expressiveInsetProgress));
+        if (params.leftMargin != inset || params.rightMargin != inset) {
+            params.leftMargin = params.rightMargin = inset;
+            child.setLayoutParams(params);
+            return true;
+        }
+        return false;
     }
 
     public static class DialogsPreloader {

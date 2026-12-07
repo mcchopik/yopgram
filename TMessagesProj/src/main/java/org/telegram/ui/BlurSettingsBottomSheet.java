@@ -12,11 +12,16 @@ import android.widget.TextView;
 import androidx.fragment.app.Fragment;
 
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.BlurPreferences;
+import org.telegram.ui.Components.BlurPreset;
+import org.telegram.ui.Cells.RadioColorCell;
+import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Components.SeekBarView;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
 
@@ -32,6 +37,53 @@ public class BlurSettingsBottomSheet extends BottomSheet {
 
     public static void show(BaseFragment fragment) {
         new BlurSettingsBottomSheet(fragment).show();
+    }
+
+    public static String presetName(BlurPreset preset) {
+        switch (preset) {
+            case NONE: return LocaleController.getString(R.string.None);
+            case BASIC: return presetLabel("YopgramBlurBasic", "Basic");
+            case CURRENT: return presetLabel("YopgramBlurCurrent", "Current");
+            case MAX: return presetLabel("YopgramBlurMax", "Max");
+            default: return presetLabel("YopgramBlurFull", "Full");
+        }
+    }
+
+    private static String presetLabel(String key, String fallback) {
+        // Dedicated IDs are reported for the localization owner; no language XML is changed here.
+        String translated = LocaleController.getServerString(key);
+        return translated == null || translated.startsWith("LOC_ERR") ? fallback : translated;
+    }
+
+    public static void showPresets(BaseFragment fragment, Runnable changed) {
+        Context context = fragment.getParentActivity();
+        if (context == null) return;
+        BottomSheet sheet = new BottomSheet(context, false);
+        LinearLayout content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        for (BlurPreset preset : BlurPreset.values()) {
+            RadioColorCell cell = new RadioColorCell(context);
+            cell.setTextAndValue(presetName(preset), BlurPreferences.getPreset() == preset);
+            content.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
+            cell.setOnClickListener(v -> {
+                BlurPreferences.setPreset(preset);
+                sheet.dismiss();
+                changed.run();
+            });
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            TextCheckCell background = new TextCheckCell(context);
+            background.setTextAndCheck(LocaleController.getString(R.string.BackgroundBlurred), BlurPreferences.isBackgroundBlurEnabled(), false);
+            content.addView(background, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 50));
+            background.setOnClickListener(v -> {
+                BlurPreferences.setBackgroundBlurEnabled(!BlurPreferences.isBackgroundBlurEnabled());
+                sheet.dismiss();
+                changed.run();
+            });
+        }
+        sheet.setTitle(LocaleController.getString(R.string.LiteOptionsBlur2));
+        sheet.setCustomView(content);
+        fragment.showDialog(sheet);
     }
 
     private BlurSettingsBottomSheet(BaseFragment fragment) {
@@ -60,8 +112,10 @@ public class BlurSettingsBottomSheet extends BottomSheet {
             public void onSeekBarDrag(boolean stop, float progress) {
                 saturation = progress;
                 saturationTextView.setText("Saturation " + (progress * 5));
-                contentView.invalidateBlurredViews();
-                contentView.invalidateBlur();
+                if (contentView != null) {
+                    contentView.invalidateBlurredViews();
+                    contentView.invalidateBlur();
+                }
             }
 
             @Override
@@ -89,7 +143,7 @@ public class BlurSettingsBottomSheet extends BottomSheet {
             public void onSeekBarDrag(boolean stop, float progress) {
                 alphaTextView.setText("Alpha " + blurAlpha);
                 blurAlpha = progress;
-                contentView.invalidateBlur();
+                if (contentView != null) contentView.invalidateBlur();
             }
 
             @Override
@@ -117,13 +171,15 @@ public class BlurSettingsBottomSheet extends BottomSheet {
             @Override
             public void onSeekBarDrag(boolean stop, float progress) {
                 blurRadius = progress;
-                contentView.invalidateBlur();
-                contentView.invalidateBlurredViews();
+                if (contentView != null) {
+                    contentView.invalidateBlur();
+                    contentView.invalidateBlurredViews();
+                }
             }
 
             @Override
             public void onSeekBarPressed(boolean pressed) {
-                contentView.invalidateBlurredViews();
+                if (contentView != null) contentView.invalidateBlurredViews();
             }
         });
         seekBar2.setReportChanges(true);

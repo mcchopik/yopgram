@@ -73,6 +73,10 @@ public class BlurBehindDrawable {
         if (parentView == null || parentView.getMeasuredHeight() == 0 && parentView.getMeasuredWidth() == 0) {
             return;
         }
+        if (BlurPreferences.getPreset() == BlurPreset.NONE) {
+            if (show) canvas.drawColor(0x32000000);
+            return;
+        }
         if (type == 1 && !wasDraw && !animateAlpha) {
             generateBlurredBitmaps();
             invalidate = false;
@@ -199,7 +203,7 @@ public class BlurBehindDrawable {
     }
 
     private int getBlurRadius() {
-        return 15; // Math.max(7, Math.max(lastH, lastW) / 180);
+        return Math.max(1, Math.round(15 * BlurPreferences.getPreset().radiusMultiplier));
     }
 
     public void clear() {
@@ -250,10 +254,11 @@ public class BlurBehindDrawable {
     }
 
     public boolean isFullyDrawing() {
-        return !skipDraw && wasDraw && (blurAlpha == 1f || !animateAlpha) && show && parentView.getAlpha() == 1f;
+        return BlurPreferences.getPreset() != BlurPreset.NONE && !skipDraw && wasDraw && (blurAlpha == 1f || !animateAlpha) && show && parentView.getAlpha() == 1f;
     }
 
     public void checkSizes() {
+        if (BlurPreferences.getPreset() == BlurPreset.NONE) return;
         final Bitmap[] bitmap = renderingBitmap;
         if (bitmap == null || parentView.getMeasuredHeight() == 0 || parentView.getMeasuredWidth() == 0) {
             return;
@@ -265,6 +270,7 @@ public class BlurBehindDrawable {
     }
 
     private void generateBlurredBitmaps() {
+        if (BlurPreferences.getPreset() == BlurPreset.NONE) return;
         Bitmap[] bitmap = renderingBitmap;
         if (bitmap == null) {
             bitmap = renderingBitmap = new Bitmap[2];

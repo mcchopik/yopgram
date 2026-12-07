@@ -43,6 +43,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.CookieManager;
 import android.webkit.WebStorage;
 import android.webkit.WebView;
@@ -115,7 +116,6 @@ import org.telegram.ui.Components.IconBackgroundColors;
 import org.telegram.ui.Components.ImageUpdater;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Components.LinkSpanDrawable;
 import org.telegram.ui.Components.Paint.PersistColorPalette;
 import org.telegram.ui.Gifts.GiftRecipientSheet;
 import org.telegram.ui.Components.ProfileGooeyView;
@@ -124,7 +124,6 @@ import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.Components.ShareAlert;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
-import org.telegram.ui.Components.TextHelper;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalRecyclerView;
@@ -183,7 +182,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     private FrameLayout cameraBackground;
     private ImageView cameraImageView;
     private TextView titleView;
-    private org.telegram.ui.Components.spoilers.SpoilersTextView subtitleView;
+    private SettingsPhoneTextView subtitleView;
     private TextView versionView;
     public boolean hasMainTabs;
 
@@ -191,6 +190,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     private View actionBarFadeView;
 
     private int versionViewPressCount = 0;
+    private int categoriesReorderSection = -1;
 
     public SettingsActivity() {
         this(null);
@@ -279,6 +279,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     }
                 } else if (id == 2) {
                     presentSettingFragment(new LogoutActivity());
+                } else if (id == 3) {
+                    presentSettingFragment(new SettingsCategoryOrderActivity());
                 }
             }
         });
@@ -292,10 +294,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 animatorSearchPageVisible.setValue(false, true);
                 updateActionBarVisible();
                 listView.adapter.update(false);
+                listView.allowReorder(true);
             }
 
             @Override
             public void onSearchExpand() {
+                listView.adapter.reorderDone();
+                listView.allowReorder(false);
                 animatorSearchPageVisible.setValue(true, true);
                 search.search(query = "");
                 updateActionBarVisible();
@@ -311,6 +316,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         otherItem = menu.addItem(1, R.drawable.ic_ab_other);
         otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
+        otherItem.addSubItem(3, R.drawable.msg_reorder, getString(R.string.YopgramSettingsOrder));
         otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
 
         search = new ProfileActivity.SearchAdapter(this, context) {
@@ -321,7 +327,17 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         };
         search.loadFaqWebPage();
 
-        listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick);
+        listView = new UniversalRecyclerView(this, this::fillItems, this::onClick, this::onLongClick) {
+            @Override
+            protected void swappedElements() {
+                // A suggestion/balance update can rebuild the adapter during a drag.
+                adapter.reorderDone();
+            }
+        };
+        listView.listenReorder((section, items) -> {
+            if (section == categoriesReorderSection) SettingsCategoryOrder.save(items);
+        });
+        listView.allowReorder(true);
         listView.setCaptureSectionsDecoratorAllowed(true);
         listView.adapter.setApplyBackground(false);
         listView.setSections();
@@ -450,7 +466,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         titleView.setEllipsize(TextUtils.TruncateAt.END);
         topView.addView(titleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 16, 138.333f - 12, 16, 0));
 
-        subtitleView = new org.telegram.ui.Components.spoilers.SpoilersTextView(context);
+        subtitleView = new SettingsPhoneTextView(context, resourceProvider);
         subtitleView.setOnClickListener(v -> subtitleView.reveal());
         subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
         subtitleView.setGravity(Gravity.CENTER);
@@ -525,18 +541,20 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
     public void setInfo(TLRPC.User user) {
         if (avatarView == null) return;
-        if (avatarUploadingRequest != -1) return;
 
-        avatarDrawable.setInfo(user);
-        avatarView.setForUserOrChat(user, avatarDrawable);
+        if (avatarUploadingRequest == -1) {
+            avatarDrawable.setInfo(user);
+            avatarView.setForUserOrChat(user, avatarDrawable);
+        }
         titleView.setText(UserObject.getUserName(user));
         final SpannableStringBuilder sb = new SpannableStringBuilder();
-        if (user != null) {
+        if (user != null && !TextUtils.isEmpty(user.phone)) {
             sb.append(org.telegram.messenger.YopgramPhone.protect(PhoneFormat.getInstance().format("+" + user.phone)));
         }
         final String username = UserObject.getPublicUsername(user);
-        if (username != null) {
-            sb.append(" • @").append(username);
+        if (!TextUtils.isEmpty(username)) {
+            if (sb.length() > 0) sb.append(" • ");
+            sb.append('@').append(username);
         }
         subtitleView.setText(sb);
 
@@ -606,6 +624,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             actionBarVisibleAnimator.setDuration(420);
             actionBarVisibleAnimator.start();
         }
+    }
+
+    @Override
+    public void onPause() {
+        if (listView != null) listView.adapter.reorderDone();
+        if (subtitleView != null) subtitleView.resetSpoilers();
+        super.onPause();
     }
 
     @Override
@@ -719,6 +744,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
     private ArrayList<Integer> accountNumbers = new ArrayList<>();
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        categoriesReorderSection = -1;
         if (searchItem.isSearchFieldVisible2()) {
             items.add(UItem.asSpace(ActionBar.getCurrentActionBarHeight()));
             search.fillItems(items);
@@ -801,16 +827,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
-        items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
-        items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
-        items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
-        items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
-        items.add(SettingCell.Factory.of(7, IconBackgroundColors.BLUE_ALT.top, IconBackgroundColors.BLUE_ALT.bottom, R.drawable.settings_folders, getString(R.string.SettingsFolders), getString(R.string.SettingsFoldersInfo)));
-        items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo)));
-        items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
-        items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
-        items.add(SettingCell.Factory.of(28, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_chat, getString(R.string.YopgramSettings), getString(R.string.YopgramSettingsInfo)));
+        categoriesReorderSection = SettingsCategoryOrder.fillItems(items, adapter, false);
 
         items.add(UItem.asShadow(null));
         if (!walletAbove && getMessagesController().config.walletAvailable.get()) {
@@ -884,6 +901,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     }
 
     private void onClick(UItem item, View view, int position, float x, float y) {
+        if (listView.isReordering()) return;
         if (item.object instanceof TLRPC.TL_attachMenuBot) {
             TLRPC.TL_attachMenuBot attachMenuBot = (TLRPC.TL_attachMenuBot) item.object;
             if (attachMenuBot.inactive || attachMenuBot.side_menu_disclaimer_needed) {
@@ -1292,9 +1310,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         private final FrameLayout iconLayout;
         private final ImageView iconView;
         private final LinearLayout textLayout;
-        private final TextView titleView;
-        private final TextView subtitleView;
-        private final org.telegram.ui.Components.spoilers.SpoilersTextView valueView;
+        private final SettingsPhoneTextView titleView;
+        private final SettingsPhoneTextView subtitleView;
+        private final SettingsPhoneTextView valueView;
+        private ImageView reorderView;
         private final boolean mini;
         private boolean hasBackground = true;
 
@@ -1319,16 +1338,19 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             textLayout = new LinearLayout(context);
             textLayout.setOrientation(VERTICAL);
 
-            titleView = new TextView(context);
+            titleView = new SettingsPhoneTextView(context, resourcesProvider);
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            titleView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             textLayout.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 0));
 
-            subtitleView = new TextView(context);
+            subtitleView = new SettingsPhoneTextView(context, resourcesProvider);
             subtitleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
+            subtitleView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             textLayout.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 0));
 
-            valueView = new org.telegram.ui.Components.spoilers.SpoilersTextView(context);
+            valueView = new SettingsPhoneTextView(context, resourcesProvider);
             valueView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            valueView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             if (LocaleController.isRTL) {
                 addView(valueView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL, 20, 0, 0, 0));
                 addView(textLayout, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1, Gravity.CENTER_VERTICAL | Gravity.FILL_HORIZONTAL, 20, 0, mini ? 12 : 18, 0));
@@ -1383,11 +1405,45 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         public boolean isValueSpoilerRevealed() {
-            return valueView.areSpoilersRevealed();
+            // UserInfoActivity puts the phone in the title and uses these methods for its first tap.
+            return titleView.isSpoilerRevealed() && subtitleView.isSpoilerRevealed() && valueView.isSpoilerRevealed();
         }
 
         public void revealValueSpoiler() {
-            valueView.reveal();
+            if (titleView.hasSpoilers()) titleView.reveal();
+            if (subtitleView.hasSpoilers()) subtitleView.reveal();
+            if (valueView.hasSpoilers()) valueView.reveal();
+        }
+
+        private void setReordering(boolean reordering, UniversalRecyclerView listView) {
+            if (reordering && reorderView == null) {
+                reorderView = new ImageView(getContext());
+                reorderView.setImageResource(R.drawable.list_reorder);
+                reorderView.setScaleType(ImageView.ScaleType.CENTER);
+                reorderView.setContentDescription(getString(R.string.YopgramSettingsOrder));
+                reorderView.setClickable(true);
+                ThemeBind.colorFilter(reorderView, Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider, PorterDuff.Mode.SRC_IN);
+                addView(reorderView, LocaleController.isRTL ? 0 : getChildCount(), LayoutHelper.createLinear(40, LayoutHelper.MATCH_PARENT));
+            }
+            if (reorderView != null) {
+                reorderView.setVisibility(reordering ? VISIBLE : GONE);
+                reorderView.setOnTouchListener(reordering && listView != null ? (v, event) -> {
+                    if (event.getActionMasked() == MotionEvent.ACTION_DOWN && listView.isReorderAllowed()) {
+                        RecyclerView.ViewHolder holder = listView.findContainingViewHolder(this);
+                        if (holder != null && listView.adapter.isReorderItem(holder.getAdapterPosition())) {
+                            listView.itemTouchHelper.startDrag(holder);
+                        }
+                    }
+                    return true;
+                } : null);
+            }
+        }
+
+        @Override
+        public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            info.setText(TextUtils.concat(titleView.getSpoilersAccessibilityText(), "\n",
+                    subtitleView.getSpoilersAccessibilityText(), "\n", valueView.getSpoilersAccessibilityText()));
         }
 
         @Override
@@ -1466,6 +1522,16 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     item.subtext,
                     item.textValue
                 );
+                ((SettingCell) view).setReordering(item.reordering, listView);
+            }
+
+            @Override
+            public boolean contentsEquals(UItem a, UItem b) {
+                // TextUtils.equals ignores spans: toggling Hide phone must still rebind this row.
+                return super.contentsEquals(a, b)
+                        && SettingsPhoneTextView.hasSpoilers(a.text) == SettingsPhoneTextView.hasSpoilers(b.text)
+                        && SettingsPhoneTextView.hasSpoilers(a.subtext) == SettingsPhoneTextView.hasSpoilers(b.subtext)
+                        && SettingsPhoneTextView.hasSpoilers(a.textValue) == SettingsPhoneTextView.hasSpoilers(b.textValue);
             }
 
             public static UItem of(int id, int iconColorTop, int iconColorBottom, int icon, CharSequence title) {
@@ -1500,8 +1566,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
     public static class SuggestionCell extends LinearLayout implements Theme.Colorable {
 
         private final Theme.ResourcesProvider resourcesProvider;
-        private LinkSpanDrawable.LinksTextView titleView;
-        private org.telegram.ui.Components.spoilers.SpoilersTextView textView;
+        private SettingsPhoneTextView titleView;
+        private SettingsPhoneTextView textView;
         private ButtonWithCounterView no, yes;
 
         public SuggestionCell(Context context, Theme.ResourcesProvider resourcesProvider) {
@@ -1510,11 +1576,15 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
             setOrientation(VERTICAL);
 
-            titleView = TextHelper.makeLinkTextView(context, 15, Theme.key_windowBackgroundWhiteBlackText, true, resourcesProvider);
+            titleView = new SettingsPhoneTextView(context, resourcesProvider);
+            titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+            titleView.setTypeface(AndroidUtilities.bold());
+            ThemeBind.textColor(titleView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+            ThemeBind.linkTextColor(titleView, Theme.key_chat_messageLinkIn, resourcesProvider);
             titleView.setGravity(Gravity.CENTER);
             addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL | Gravity.TOP, 32, 20, 32, 0));
 
-            textView = new org.telegram.ui.Components.spoilers.SpoilersTextView(context, resourcesProvider);
+            textView = new SettingsPhoneTextView(context, resourcesProvider);
             textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
             ThemeBind.textColor(textView, Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
             textView.setGravity(Gravity.CENTER);
@@ -1805,7 +1875,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
     @Override
     public boolean isSwipeBackEnabled(MotionEvent event) {
-        return !animatorSearchPageVisible.getValue();
+        return !animatorSearchPageVisible.getValue() && (listView == null || !listView.isReordering());
     }
 
     @Override

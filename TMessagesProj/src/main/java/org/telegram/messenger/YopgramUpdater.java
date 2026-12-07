@@ -11,14 +11,12 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.function.IntConsumer;
@@ -27,9 +25,26 @@ import java.util.function.IntConsumer;
 public final class YopgramUpdater {
     public static final String RELEASES_URL = "https://github.com/mcchopik/yopgram/releases/latest";
     private static final String ASSET_PREFIX = "https://github.com/mcchopik/yopgram/releases/download/";
-    private static final long MAX_APK_SIZE = 256L * 1024 * 1024;
+    private static final long MAX_APK_SIZE = YopgramApkDownloader.MAX_APK_SIZE;
+    private static volatile Update availableUpdate;
+    private static volatile YopgramConfig.UpdateChannel availableUpdateChannel;
 
     private YopgramUpdater() {}
+
+    public static Update getAvailableUpdate() {
+        return availableUpdateChannel == YopgramConfig.getUpdateChannel() ? availableUpdate : null;
+    }
+
+    public static void clearAvailableUpdate() {
+        availableUpdate = null;
+        availableUpdateChannel = null;
+        AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable));
+    }
+
+    public static String metadataUrl(YopgramConfig.UpdateChannel channel) {
+        if (channel == null) throw new IllegalArgumentException("An update channel is required");
+        return ASSET_PREFIX + channel.id + "-latest/update-" + channel.id + ".json";
+    }
 
     public static final class Update {
         public final long versionCode;
@@ -78,7 +93,8 @@ public final class YopgramUpdater {
 
     /** Must run off the UI thread. A null result means the installed version is current. */
     public static Update check() throws Exception {
-        HttpURLConnection connection = open(RELEASES_URL + "/download/update.json");
+        YopgramConfig.UpdateChannel channel = YopgramConfig.getUpdateChannel();
+        HttpURLConnection connection = open(metadataUrl(channel));
         try {
             if (connection.getResponseCode() == HttpURLConnection.HTTP_NOT_FOUND) {
                 throw new UpdateException(R.string.YopgramUpdatesNotPublished);
@@ -97,7 +113,14 @@ public final class YopgramUpdater {
                 }
             }
             Update update = new Update(new JSONObject(new String(bytes.toByteArray(), StandardCharsets.UTF_8)));
-            return update.versionCode > versionCode(installedPackage()) ? update : null;
+            checkCancelled();
+            Update result = update.versionCode > versionCode(installedPackage()) ? update : null;
+            if (channel == YopgramConfig.getUpdateChannel()) {
+                availableUpdate = result;
+                availableUpdateChannel = channel;
+                AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.appUpdateAvailable));
+            }
+            return result;
         } finally {
             connection.disconnect();
         }
@@ -120,47 +143,15 @@ public final class YopgramUpdater {
         }
         File file = File.createTempFile("yopgram-", ".apk", directory);
         boolean complete = false;
-        HttpURLConnection connection = null;
         try {
-            connection = open(update.apkUrl);
-            requireSuccess(connection);
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            long received = 0;
-            int lastProgress = -1;
-            try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(file)) {
-                byte[] buffer = new byte[65536];
-                int count;
-                while ((count = input.read(buffer)) != -1) {
-                    checkCancelled();
-                    received += count;
-                    if (received > update.size || received > MAX_APK_SIZE) {
-                        throw new UpdateException(R.string.YopgramUpdateInvalid);
-                    }
-                    output.write(buffer, 0, count);
-                    digest.update(buffer, 0, count);
-                    int percent = (int) (100 * received / update.size);
-                    if (percent != lastProgress) {
-                        lastProgress = percent;
-                        progress.accept(percent);
-                    }
-                }
-            }
-            StringBuilder hash = new StringBuilder(64);
-            for (byte value : digest.digest()) {
-                hash.append(Character.forDigit((value >>> 4) & 15, 16));
-                hash.append(Character.forDigit(value & 15, 16));
-            }
-            if (received != update.size || !hash.toString().equals(update.sha256)) {
-                throw new UpdateException(R.string.YopgramUpdateInvalid);
-            }
+            new YopgramApkDownloader().download(update.apkUrl, update.size, update.sha256, file, progress);
             validatePackage(file, update);
+            checkCancelled();
+            progress.accept(100);
             checkCancelled();
             complete = true;
             return file;
         } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
             if (!complete) {
                 file.delete();
             }

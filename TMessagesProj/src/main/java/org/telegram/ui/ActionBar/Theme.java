@@ -1368,7 +1368,7 @@ public class Theme {
             if (isDark != UNKNOWN) {
                 return isDark == DARK;
             }
-            if ("Dark Blue".equals(name) || "Night".equals(name)) {
+            if ("Dark Blue".equals(name) || "Night".equals(name) || AMOLED_THEME.equals(name)) {
                 isDark = DARK;
             } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name)) {
                 isDark = LIGHT;
@@ -1948,6 +1948,10 @@ public class Theme {
     private static ArrayList<ThemeInfo> otherThemes;
     private static HashMap<String, ThemeInfo> themesDict;
     private static ThemeInfo currentTheme;
+    public static final String AMOLED_THEME = "AMOLED";
+    private static final BatteryThemeState<ThemeInfo> batteryTheme = new BatteryThemeState<>();
+    private static boolean applyingBatteryTheme;
+    private static ThemeInfo batterySaverTheme;
     private static ThemeInfo currentNightTheme;
     private static ThemeInfo currentDayTheme;
     private static ThemeInfo defaultTheme;
@@ -3791,6 +3795,21 @@ public class Theme {
         themes.add(themeInfo);
         themesDict.put("Night", themeInfo);
 
+        themeInfo = new ThemeInfo();
+        themeInfo.name = AMOLED_THEME;
+        themeInfo.assetName = "yopgram_amoled.attheme";
+        themeInfo.previewBackgroundColor = Color.BLACK;
+        themeInfo.previewInColor = 0xff101010;
+        themeInfo.previewOutColor = 0xff152522;
+        themeInfo.sortIndex = 6;
+        themeInfo.loadWallpapers(themeConfig);
+        themes.add(themeInfo);
+        themesDict.put(AMOLED_THEME, themeInfo);
+        // A separate transient instance keeps a manually selected AMOLED wallpaper intact.
+        batterySaverTheme = new ThemeInfo();
+        batterySaverTheme.name = AMOLED_THEME;
+        batterySaverTheme.assetName = "yopgram_amoled.attheme";
+
         String themesString = themeConfig.getString("themes2", null);
 
         int remoteVersion = themeConfig.getInt("remote_version", 0);
@@ -4096,6 +4115,7 @@ public class Theme {
             applyingTheme = currentNightTheme;
         }
         applyTheme(applyingTheme, false, false, switchToTheme == 2);
+        BatteryThemeController.start();
         AndroidUtilities.runOnUIThread(Theme::checkAutoNightThemeConditions);
     }
 
@@ -5534,6 +5554,7 @@ public class Theme {
         if (previousTheme == null && save && !switchingNightTheme) {
             MessagesController.getInstance(themeInfo.account).saveTheme(themeInfo, themeInfo.getAccent(false), nightTheme, false);
         }
+        keepBatterySaverTheme(themeInfo, save);
     }
 
     private static void applyThemeInBackground(ThemeInfo themeInfo, boolean save, boolean removeWallpaperOverride, final boolean nightTheme, Runnable onDone) {
@@ -5645,6 +5666,8 @@ public class Theme {
                     if (previousTheme == null && save && !switchingNightTheme) {
                         MessagesController.getInstance(themeInfo.account).saveTheme(themeInfo, themeInfo.getAccent(false), nightTheme, false);
                     }
+                    BlurSettingsBottomSheet.onThemeApplyed();
+                    keepBatterySaverTheme(themeInfo, save);
                     if (onDone != null) {
                         onDone.run();
                     }
@@ -5698,6 +5721,8 @@ public class Theme {
         if (previousTheme == null && save && !switchingNightTheme) {
             MessagesController.getInstance(themeInfo.account).saveTheme(themeInfo, themeInfo.getAccent(false), nightTheme, false);
         }
+        BlurSettingsBottomSheet.onThemeApplyed();
+        keepBatterySaverTheme(themeInfo, save);
         if (onDone != null) {
             onDone.run();
         }
@@ -6394,6 +6419,9 @@ public class Theme {
         if (previousTheme != null || changingWallpaper) {
             return;
         }
+        if (BatteryThemeController.refresh() || batteryTheme.isActive()) {
+            return;
+        }
         if (!force && switchNightThemeDelay > 0) {
             long newTime = SystemClock.elapsedRealtime();
             long dt = newTime - lastDelayUpdateTime;
@@ -6424,7 +6452,7 @@ public class Theme {
     }
 
     public static void applyDayNightThemeMaybe(boolean night) {
-        if (previousTheme != null) {
+        if (previousTheme != null || batteryTheme.isActive()) {
             return;
         }
 
@@ -6880,7 +6908,7 @@ public class Theme {
             return new TLRPC.TL_baseThemeTinted();
         } else if ("Arctic Blue".equals(key)) {
             return new TLRPC.TL_baseThemeArctic();
-        } else if ("Night".equals(key)) {
+        } else if ("Night".equals(key) || AMOLED_THEME.equals(key)) {
             return new TLRPC.TL_baseThemeNight();
         }
         return null;
@@ -7283,7 +7311,9 @@ public class Theme {
 
     public static SparseIntArray getThemeFileValues(File file, String assetName, String[] wallpaperLink) {
         FileInputStream stream = null;
-        SparseIntArray stringMap = new SparseIntArray();
+        // Inherit the bundled Night palette; only AMOLED surfaces differ.
+        SparseIntArray stringMap = "yopgram_amoled.attheme".equals(assetName)
+                ? getThemeFileValues(null, "night.attheme", null) : new SparseIntArray();
         try {
             byte[] bytes = new byte[1024];
             int currentPosition = 0;
@@ -9763,6 +9793,70 @@ public class Theme {
 
     public static boolean isCurrentThemeDay() {
         return !getActiveTheme().isDark();
+    }
+
+    static boolean setBatterySaverTheme(boolean enabled) {
+        if (currentTheme == null || previousTheme != null || changingWallpaper) {
+            return false;
+        }
+        if (!batteryTheme.setActive(enabled, currentTheme)) {
+            if (!enabled || currentTheme == batterySaverTheme) return false;
+            // A preview may have ended while Battery Saver was already enabled.
+            applyBatteryTheme(batterySaverTheme);
+        } else {
+            ThemeInfo target = enabled ? batterySaverTheme : batteryTheme.takeSelected();
+            if (target == null || !enabled && !themes.contains(target)) {
+                ThemeInfo fallback = getCurrentTheme();
+                target = themes.contains(fallback) ? fallback : defaultTheme;
+            }
+            if (enabled) {
+                AndroidUtilities.cancelRunOnUIThread(switchNightBrightnessRunnable);
+                AndroidUtilities.cancelRunOnUIThread(switchDayBrightnessRunnable);
+                switchNightRunnableScheduled = switchDayRunnableScheduled = false;
+                if (lightSensorRegistered) {
+                    sensorManager.unregisterListener(ambientSensorListener, lightSensor);
+                    lightSensorRegistered = false;
+                }
+            }
+            applyBatteryTheme(target);
+            if (!enabled && selectedAutoNightType == AUTO_NIGHT_TYPE_AUTOMATIC) {
+                needSwitchToTheme(); // resume the sensor; the selected theme has already been restored
+            }
+        }
+        LaunchActivity activity = LaunchActivity.instance;
+        if (activity != null) {
+            recolorBatteryTheme(activity.getActionBarLayout());
+            recolorBatteryTheme(activity.getLayersActionBarLayout());
+            recolorBatteryTheme(activity.getRightActionBarLayout());
+        }
+        return true;
+    }
+
+    private static void recolorBatteryTheme(INavigationLayout layout) {
+        if (layout == null) {
+            return;
+        }
+        INavigationLayout.ThemeAnimationSettings settings = new INavigationLayout.ThemeAnimationSettings(null, -1, true, true);
+        settings.applyTheme = settings.applyTrulyTheme = false;
+        layout.animateThemedValues(settings, null);
+    }
+
+    private static void applyBatteryTheme(ThemeInfo target) {
+        applyingBatteryTheme = true;
+        try {
+            applyTheme(target, false, false, true);
+        } finally {
+            applyingBatteryTheme = false;
+        }
+    }
+
+    private static void keepBatterySaverTheme(ThemeInfo selected, boolean save) {
+        if (!applyingBatteryTheme && batteryTheme.isActive() && previousTheme == null) {
+            if (save) {
+                batteryTheme.select(selected);
+            }
+            applyBatteryTheme(batterySaverTheme);
+        }
     }
 
     public static boolean isHome(ThemeAccent accent) {

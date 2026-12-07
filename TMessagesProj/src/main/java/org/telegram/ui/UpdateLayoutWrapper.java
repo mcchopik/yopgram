@@ -7,19 +7,27 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Gravity;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.R;
+import org.telegram.messenger.YopgramUpdater;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.YopgramUpdateSheet;
 
-public class UpdateLayoutWrapper extends ViewGroup {
+public class UpdateLayoutWrapper extends ViewGroup implements NotificationCenter.NotificationCenterDelegate {
     public static final int HEIGHT = 44;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private View updateLayout;
+    private TextView yopgramUpdate;
 
     public UpdateLayoutWrapper(@NonNull Context context) {
         super(context);
@@ -30,6 +38,44 @@ public class UpdateLayoutWrapper extends ViewGroup {
     public void onViewAdded(View child) {
         super.onViewAdded(child);
         updateLayout = child;
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.appUpdateAvailable);
+        updateYopgramBanner();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.appUpdateAvailable);
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.appUpdateAvailable) updateYopgramBanner();
+    }
+
+    private void updateYopgramBanner() {
+        // Other build variants supply their own Telegram update layout in this container.
+        if (getChildCount() > 0 && yopgramUpdate == null) return;
+        if (YopgramUpdater.getAvailableUpdate() != null && yopgramUpdate == null) {
+            yopgramUpdate = new TextView(getContext());
+            yopgramUpdate.setGravity(Gravity.CENTER);
+            yopgramUpdate.setTextSize(15);
+            yopgramUpdate.setTextColor(0xffffffff);
+            yopgramUpdate.setTypeface(AndroidUtilities.bold());
+            yopgramUpdate.setBackground(Theme.getSelectorDrawable(0x40ffffff, false));
+            yopgramUpdate.setText(LocaleController.getString(R.string.YopgramInstallUpdate));
+            yopgramUpdate.setOnClickListener(v -> YopgramUpdateSheet.show(LaunchActivity.getLastFragment(), YopgramUpdater.getAvailableUpdate()));
+            addView(yopgramUpdate);
+        }
+        if (yopgramUpdate != null) {
+            yopgramUpdate.setVisibility(YopgramUpdater.getAvailableUpdate() != null ? VISIBLE : GONE);
+            requestLayout();
+        }
     }
 
     public boolean isUpdateLayoutVisible() {
