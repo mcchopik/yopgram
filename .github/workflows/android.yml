@@ -14,6 +14,11 @@ on:
           - alpha
           - beta
           - release
+      publish:
+        description: Publish this manual build to its GitHub Release feed
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -161,7 +166,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish app update
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
         env:
           GH_TOKEN: ${{ github.token }}
           CHANNEL: ${{ steps.update.outputs.channel }}
