@@ -1,0 +1,466 @@
+{
+  "repository": "https://github.com/exteraSquad/exteraGram",
+  "revision": "b4d852f48f2734a0bee1a74a0939be621612262a",
+  "files": {
+    "ADDITIONAL_TERMS.md": {
+      "source": "ADDITIONAL_TERMS.md",
+      "sha256": "fba1f3bf8bf7b02ddd8b9ca1bba2f75dec008b1591b9fcb9f9d208ccb1e9ee1e"
+    },
+    "LICENSE": {
+      "source": "LICENSE",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    "java/com/exteragram/messenger/plugins/Plugin.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/Plugin.kt",
+      "sha256": "02b7474475b31e218de733685a3b94c786abff7339baa88bfab9001935ebc34b"
+    },
+    "java/com/exteragram/messenger/plugins/PluginsConstants.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/PluginsConstants.kt",
+      "sha256": "e112997023568d26b4deb0477c21f03274a0200aa33c5959273a04c76fb5102d"
+    },
+    "java/com/exteragram/messenger/plugins/PluginsController.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/PluginsController.kt",
+      "sha256": "3b7db77cc480a5ad93626c517004d2d5efa9d7e375b7ef9c730bcd8024f7707c"
+    },
+    "java/com/exteragram/messenger/plugins/PythonPluginsEngine.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/PythonPluginsEngine.kt",
+      "sha256": "aeb4008ca7a07be377441639f667b04857aaa46c837a2cb389940ac703adc691"
+    },
+    "java/com/exteragram/messenger/plugins/hooks/EventHookRecord.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/hooks/EventHookRecord.kt",
+      "sha256": "ba6fca4b945f23173cb373213ae3a100feb4ab7d0e829467f32979bfc0ab1ec0"
+    },
+    "java/com/exteragram/messenger/plugins/hooks/HookFilter.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/hooks/HookFilter.kt",
+      "sha256": "9cb3c93e19055cd60a60821652f878e425ce67c7e9631effa906e6947d8d68f6"
+    },
+    "java/com/exteragram/messenger/plugins/hooks/HookRecord.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/hooks/HookRecord.kt",
+      "sha256": "e8cad248f90a5df28fad8f7141ef716b3b24a5c28f0a5bb6d5527b69bb808c8f"
+    },
+    "java/com/exteragram/messenger/plugins/hooks/MenuItemRecord.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/hooks/MenuItemRecord.kt",
+      "sha256": "894eca5edaf33253c684bd9bdcb8bfd0965c3fb9337763cd84d982216f988b7a"
+    },
+    "java/com/exteragram/messenger/plugins/hooks/PartialHookRecord.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/hooks/PartialHookRecord.kt",
+      "sha256": "a32203b14ed836f1c012e56d2fbd66c7da521d4ccde356c1398e8192076de267"
+    },
+    "java/com/exteragram/messenger/plugins/hooks/PluginsHooks.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/hooks/PluginsHooks.kt",
+      "sha256": "5d2d51cdebbafb6102757e17bc06e15fe2709f62914c329c3c7a9c235330be0c"
+    },
+    "java/com/exteragram/messenger/plugins/hooks/XposedHookRecord.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/hooks/XposedHookRecord.kt",
+      "sha256": "31ef8e716e2498ff037e8cf7f172932e53c2d683aaae71bdd201489bef37bb59"
+    },
+    "java/com/exteragram/messenger/plugins/models/CustomSetting.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/CustomSetting.kt",
+      "sha256": "28b19bf83d23c538bbfb1ecfdf535d30252fad180434d2de35e7f88baf8e71c8"
+    },
+    "java/com/exteragram/messenger/plugins/models/DividerSetting.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/DividerSetting.kt",
+      "sha256": "916b2b5c3bb56759307c65ff18b1015bdc67db47d6451d263b1bf07d83254569"
+    },
+    "java/com/exteragram/messenger/plugins/models/EditTextSetting.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/EditTextSetting.kt",
+      "sha256": "59e8f672995427217bb00cdec7654805367f728688bc257e0deb1adcd7135c4f"
+    },
+    "java/com/exteragram/messenger/plugins/models/HeaderSetting.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/HeaderSetting.kt",
+      "sha256": "00e3c944de2ebf82491c324c6d4e326942c4b0065c4c93c1b1f61b0162e480ea"
+    },
+    "java/com/exteragram/messenger/plugins/models/InputSetting.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/InputSetting.kt",
+      "sha256": "36cb1795350b1628863572b410d9bf95e2e65cb50ea21bdbdfde8ed419db82dc"
+    },
+    "java/com/exteragram/messenger/plugins/models/SelectorSetting.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/SelectorSetting.kt",
+      "sha256": "18a0a1c5aed9806093583e2e2553bd9153d96a20556d3b00e860a77b168119c7"
+    },
+    "java/com/exteragram/messenger/plugins/models/SettingItem.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/SettingItem.kt",
+      "sha256": "62754e5ac5edc14876bae1ed27d8f8810d2e14b9b51edb933c8d9aa73fdfc6a1"
+    },
+    "java/com/exteragram/messenger/plugins/models/SwitchSetting.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/SwitchSetting.kt",
+      "sha256": "1147c81dd2072d082a5aa93b447bb6b36f8cdc1a8bb6251ba4b9e6790b029505"
+    },
+    "java/com/exteragram/messenger/plugins/models/TextSetting.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/models/TextSetting.kt",
+      "sha256": "4586a2ebc98ac7e92554da06d235a74058429072d4c4b3b0c027086b55f897c7"
+    },
+    "java/com/exteragram/messenger/plugins/pip/PipController.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/pip/PipController.kt",
+      "sha256": "02a5d0d4a5390dc35af3aea52b7b84f9cc36e56b856551c8a67bdd04d97d4f6b"
+    },
+    "java/com/exteragram/messenger/plugins/ui/components/PluginsMenuWrapper.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/ui/components/PluginsMenuWrapper.kt",
+      "sha256": "df8fcda05f1ebe616e2594bbbc5b296b0a39d54f9d2d1717b7b88764b6ca134d"
+    },
+    "java/com/exteragram/messenger/plugins/utils/ClassProxy.java": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/utils/ClassProxy.java",
+      "sha256": "467c3bad74d4b9929c3dee57e40e914900a695e43e483d5b8d60d64c6fb827d9"
+    },
+    "java/com/exteragram/messenger/plugins/utils/MenuContextBuilder.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/utils/MenuContextBuilder.kt",
+      "sha256": "87d32e83a64707b2a5976ada8ea34ae4d0e3297d0aa1cca31c570a17fe9adbe6"
+    },
+    "java/com/exteragram/messenger/plugins/utils/PluginsWatchdog.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/utils/PluginsWatchdog.kt",
+      "sha256": "7dd876b72b78d3912cbcc4cd6487d93727991b67c3aeb54279b3fcb8d54e5ce5"
+    },
+    "java/com/exteragram/messenger/plugins/utils/PyObjectUtils.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/utils/PyObjectUtils.kt",
+      "sha256": "b6f2993d664a88a967bccdc77a6105b976d35e3cf34f567560630ab54094e33b"
+    },
+    "java/com/exteragram/messenger/plugins/xposed/PyMethodHook.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/xposed/PyMethodHook.kt",
+      "sha256": "2a479dfd5cda1663a82cb468970472f10fd70afa748ace86ed86819997c5babd"
+    },
+    "java/com/exteragram/messenger/plugins/xposed/PyMethodReplacement.kt": {
+      "source": "TMessagesProj/src/full/java/com/exteragram/messenger/plugins/xposed/PyMethodReplacement.kt",
+      "sha256": "7ccc9ab5a33829080980e7c0f97d9ec8c3391316a48af20ccaaa979b1cde98c2"
+    },
+    "java/com/exteragram/messenger/utils/AppUtils.java": {
+      "source": "TMessagesProj/src/main/java/com/exteragram/messenger/utils/AppUtils.java",
+      "sha256": "da95fcb312917ee8d834b8c7edcce5f1645c442d500e70c97ae95da434bf1f45"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar",
+      "sha256": "0ed9f72dde779023c843a9c3de6ecd03e1a344b4c12b78473d5986ca01680ef6"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar.md5": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar.md5",
+      "sha256": "d783a356f6b58ba47ab0c02aff004e62bcfa2fc8c4dae32fcbea24347d7b09dc"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar.sha1",
+      "sha256": "9d4065052cd9e5113e449e799ae4b0d1f09eaba409aad8113fd26fa78121bc5d"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar.sha256",
+      "sha256": "5995e98655ea5ac73d458c2db284ffe8df45cf0776a4ea53524ccd046135f1a3"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0-sources.jar.sha512",
+      "sha256": "a442d2dfb80d2daa530ee5fd0a8dd51a3649f4627df35b9ec114859ee6cae4fa"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar",
+      "sha256": "46694b5ccccab3d4f1dd9ec7cb7e585752fe4fdc8ab5434fae515fa0be7a3b3a"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar.md5": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar.md5",
+      "sha256": "3af67da7c85f42d04686cab3d3f0ed9f68fd3a318885f60ccb7093d9a1e12b36"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar.sha1",
+      "sha256": "d5e27511cf0662a1fd4554c8d7821778dbe1e9b063d79c1575e67a88743d8e8b"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar.sha256",
+      "sha256": "26d1006ab1e205d4aea26b91a579cc1281a4095ef078050748c3674b4e2d704a"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.aar.sha512",
+      "sha256": "a1a04bfca374e1d25665f038562012aab7d5c8e35967be638f399e1da63d6fca"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module",
+      "sha256": "54ee91a86d8dfb96a87b88aac0c898556caf122c042700a16e9a028105585aac"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module.md5": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module.md5",
+      "sha256": "5e009c4887caaad4a7f26cfbe5a6da81dc7a40671d6aad8c4057123432d8368e"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module.sha1",
+      "sha256": "0fc3e91d8dbee3be2b0b6b07632ecd8d334be6415339637f9a5c23f518961ab8"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module.sha256",
+      "sha256": "dc35eecd79102aca7448fe88a1a4b7291d6c162211cf52a0a20cc73e90ccda48"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.module.sha512",
+      "sha256": "3ba897b29fb758d5d78576d26f37161ac8ec415b6d95578af5e2188556a6ed55"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom",
+      "sha256": "06f94246164152b4fbf841e57e97b4fa49be20e402d9129af9b23175730f4f54"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom.md5": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom.md5",
+      "sha256": "684f8b643bdf56133ead152a1ba271bd1ac7450675d762f00a6040f3480071fc"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom.sha1",
+      "sha256": "4d5ad61df19f89ad45e62d4303b449a71bee2a0035456aa91b8409b26d2d831f"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom.sha256",
+      "sha256": "dfc0899dc195f4c8951e814e555c2f10a201f87c9027be76c3ee53ad6c779853"
+    },
+    "maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/1.0.0/hook-core-1.0.0.pom.sha512",
+      "sha256": "3df6171f964891f51b0d5801e779ee5777a2f921b64d5487f3699d26ca5e4ddd"
+    },
+    "maven/com/exteragram/hook/hook-core/maven-metadata.xml": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/maven-metadata.xml",
+      "sha256": "569b3eb98558e7c7c3eeb6506090b8193c49119d7e15ece5f66e2ed02ce74f39"
+    },
+    "maven/com/exteragram/hook/hook-core/maven-metadata.xml.md5": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/maven-metadata.xml.md5",
+      "sha256": "b087381da29a74972946c94c4a61edf4953d0a1af3c282a1d5d46c9299874a5a"
+    },
+    "maven/com/exteragram/hook/hook-core/maven-metadata.xml.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/maven-metadata.xml.sha1",
+      "sha256": "cfb21284cac0e014f90b74ccb5fd8e8b5dc18bd582bd453c58eb74cef511b43b"
+    },
+    "maven/com/exteragram/hook/hook-core/maven-metadata.xml.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/maven-metadata.xml.sha256",
+      "sha256": "43b5e6694c90acc67388f948107dcf3ab4e971d8a947cefbf99f1f7f8c928da9"
+    },
+    "maven/com/exteragram/hook/hook-core/maven-metadata.xml.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/hook-core/maven-metadata.xml.sha512",
+      "sha256": "9928b961c506a4247442b4484f9582286622b8c2f210f180f3dfc0b3bb139941"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar",
+      "sha256": "c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar.md5": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar.md5",
+      "sha256": "aef896b3476cf66865fd1a6294915cce131676af3f9f3009768713d38b1d4848"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar.sha1",
+      "sha256": "9a959c6250226137c3491830a5bb813dc68b49e301daa1bb7328a3cebeb40a74"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar.sha256",
+      "sha256": "bf761eec0d61a176ed94f10872ef7a91487daf0400d1364646f7a8375d17702b"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-javadoc.jar.sha512",
+      "sha256": "49d0c173f7c7f11986339da9c80d220f943d0a242de5192a7f06d42a0d1c486c"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar",
+      "sha256": "c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar.md5": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar.md5",
+      "sha256": "aef896b3476cf66865fd1a6294915cce131676af3f9f3009768713d38b1d4848"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar.sha1",
+      "sha256": "9a959c6250226137c3491830a5bb813dc68b49e301daa1bb7328a3cebeb40a74"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar.sha256",
+      "sha256": "bf761eec0d61a176ed94f10872ef7a91487daf0400d1364646f7a8375d17702b"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-sources.jar.sha512",
+      "sha256": "49d0c173f7c7f11986339da9c80d220f943d0a242de5192a7f06d42a0d1c486c"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar",
+      "sha256": "d5c0fb3a7ee41b96fc2c9a765df6d80ec109a77f073b38ced4ad6e241ef19119"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar.md5": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar.md5",
+      "sha256": "b1ccb0d1e01e1a400f5a13c66de2e5dce471b785f683b14331d6da8be01e0417"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar.sha1",
+      "sha256": "2fc3ed3d5dcd3a0c691be0fa2a0eaa01247f6a499828a62d8c3eeecdaa361c2a"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar.sha256",
+      "sha256": "3565e9b107e3ff8d62a886cc6ba9a25d80de01de28bf8424c1da98bed17775c5"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8-symbols.jar.sha512",
+      "sha256": "a9568730734036c8c08a4b0b22bafcda022da944329ff5499ee41e4d6bbcd4c6"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar",
+      "sha256": "b0504d776171abf9c414d27a36cddbd6af8e7e8db5c2bec45569d55238910f7b"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar.md5": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar.md5",
+      "sha256": "c29ddaa8230dd4b26aef89abfa18b2f7fef94066b083154c481ebfb8dabd29ba"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar.sha1",
+      "sha256": "d945ae9677fd124c81896b15b304d0531d886306fcb36c5cc033c412c713c0c1"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar.sha256",
+      "sha256": "76a0d90aead6253b5938020b08835a301f686a604fd91fecf24083ec0577ccfa"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.aar.sha512",
+      "sha256": "323354c6707f4d047d24afc2e933c2614181805d34770259153befbb6b55abb4"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module",
+      "sha256": "50d9ce67d80fdf597bb3847003efabaefb8782509a3c87935fe67c8333b20fa5"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module.md5": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module.md5",
+      "sha256": "c3afee941d7d78aa73c5ebde10ec865f1d6f82811ffad6fb6a22144e61e01bef"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module.sha1",
+      "sha256": "5a1c5493a346da7f2909fdbfcbd4132fdb52ce3d78431e0a655a78049fad0712"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module.sha256",
+      "sha256": "b3d4f57f8e9bb89210b9dbe43ed73cc864f9161949e7619419bb4f5d1882018c"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.module.sha512",
+      "sha256": "7e5bab40a7fb213e88d6a294183fb617934d43acc044a242ad8b5469eb7c2f2f"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom",
+      "sha256": "818fd36d3914855752849e09bc0717142cfe9dad5ae403787315a0e6ce659ace"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom.md5": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom.md5",
+      "sha256": "225adea654a37f16ec87905cb93bd85ec81b780aff6a5a0aed9ee1e9e435e13d"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom.sha1",
+      "sha256": "5a4544bb78837b7bf8e2e076975526f55b13d8a497a3e843eaf78abf7e7a886f"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom.sha256",
+      "sha256": "8e19217d5670b98d44b939f58d29d6466ad491b3ff69e2c5e79e89bd6f773073"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/6.4-extera.8/lsplant-6.4-extera.8.pom.sha512",
+      "sha256": "da185d1c9fde45433ca41d736293ba336a02b6b37aeeddffd728204af4354d2f"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml",
+      "sha256": "819c6ae62cc6bd6db9d0615532dd8fefffec2544bb0911a36226169595d076e9"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml.md5": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml.md5",
+      "sha256": "9952b1a56af6ad610a74fbabd224ff9c8413ed0a50303f7c48ecd7bc6b498bb9"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml.sha1": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml.sha1",
+      "sha256": "bb141d5dbe2aa27b8315979448122ab55bc7c2d36a22aab6f649d11ffc58a75b"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml.sha256": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml.sha256",
+      "sha256": "e2694adf576e3947e928c801ff4370daf9e07a11cd4f15e843d057aa832da6b3"
+    },
+    "maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml.sha512": {
+      "source": "Tools/maven/com/exteragram/hook/thirdparty/lsplant/maven-metadata.xml.sha512",
+      "sha256": "88126acdae355b5b76f10faf7860450a3fb66a92d749fe5e4f5e3ef3b424a11a"
+    },
+    "python/_sdk_version.py": {
+      "source": "plugins-pysdk/src/_sdk_version.py",
+      "sha256": "34b5c601b3fd5aa0e4a6f270f37704cd65c545a902b9899eaae3cde7b4a8666a"
+    },
+    "python/android_utils.py": {
+      "source": "plugins-pysdk/src/android_utils.py",
+      "sha256": "d2d2156c4aab2ca9aba1d8f96d9bdccf9f8ae75da0691e7c8822bf5fa35ac14d"
+    },
+    "python/base_plugin.py": {
+      "source": "plugins-pysdk/src/base_plugin.py",
+      "sha256": "b6056459a831d42c36504a810db2f941650c6001bb72b4dcf0b6560e67b76d23"
+    },
+    "python/client_utils.py": {
+      "source": "plugins-pysdk/src/client_utils.py",
+      "sha256": "c841667923c7d7c051c1df8b234de64ccd4981b0d6d6b5203a24a5aa405d2ff0"
+    },
+    "python/dev_server.py": {
+      "source": "plugins-pysdk/src/dev_server.py",
+      "sha256": "1884ee9db43559074fbbfc8549da8315f15653678034d240a3c6d746484e3725"
+    },
+    "python/extera_utils/__init__.py": {
+      "source": "plugins-pysdk/src/extera_utils/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "python/extera_utils/classes.py": {
+      "source": "plugins-pysdk/src/extera_utils/classes.py",
+      "sha256": "988e728cbc76b4e266d612c69be11fcaa2446f29fea367ec746309f534d09a01"
+    },
+    "python/extera_utils/get_caller.py": {
+      "source": "plugins-pysdk/src/extera_utils/get_caller.py",
+      "sha256": "a0f4cc908cf011dc06ab098a1f3fa8875bcd8121be719483d222c74bac74364d"
+    },
+    "python/extera_utils/lifecycle.py": {
+      "source": "plugins-pysdk/src/extera_utils/lifecycle.py",
+      "sha256": "03ac21f585e41f46f2581403789d6b7d3f6ee7403a7e22aab6617d5f5cbf65fc"
+    },
+    "python/extera_utils/metadata_parser.py": {
+      "source": "plugins-pysdk/src/extera_utils/metadata_parser.py",
+      "sha256": "9e282974b0b34087bb03f2d3c5d9c4953c1c73ad510b1ded57debccf16950d57"
+    },
+    "python/extera_utils/text_formatting.py": {
+      "source": "plugins-pysdk/src/extera_utils/text_formatting.py",
+      "sha256": "81d6feabe811637c7168d766595eba38536c131addb0df9cb3777b1a018bf9e6"
+    },
+    "python/file_utils.py": {
+      "source": "plugins-pysdk/src/file_utils.py",
+      "sha256": "f185b14775b3611f601fe27ad3a94655268d9c8b13bfe97d5a1ec71ef1bef3b5"
+    },
+    "python/hook_utils.py": {
+      "source": "plugins-pysdk/src/hook_utils.py",
+      "sha256": "57737db9b0f7c7343b661462c11e7b30e4ccc2b5128d9d31d4e5e23c37856dbf"
+    },
+    "python/intents.py": {
+      "source": "plugins-pysdk/src/intents.py",
+      "sha256": "6aa3fa5c9d525fd0ae8c96162bcba1953200a1332ac77fa4df69f41f8176a6f9"
+    },
+    "python/log_utils.py": {
+      "source": "plugins-pysdk/src/log_utils.py",
+      "sha256": "30889bbd311617daf69fabeded8efbf579f69ea2522e2accaf9f8c7f63c1afaa"
+    },
+    "python/markdown_utils.py": {
+      "source": "plugins-pysdk/src/markdown_utils.py",
+      "sha256": "89c70e61ff2ec2966a4c18753c1e96da75a987938900decda2e9167195fea90a"
+    },
+    "python/plugin_settings.py": {
+      "source": "plugins-pysdk/src/plugin_settings.py",
+      "sha256": "8a1c6c6bc30c9ad122140009e39ff1f6849106db85672bfd3993c08d3b6580e8"
+    },
+    "python/ui/__init__.py": {
+      "source": "plugins-pysdk/src/ui/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "python/ui/alert.py": {
+      "source": "plugins-pysdk/src/ui/alert.py",
+      "sha256": "7ca6177d00635fb82b39531fde556ba83e0e0838344cf34751070a7292a82ef6"
+    },
+    "python/ui/bulletin.py": {
+      "source": "plugins-pysdk/src/ui/bulletin.py",
+      "sha256": "0e6c86cec433ba1ecb6129827d4e7344acea8861f2be6dd00fc2ae6223a4a0cd"
+    },
+    "python/ui/settings.py": {
+      "source": "plugins-pysdk/src/ui/settings.py",
+      "sha256": "164ff7d22de6e2a1133c822d658561019de3fd1be28c5aa40b9586b49268fd83"
+    },
+    "tests/stubs.py": {
+      "source": "plugins-pysdk/tests/stubs.py",
+      "sha256": "bee0ea7d1cbddc9401be4038ea619eb8940f303ed645c6bbe30396f6614c6fb1"
+    },
+    "tests/test_dev_server.py": {
+      "source": "plugins-pysdk/tests/test_dev_server.py",
+      "sha256": "049c06909ab1cd2cc587cce068521255e982bdd21969dba2d4834200a5fd902a"
+    },
+    "tests/test_metadata_parser.py": {
+      "source": "plugins-pysdk/tests/test_metadata_parser.py",
+      "sha256": "f508c673b7c57d03c6399696d1b8ed1d812702e686d7167962bb25ffe80e9f5e"
+    }
+  }
+}

@@ -16,12 +16,14 @@ chaquopy {
     }
     sourceSets {
         getByName('main') {
-            exclude('yopgram_extera/tests/**')
+            exclude('yopgram_extera/**')
+            srcDir('../third_party/exteraGram/python')
         }
     }
 }
 
 repositories {
+    maven { url uri('../third_party/exteraGram/maven') }
     mavenCentral()
     google()
 }
@@ -38,6 +40,13 @@ configurations.all {
 dependencies {
     implementation project(':TMessagesProj')
     implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.core:core-ktx:1.16.0'
+    implementation 'com.exteragram.hook:hook-core:1.0.0'
+    implementation 'org.mvel:mvel2:2.5.4.Final'
+    implementation 'com.linkedin.dexmaker:dexmaker:2.28.6'
+    implementation 'io.github.immat0x1:simplifiles:0.1.6'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
 }
@@ -84,8 +93,11 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            pickFirsts += ['**/libc++_shared.so', '**/libshadowhook.so']
         }
     }
+
+    sourceSets.main.java.srcDir('../third_party/exteraGram/java')
 
     buildTypes {
         debug {

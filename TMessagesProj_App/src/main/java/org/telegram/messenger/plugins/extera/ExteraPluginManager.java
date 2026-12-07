@@ -1,194 +1,151 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Copyright (C) 2026 Yopgram contributors. See NOTICE.md.
+ * Yopgram host adapter for the original exteraGram plugin engine; see third_party/exteraGram.
  */
 package org.telegram.messenger.plugins.extera;
 
 import android.content.Context;
 
-import com.chaquo.python.PyObject;
-import com.chaquo.python.Python;
-import com.chaquo.python.android.AndroidPlatform;
+import com.exteragram.messenger.plugins.Plugin;
+import com.exteragram.messenger.plugins.PluginsController;
+import com.exteragram.messenger.plugins.PythonPluginsEngine;
+import com.google.gson.Gson;
 
-import org.json.JSONException;
+import org.json.JSONArray;
 import org.json.JSONObject;
+import org.telegram.messenger.FileLog;
+import org.telegram.messenger.Utilities;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Objects;
-import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 
-/** Lazy Chaquopy Python 3.11 runtime. All Python, disk I/O and host callbacks use one bounded queue. */
+/** Reflection-stable bridge. Python modules and native hooks are supplied by exteraGram itself. */
 public final class ExteraPluginManager implements ExteraRuntimeApi {
     private static ExteraPluginManager instance;
-    private final Context context;
-    private final ExteraHost host;
-    private final ThreadPoolExecutor executor;
-    private PyObject runtime; // worker only
-    private boolean closing;
-    private Future<String> shutdown;
+    private boolean initialized;
 
     public static synchronized ExteraRuntimeApi create(Context context, ExteraHost host) {
         Objects.requireNonNull(context, "context");
         Objects.requireNonNull(host, "host");
-        if (instance == null || instance.executor.isTerminated()) {
-            instance = new ExteraPluginManager(context, host);
-        } else if (instance.host != host) {
-            throw new IllegalStateException("The runtime already has a different host");
-        }
+        if (instance == null) instance = new ExteraPluginManager();
         return instance;
     }
 
-    private ExteraPluginManager(Context context, ExteraHost host) {
-        this.context = context.getApplicationContext();
-        this.host = host;
-        executor = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
-                new ArrayBlockingQueue<>(128), task -> {
-                    Thread thread = new Thread(task, "YopgramExtera");
-                    thread.setDaemon(true);
-                    return thread;
-                }, new ThreadPoolExecutor.AbortPolicy());
+    private PluginsController controller() { return PluginsController.getInstance(); }
+    private PythonPluginsEngine engine() { return (PythonPluginsEngine) PluginsController.getEngines().get("python"); }
+    private interface Operation { Object run() throws Exception; }
+
+    private static String success(Object value) throws Exception {
+        return new JSONObject().put("ok", true).put("result", value == null ? JSONObject.NULL : value).toString();
     }
 
-    private void startPython() {
-        if (runtime != null) {
-            return;
-        }
-        // Coordinate all instances of this manager. Other Chaquopy users must also start once.
-        synchronized (Python.class) {
-            if (!Python.isStarted()) {
-                Python.start(new AndroidPlatform(context));
-            }
-        }
-        PyObject sys = Python.getInstance().getModule("sys");
-        PyObject version = sys.get("version_info");
-        if (version.asList().get(0).toInt() != 3 || version.asList().get(1).toInt() != 11) {
-            throw new IllegalStateException("Configure Chaquopy with Python 3.11");
-        }
-        runtime = Python.getInstance().getModule("yopgram_extera.runtime").callAttr(
-                "Runtime", new File(context.getFilesDir(), "yopgram_extera").getAbsolutePath(),
-                new ExteraHostBridge(host));
-    }
-
-    private synchronized Future<String> submit(String operation, JSONObject args) {
-        if (closing) {
-            return failed(new RejectedExecutionException("Plugin runtime is closing"));
-        }
-        return enqueue(operation, args, false);
-    }
-
-    private Future<String> enqueue(String operation, JSONObject args, boolean stop) {
+    private Future<String> submit(Operation operation) {
         CompletableFuture<String> result = new CompletableFuture<>();
-        final String json = args.toString();
-        if (json.length() > 131072) {
-            result.completeExceptionally(new IllegalArgumentException("Command exceeds 128 KiB"));
-            return result;
-        }
-        try {
-            executor.execute(() -> {
-                if (result.isCancelled() && !stop) {
-                    return;
-                }
-                try {
-                    if (stop && runtime == null) {
-                        result.complete("{\"ok\":true,\"result\":null}");
-                    } else {
-                        startPython();
-                        result.complete(runtime.callAttr("execute", operation, json).toString());
-                    }
-                } catch (Exception | LinkageError e) {
-                    result.completeExceptionally(e);
-                } finally {
-                    if (stop) {
-                        runtime = null; // Chaquopy itself remains process-global.
-                    }
-                }
-            });
-        } catch (RejectedExecutionException e) {
-            result.completeExceptionally(e);
-        }
+        PluginsController.runOnPluginsQueue(() -> {
+            if (result.isCancelled()) return;
+            try { result.complete(success(operation.run())); }
+            catch (Exception | LinkageError error) { result.completeExceptionally(error); }
+        });
         return result;
     }
 
-    private static Future<String> failed(Exception error) {
+    private Future<String> command(java.util.function.Consumer<Utilities.Callback<String>> operation) {
         CompletableFuture<String> result = new CompletableFuture<>();
-        result.completeExceptionally(error);
+        PluginsController.runOnPluginsQueue(() -> {
+            if (result.isCancelled()) return;
+            try {
+                operation.accept(error -> {
+                    if (error != null) result.completeExceptionally(new IllegalStateException(error));
+                    else {
+                        try { result.complete(success(null)); }
+                        catch (Exception failure) { result.completeExceptionally(failure); }
+                    }
+                });
+            } catch (Exception | LinkageError error) { result.completeExceptionally(error); }
+        });
         return result;
     }
 
-    private static JSONObject args(Object... values) {
-        JSONObject json = new JSONObject();
-        try {
-            for (int i = 0; i < values.length; i += 2) {
-                json.put((String) values[i], values[i + 1] == null ? JSONObject.NULL : values[i + 1]);
+    @Override public synchronized Future<String> initialize() {
+        if (initialized && engine().isEngineAvailable()) return submit(() -> null);
+        CompletableFuture<String> result = new CompletableFuture<>();
+        PluginsController.runOnPluginsQueue(() -> {
+            try {
+                // Use the same embedded ART hook runtime as exteraGram's ApplicationLoader.
+                Class.forName("com.exteragram.hook.ExteraHook").getMethod("useEmbeddedRuntime").invoke(null);
+                controller().init(() -> {
+                    initialized = engine().isEngineAvailable();
+                    if (!initialized) result.completeExceptionally(new IllegalStateException("Extera Python SDK could not start"));
+                    else {
+                        try { ExteraTelegramHooks.register(new NativeTelegramHooks()); result.complete(success(null)); }
+                        catch (Exception error) { result.completeExceptionally(error); }
+                    }
+                });
+            } catch (Exception | LinkageError error) { result.completeExceptionally(error); FileLog.e(error); }
+        });
+        return result;
+    }
+
+    @Override public Future<String> install(File source, String expectedId, boolean replace) {
+        return command(callback -> {
+            PluginsController.PluginValidationResult validation = engine().validatePluginFromFile(source.getAbsolutePath());
+            if (validation.getError() != null || validation.getPlugin() == null) {
+                callback.run(validation.getError() == null ? "Invalid plugin" : validation.getError());
+                return;
             }
-        } catch (JSONException e) {
-            throw new IllegalArgumentException(e);
-        }
-        return json;
+            String id = validation.getPlugin().getId();
+            if (expectedId != null && !expectedId.equals(id)) {
+                callback.run("Plugin ID does not match the selected module");
+                return;
+            }
+            if (!replace && controller().getPlugins().containsKey(id)) {
+                callback.run("Plugin is already installed");
+                return;
+            }
+            engine().loadPluginFromFile(source.getAbsolutePath(), validation.getPlugin(), callback);
+        });
     }
 
-    @Override
-    public Future<String> initialize() {
-        return submit("initialize", args());
+    @Override public Future<String> enable(String id) { return command(callback -> controller().setPluginEnabled(id, true, callback)); }
+    @Override public Future<String> disable(String id) { return command(callback -> controller().setPluginEnabled(id, false, callback)); }
+    @Override public Future<String> uninstall(String id) { return command(callback -> controller().deletePlugin(id, callback)); }
+    @Override public Future<String> reload(String id) {
+        return submit(() -> { engine().unloadPlugin(id); engine().loadPlugin(id, engine().getPluginPath(id)); return null; });
     }
-
-    @Override
-    public Future<String> install(File source, String expectedId, boolean replace) {
-        return submit("install", args("path", source.getAbsolutePath(),
-                "expected_id", expectedId, "replace", replace));
+    @Override public Future<String> listPlugins() {
+        return submit(() -> {
+            ArrayList<Plugin> plugins = new ArrayList<>(controller().getPlugins().values());
+            plugins.sort(Comparator.comparing(Plugin::getName, String.CASE_INSENSITIVE_ORDER));
+            JSONArray entries = new JSONArray();
+            for (Plugin plugin : plugins) {
+                entries.put(new JSONObject().put("id", plugin.getId()).put("name", plugin.getName())
+                        .put("version", plugin.getVersion()).put("description", plugin.getDescription())
+                        .put("enabled", plugin.isEnabled()).put("last_error", plugin.getError() == null
+                                ? JSONObject.NULL : plugin.getError().getMessage()));
+            }
+            return entries;
+        });
     }
-
-    @Override
-    public Future<String> enable(String id) {
-        return submit("enable", args("id", id));
+    @Override public Future<String> dispatch(String event, int account, String payloadJson) {
+        return submit(() -> {
+            if (event.startsWith("app_")) controller().executeOnAppEvent(event);
+            return new JSONObject().put("cancelled", false).put("payload", new JSONObject(payloadJson));
+        });
     }
-
-    @Override
-    public Future<String> disable(String id) {
-        return submit("disable", args("id", id));
+    @Override public Future<String> setSetting(String id, String key, String valueJson) {
+        return submit(() -> { controller().setPluginSetting(id, key, new Gson().fromJson(valueJson, Object.class)); return null; });
     }
-
-    @Override
-    public Future<String> reload(String id) {
-        return submit("reload", args("id", id));
-    }
-
-    @Override
-    public Future<String> uninstall(String id) {
-        return submit("uninstall", args("id", id));
-    }
-
-    @Override
-    public Future<String> listPlugins() {
-        return submit("list", args());
-    }
-
-    @Override
-    public Future<String> dispatch(String event, int account, String payloadJson) {
-        return submit("dispatch", args("event", event, "account", account, "payload_json", payloadJson));
-    }
-
-    @Override
-    public Future<String> setSetting(String id, String key, String valueJson) {
-        return submit("set_setting", args("id", id, "key", key, "value_json", valueJson));
-    }
-
-    @Override
-    public synchronized Future<String> shutdown() {
-        if (closing) {
-            return shutdown;
-        }
-        // Leave shutdown retryable if there is no queue slot. submit() uses this same lock.
-        if (executor.getQueue().remainingCapacity() == 0) {
-            return failed(new RejectedExecutionException("Queue full; retry shutdown after it drains"));
-        }
-        closing = true;
-        shutdown = enqueue("shutdown", args(), true);
-        executor.shutdown();
-        return shutdown;
+    @Override public Future<String> shutdown() {
+        ExteraTelegramHooks.register(null);
+        CompletableFuture<String> result = new CompletableFuture<>();
+        controller().shutdown(() -> {
+            initialized = false;
+            try { result.complete(success(null)); }
+            catch (Exception error) { result.completeExceptionally(error); }
+        });
+        return result;
     }
 }

@@ -327,7 +327,7 @@ import org.telegram.ui.bots.BotLocation;
 import org.telegram.ui.bots.BotWebViewAttachedSheet;
 import org.telegram.ui.bots.ChannelAffiliateProgramsFragment;
 import org.telegram.ui.bots.SetupEmojiStatusSheet;
-import org.telegram.ui.badges.integration.BadgeStripView;
+import org.telegram.ui.badges.integration.ProfileBadgeBinding;
 import org.telegram.ui.community.CommunitySheet;
 import org.telegram.ui.QrShare.QrShareActivity;
 
@@ -624,8 +624,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private TextCell setAvatarCell;
 
     private int rowCount;
-    private int communityBadgesRow = -1;
-    private final HashSet<BadgeStripView> profileBadgeViews = new HashSet<>();
+    private ProfileBadgeBinding profileBadge;
 
     private int setAvatarRow;
     private int setAvatarSectionRow;
@@ -2369,8 +2368,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onFragmentDestroy() {
-        for (BadgeStripView strip : profileBadgeViews) strip.clearBinding();
-        profileBadgeViews.clear();
+        if (profileBadge != null) profileBadge.close();
         super.onFragmentDestroy();
         if (sharedMediaLayout != null) {
             sharedMediaLayout.onDestroy();
@@ -5513,6 +5511,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (s.length() > 0) s.append(", ");
                         s.append(nameTextViewRightDrawableContentDescription);
                     }
+                    if (profileBadge != null && profileBadge.getDescription() != null) {
+                        s.append(", ").append(profileBadge.getDescription());
+                    }
                     info.setText(s);
                 }
             }
@@ -5526,6 +5527,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
             }
         };
+        if (profileBadge != null) profileBadge.close();
+        profileBadge = new ProfileBadgeBinding(this, nameTextView);
         nameTextView.setTextColor(getThemedColor(Theme.key_profile_title));
         nameTextView.setPadding(0, AndroidUtilities.dp(6), 0, AndroidUtilities.dp(4));
         nameTextView.setTextSizePx(dp(17.5f));
@@ -10883,7 +10886,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         int prevRowsCount = rowCount;
         rowCount = 0;
-        communityBadgesRow = -1;
 
         setAvatarRow = -1;
         setAvatarSectionRow = -1;
@@ -11054,7 +11056,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
             // The animated name header already owns Telegram's verification/premium drawables.
             // A separately measured list row can wrap community chips without changing its geometry.
-            if (user != null) communityBadgesRow = rowCount++;
 
             if (UserObject.isUserSelf(user) && !myProfile) {
                 if (avatarBig == null && (user.photo == null || !(user.photo.photo_big instanceof TLRPC.TL_fileLocation_layer97) && !(user.photo.photo_big instanceof TLRPC.TL_fileLocationToBeDeprecated)) && (avatarsViewPager == null || avatarsViewPager.getRealCount() == 0)) {
@@ -11870,6 +11871,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     nameTextView.setRightDrawable2(null);
                     nameTextViewRightDrawable2ContentDescription = null;
                 }
+                profileBadge.bind(currentAccount, user.id, nameTextView.getRightDrawable2());
                 if (user != null && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(emojiStatus) != 0) {
                     rightIconIsStatus = true;
                     nameTextView.setRightDrawable(getEmojiStatusDrawable(emojiStatus, true, true));
@@ -13337,15 +13339,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         });
     }
 
-    private void bindProfileBadges(BadgeStripView strip) {
-        TLRPC.User user = userId > 0 ? getMessagesController().getUser(userId) : null;
-        if (user == null || getParentActivity() == null || isFinished) {
-            strip.clearBinding();
-        } else {
-            strip.bind(getParentActivity(), currentAccount, user.id);
-        }
-    }
-
     private class ListAdapter extends RecyclerListView.SelectionAdapter {
         private final static int VIEW_TYPE_HEADER = 1,
                 VIEW_TYPE_TEXT_DETAIL = 2,
@@ -13376,8 +13369,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 VIEW_TYPE_TEXT_DETAIL_MULTILINE_2 = 30,
                 VIEW_TYPE_EMPTY2 = 31,
                 VIEW_TYPE_TEXT2 = 32,
-                VIEW_TYPE_LINKED_COMMUNITY = 33,
-                VIEW_TYPE_COMMUNITY_BADGES = 34
+                VIEW_TYPE_LINKED_COMMUNITY = 33
                         ;
 
         private Context mContext;
@@ -13390,11 +13382,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
             View view;
             switch (viewType) {
-                case VIEW_TYPE_COMMUNITY_BADGES:
-                    BadgeStripView strip = new BadgeStripView(mContext, resourcesProvider);
-                    profileBadgeViews.add(strip);
-                    view = strip;
-                    break;
                 case VIEW_TYPE_HEADER: {
                     view = new HeaderCell(mContext, 18, resourcesProvider);
                     break;
@@ -13677,7 +13664,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         public void onViewAttachedToWindow(RecyclerView.ViewHolder holder) {
-            if (holder.itemView instanceof BadgeStripView) bindProfileBadges((BadgeStripView) holder.itemView);
             if (holder.itemView == sharedMediaLayout) {
                 sharedMediaLayoutAttached = true;
             }
@@ -13697,9 +13683,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             switch (holder.getItemViewType()) {
-                case VIEW_TYPE_COMMUNITY_BADGES:
-                    bindProfileBadges((BadgeStripView) holder.itemView);
-                    break;
                 case VIEW_TYPE_HEADER:
                     HeaderCell headerCell = (HeaderCell) holder.itemView;
                     if (position == infoHeaderRow) {
@@ -14576,7 +14559,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
-            if (holder.itemView instanceof BadgeStripView) ((BadgeStripView) holder.itemView).clearBinding();
             if (holder.getAdapterPosition() == setAvatarRow) {
                 setAvatarCell = null;
             }
@@ -14584,7 +14566,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            if (holder.itemView instanceof BadgeStripView) return false;
             if (notificationRow != -1) {
                 int position = holder.getAdapterPosition();
                 return position == notificationRow || position == numberRow || position == privacyRow ||
@@ -14620,9 +14601,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         public int getItemViewType(int position) {
-            if (position == communityBadgesRow) {
-                return VIEW_TYPE_COMMUNITY_BADGES;
-            } else if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
+            if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
             } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
@@ -16050,7 +16029,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, unofficialSecurityRiskDividerRow, sparseIntArray);
             put(++pointer, linkedCommunityRow, sparseIntArray);
             put(++pointer, linkedCommunityDividerRow, sparseIntArray);
-            put(++pointer, communityBadgesRow, sparseIntArray);
         }
 
         private void put(int id, int position, SparseIntArray sparseIntArray) {

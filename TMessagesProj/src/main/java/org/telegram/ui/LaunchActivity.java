@@ -1588,6 +1588,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 return false;
             }
         }
+        if (org.telegram.messenger.plugins.extera.ExteraTelegramHooks.intent(intent)) return true;
         boolean pushOpened = false;
         long push_user_id = 0;
         long push_chat_id = 0;
@@ -3024,6 +3025,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             }
         }
         if (UserConfig.getInstance(currentAccount).isClientActivated()) {
+            if (YopgramPluginsFragment.OPEN_ACTION.equals(action)) {
+                if (actionBarLayout.getFragmentStack().isEmpty()) {
+                    MainTabsActivity tabs = new MainTabsActivity();
+                    tabs.prepareDialogsActivity(null);
+                    actionBarLayout.addFragmentToStack(tabs, INavigationLayout.FORCE_NOT_ATTACH_VIEW);
+                }
+                getActionBarLayout().presentFragment(new YopgramPluginsFragment(intent.getData()));
+                pushOpened = true;
+            }
             if (searchQuery != null) {
                 final BaseFragment lastFragment = actionBarLayout.getLastFragmentIncludeMainTabs();
                 if (lastFragment instanceof DialogsActivity) {

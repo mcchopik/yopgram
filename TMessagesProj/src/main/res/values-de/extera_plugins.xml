@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Based on exteraGram; see third_party/exteraGram. -->
+<resources>
+  <string name="Back">Back</string>
+  <string name="Delete">Delete</string>
+  <string name="Enable">Enable</string>
+  <string name="ShareFile">Share</string>
+  <string name="WaitMore">Wait more</string>
+</resources>

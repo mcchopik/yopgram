@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="YopgramChannel">Canal do Yopgram</string>
+    <string name="YopgramSupport">Suporte do Yopgram</string>
+    <string name="YopgramModulesChannel">Canal de módulos</string>
+    <string name="YopgramSourceCode">Código-fonte original</string>
+    <string name="YopgramExteraAttribution">O sistema de módulos é baseado no exteraGram. O Yopgram é um cliente modificado independente.</string>
+    <string name="YopgramBadgeDeveloper">Desenvolvedor do Yopgram</string>
+</resources>

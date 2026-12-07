@@ -13691,7 +13691,7 @@ public class ChatActivity extends BaseFragment implements
             if (currentUser.bot) {
                 builder.setMessage(LocaleController.getString(R.string.AreYouSureShareMyContactInfoBot));
             } else {
-                builder.setMessage(AndroidUtilities.replaceTags(LocaleController.formatString("AreYouSureShareMyContactInfoUser", R.string.AreYouSureShareMyContactInfoUser, PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone), ContactsController.formatName(currentUser.first_name, currentUser.last_name))));
+                builder.setMessage(AndroidUtilities.replaceTags(LocaleController.formatString("AreYouSureShareMyContactInfoUser", R.string.AreYouSureShareMyContactInfoUser, org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format("+" + getUserConfig().getCurrentUser().phone)), ContactsController.formatName(currentUser.first_name, currentUser.last_name))));
             }
         } else {
             builder.setMessage(LocaleController.getString(R.string.AreYouSureShareMyContactInfo));
@@ -20778,7 +20778,7 @@ public class ChatActivity extends BaseFragment implements
                 final boolean premium = !spam && getMessagesController().isPremiumUser(currentUser);
                 final TLRPC.EmojiStatus emojiStatus = !spam && !titleEmojiStatusHidden ? currentUser.emoji_status : null;
                 if (!TextUtils.isEmpty(currentUser.phone)) {
-                    avatarContainer.setTitle(PhoneFormat.getInstance().format("+" + currentUser.phone), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
+                    avatarContainer.setTitle(org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format("+" + currentUser.phone)), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
                 } else {
                     avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, premium, emojiStatus, animated);
                 }

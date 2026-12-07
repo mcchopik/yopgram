@@ -14,6 +14,7 @@ class YopgramResourcesTest(unittest.TestCase):
         source_root = ROOT / "TMessagesProj/src/main/java/org/telegram"
         sources = [
             source_root / "ui/YopgramSettingsActivity.java",
+            source_root / "ui/YopgramPluginsFragment.java",
             source_root / "messenger/YopgramUpdater.java",
             ROOT / "TMessagesProj_App/src/main/java/org/telegram/ui/YopgramPluginsActivity.java",
         ]
@@ -23,12 +24,13 @@ class YopgramResourcesTest(unittest.TestCase):
         self.assertTrue(required)
         for path in sorted(RES.glob("values*/strings.xml")):
             directory = path.parent.name
-            document = ET.parse(path)
-            names = [item.get("name") for item in document.getroot().findall("string")]
+            definitions = [item for resource in path.parent.glob("*.xml")
+                           for item in ET.parse(resource).getroot().findall("string")]
+            names = [item.get("name") for item in definitions]
             for name in required:
                 with self.subTest(language=directory, name=name):
                     self.assertEqual(names.count(name), 1)
-                    value = document.getroot().find(f"string[@name='{name}']")
+                    value = next(item for item in definitions if item.get("name") == name)
                     self.assertTrue("".join(value.itertext()).strip())
 
     def test_app_name_is_consistent_in_all_languages(self):
@@ -63,7 +65,7 @@ class YopgramResourcesTest(unittest.TestCase):
     def test_dark_yopgram_icon_exists_for_legacy_android_densities(self):
         sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
         for density, size in sizes.items():
-            for name in ("ic_launcher.png", "ic_launcher_round.png"):
+            for name in ("ic_launcher.png", "ic_launcher_round.png", "icon_4_launcher.png", "icon_4_launcher_round.png"):
                 with self.subTest(density=density, name=name):
                     content = (RES / f"mipmap-{density}" / name).read_bytes()
                     self.assertEqual(content[:8], b"\x89PNG\r\n\x1a\n")

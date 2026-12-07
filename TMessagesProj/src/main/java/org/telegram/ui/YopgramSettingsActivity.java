@@ -23,6 +23,8 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.YopgramConfig;
 import org.telegram.messenger.YopgramUpdater;
 import org.telegram.messenger.YopgramPhone;
+import org.telegram.messenger.YopgramLinks;
+import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.plugins.YopgramPluginController;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
@@ -46,6 +48,7 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private static final int INSTALL_UPDATE = 5;
     private static final int SETTINGS_ORDER = 12;
     private static final int PLUGINS = 13, UPDATE_CHANNEL = 16, TELEGRAM_ID = 17;
+    private static final int CHANNEL = 18, SUPPORT = 19, MODULES_CHANNEL = 20, EXTERA_SOURCE = 21;
     private static final int INSTALL_PERMISSION = 701;
     private static final int APPEARANCE = 100, PRIVACY = 101, CHATS = 102, DEVICE = 103, UPDATES = 104;
     private static final int HIDE_PHONE = 7, SMOOTH_MENUS = 8,
@@ -122,6 +125,11 @@ public class YopgramSettingsActivity extends UniversalFragment {
                     ? R.string.Loading : pluginsAvailable ? R.string.YopgramPluginsManage : R.string.YopgramPluginsUnavailable))
                     .setEnabled(pluginsAvailable && !checkingPlugins));
             items.add(UItem.asShadow(getString(R.string.YopgramPluginsInfo)));
+            items.add(UItem.asButton(CHANNEL, getString(R.string.YopgramChannel), "@yopgram"));
+            items.add(UItem.asButton(SUPPORT, getString(R.string.YopgramSupport), "@yopgram"));
+            items.add(UItem.asButton(MODULES_CHANNEL, getString(R.string.YopgramModulesChannel), "@Yopgrammodules"));
+            items.add(UItem.asButton(EXTERA_SOURCE, getString(R.string.YopgramSourceCode), "exteraGram"));
+            items.add(UItem.asShadow(getString(R.string.YopgramExteraAttribution)));
             items.add(UItem.asButton(SETTINGS_ORDER, R.drawable.msg_reorder, getString(R.string.YopgramSettingsOrder)));
             items.add(UItem.asShadow(getString(R.string.YopgramSettingsOrderInfo)));
             addOption(items, HIDE_PHONE, R.string.YopgramHidePhone, R.string.YopgramHidePhoneInfo, YopgramConfig.Option.HIDE_PHONE);
@@ -191,6 +199,10 @@ public class YopgramSettingsActivity extends UniversalFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case CHANNEL: Browser.openUrl(getContext(), YopgramLinks.CHANNEL); break;
+            case SUPPORT: Browser.openUrl(getContext(), YopgramLinks.SUPPORT); break;
+            case MODULES_CHANNEL: Browser.openUrl(getContext(), YopgramLinks.MODULES); break;
+            case EXTERA_SOURCE: Browser.openUrl(getContext(), YopgramLinks.EXTERA_SOURCE); break;
             case PLUGINS:
                 openPlugins();
                 break;
@@ -299,7 +311,7 @@ public class YopgramSettingsActivity extends UniversalFragment {
             if (!pluginsAvailable || YopgramPluginController.commands() == null) {
                 throw new IllegalStateException("Plugin host unavailable");
             }
-            getParentActivity().startActivity(YopgramPluginController.createActivityIntent(getParentActivity()));
+            presentFragment(new YopgramPluginsFragment());
         } catch (RuntimeException | LinkageError error) {
             pluginsAvailable = false;
             updateRows();

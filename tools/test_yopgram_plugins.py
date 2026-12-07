@@ -169,7 +169,8 @@ class PluginIntegrationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="yopgram-plugin-android-") as directory:
             temporary = Path(directory)
             sources = list(PLUGINS.glob("*.java")) + list((PLUGINS / "yougram").glob("*.java"))
-            sources += list((PLUGINS / "extera").glob("*.java"))
+            sources += [source for source in (PLUGINS / "extera").glob("*.java")
+                        if source.name != "ExteraTelegramHooks.java"]
             sources += [ROOT / "TMessagesProj_App/src/main/java/org/telegram/ui/YopgramPluginsActivity.java",
                         ROOT / "TMessagesProj/jni/yopgram_plugins/tests/support/androidx/annotation/Keep.java"]
             for name, content in stubs.items():

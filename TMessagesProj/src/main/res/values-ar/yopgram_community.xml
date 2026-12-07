@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="YopgramChannel">قناة Yopgram</string>
+    <string name="YopgramSupport">دعم Yopgram</string>
+    <string name="YopgramModulesChannel">قناة الوحدات</string>
+    <string name="YopgramSourceCode">الشيفرة المصدرية الأصلية</string>
+    <string name="YopgramExteraAttribution">نظام الوحدات مبني على exteraGram. تطبيق Yopgram عميل معدّل مستقل.</string>
+    <string name="YopgramBadgeDeveloper">مطوّر Yopgram</string>
+</resources>

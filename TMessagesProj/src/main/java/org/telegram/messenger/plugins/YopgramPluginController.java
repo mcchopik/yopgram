@@ -32,6 +32,7 @@ import org.telegram.messenger.plugins.yougram.YougramPluginManager;
 import org.telegram.tgnet.TLRPC;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -292,12 +293,12 @@ public final class YopgramPluginController implements NotificationCenter.Notific
     /** SAF URI metadata, reads, validation and installation all happen on the controller worker. */
     public void importPlugin(int account, Uri uri, Callback<Snapshot> callback) {
         submit(account, () -> {
-            if (uri == null || !"content".equals(uri.getScheme())) {
+            if (uri == null || !("content".equals(uri.getScheme()) || "file".equals(uri.getScheme()))) {
                 throw new IOException("Choose a plugin using the document picker");
             }
-            String name = null;
-            try (Cursor cursor = application.getContentResolver().query(uri,
-                    new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            String name = "file".equals(uri.getScheme()) ? uri.getLastPathSegment() : null;
+            try (Cursor cursor = "content".equals(uri.getScheme()) ? application.getContentResolver().query(uri,
+                    new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null) : null) {
                 if (cursor != null && cursor.moveToFirst()) {
                     name = cursor.getString(0);
                 }
@@ -307,7 +308,8 @@ public final class YopgramPluginController implements NotificationCenter.Notific
                 throw new IOException("Choose an Extera .plugin file");
             }
             requireExtera();
-            try (InputStream input = application.getContentResolver().openInputStream(uri)) {
+            try (InputStream input = "file".equals(uri.getScheme()) ? new FileInputStream(new File(uri.getPath()))
+                    : application.getContentResolver().openInputStream(uri)) {
                 if (input == null) {
                     throw new IOException("The document provider did not open the plugin");
                 }

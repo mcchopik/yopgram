@@ -62,6 +62,8 @@ public class UItem extends AdapterWithDiffUtils.Item {
 
     public Object object;
     public Object object2;
+    // Native Extera plugin settings associate their original model with a custom item.
+    public Object settingItem;
 
     public boolean withUsername = true;
 

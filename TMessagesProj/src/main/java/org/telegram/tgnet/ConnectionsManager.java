@@ -423,7 +423,16 @@ public class ConnectionsManager extends BaseController {
         return requestToken;
     }
 
-    private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+    private void sendRequestInternal(TLObject originalObject, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        final TLObject object = org.telegram.messenger.plugins.extera.ExteraTelegramHooks.beforeRequest(currentAccount, originalObject);
+        if (object == null) {
+            TLRPC.TL_error cancelled = new TLRPC.TL_error();
+            cancelled.code = -1;
+            cancelled.text = "REQUEST_CANCELLED";
+            if (onComplete != null) onComplete.run(null, cancelled);
+            else if (onCompleteTimestamp != null) onCompleteTimestamp.run(null, cancelled, 0);
+            return;
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
@@ -486,8 +495,11 @@ public class ConnectionsManager extends BaseController {
                         FileLog.d("java received " + resp + (error != null ? " error = " + error : "") + " messageId = 0x" + Long.toHexString(requestMsgId));
                         FileLog.dumpResponseAndRequest(currentAccount, object, resp, error, requestMsgId, finalStartRequestTime, requestToken);
                     }
-                    final TLObject finalResponse = resp;
-                    final TLRPC.TL_error finalError = error;
+                    org.telegram.messenger.plugins.extera.ExteraTelegramHooks.Response hooked =
+                            org.telegram.messenger.plugins.extera.ExteraTelegramHooks.afterRequest(currentAccount,
+                                    object.getClass().getSimpleName(), resp, error);
+                    final TLObject finalResponse = hooked.response;
+                    final TLRPC.TL_error finalError = hooked.error;
                     Utilities.stageQueue.postRunnable(() -> {
                         if (onComplete != null) {
                             onComplete.run(finalResponse, finalError);

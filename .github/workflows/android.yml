@@ -69,6 +69,10 @@ jobs:
         run: python3 tools/configure_telegram_api.py
       - name: Test APK update metadata checks
         run: python3 -B -m unittest discover -s tools -p 'test_*.py'
+      - name: Test original exteraGram SDK
+        env:
+          PYTHONPATH: third_party/exteraGram/python:third_party/exteraGram/tests
+        run: python3 -B -m unittest discover -s third_party/exteraGram/tests -p 'test_*.py'
       - name: Configure update channel
         id: update
         env:

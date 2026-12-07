@@ -689,7 +689,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 }
             }
         };
-        keyboardLinearLayout.addView(slideViewsContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
+        keyboardLinearLayout.addView(slideViewsContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f, 12, 8, 12, 12));
         keyboardView = new CustomPhoneKeyboardView(context);
         keyboardView.setViewToFindFocus(slideViewsContainer);
         keyboardLinearLayout.addView(keyboardView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, CustomPhoneKeyboardView.KEYBOARD_HEIGHT_DP));
@@ -1998,6 +1998,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         private AnimatedPhoneNumberEditText codeField;
         private AnimatedPhoneNumberEditText phoneField;
         private TextView titleView;
+        private TextView brandTitle;
         private TextViewSwitcher countryButton;
         private OutlineTextContainerView countryOutlineView;
         private OutlineTextContainerView phoneOutlineView;
@@ -2058,6 +2059,24 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
 
             setOrientation(VERTICAL);
             setGravity(Gravity.CENTER);
+
+            if (activityMode == MODE_LOGIN) {
+                if (!AndroidUtilities.isSmallScreen()) {
+                    ImageView icon = new ImageView(context);
+                    icon.setImageResource(R.drawable.yopgram_launcher_white);
+                    icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    icon.setBackground(Theme.createRoundRectDrawable(dp(16), 0xFF080C13));
+                    icon.setClipToOutline(true);
+                    icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                    addView(icon, LayoutHelper.createLinear(56, 56, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 12));
+                }
+                brandTitle = new TextView(context);
+                brandTitle.setText(getString(R.string.AppName));
+                brandTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 26);
+                brandTitle.setTypeface(AndroidUtilities.bold());
+                brandTitle.setGravity(Gravity.CENTER);
+                addView(brandTitle, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 16, 0, 16, 12));
+            }
 
             titleView = new TextView(context);
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
@@ -2712,6 +2731,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         @Override
         public void updateColors() {
             titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+            if (brandTitle != null) brandTitle.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
             subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
             subtitleView.setLinkTextColor(Theme.getColor(Theme.key_chat_messageLinkIn));
             for (int i = 0; i < countryButton.getChildCount(); i++) {
@@ -8757,7 +8777,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private void updateColors() {
-        fragmentView.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        fragmentView.setBackground(new org.telegram.ui.Components.YopgramLoginBackground());
+        slideViewsContainer.setBackground(Theme.createRoundRectDrawable(dp(24), Theme.getColor(Theme.key_windowBackgroundWhite)));
 
         backButtonFilterColor = applyColorFilter(backButtonView, Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), backButtonFilterColor, PorterDuff.Mode.SRC_ATOP);
         backButtonSelectorColor = applySelectorBackground(backButtonView, Theme.getColor(Theme.key_listSelector), backButtonSelectorColor, Theme.RIPPLE_MASK_CIRCLE_20DP);

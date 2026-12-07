@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="YopgramChannel">Yopgram 채널</string>
+    <string name="YopgramSupport">Yopgram 지원</string>
+    <string name="YopgramModulesChannel">모듈 채널</string>
+    <string name="YopgramSourceCode">원본 소스 코드</string>
+    <string name="YopgramExteraAttribution">모듈 시스템은 exteraGram을 기반으로 합니다. Yopgram은 별도로 수정된 클라이언트입니다.</string>
+    <string name="YopgramBadgeDeveloper">Yopgram 개발자</string>
+</resources>

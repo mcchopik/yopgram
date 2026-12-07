@@ -540,7 +540,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
         nameString = AndroidUtilities.replaceNewLines(nameString);
         if (TextUtils.isEmpty(nameString)) {
             if (user != null && !TextUtils.isEmpty(user.phone)) {
-                nameString = PhoneFormat.getInstance().format("+" + user.phone);
+                nameString = org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format("+" + user.phone));
             } else {
                 nameString = getString(R.string.HiddenName);
             }

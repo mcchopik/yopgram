@@ -1345,7 +1345,7 @@ public class PopupNotificationActivity extends Activity implements NotificationC
         }
         if (currentUser.id / 1000 != 777 && currentUser.id / 1000 != 333 && ContactsController.getInstance(currentMessageObject.currentAccount).contactsDict.get(currentUser.id) == null && (ContactsController.getInstance(currentMessageObject.currentAccount).contactsDict.size() != 0 || !ContactsController.getInstance(currentMessageObject.currentAccount).isLoadingContacts())) {
             if (currentUser.phone != null && currentUser.phone.length() != 0) {
-                nameTextView.setText(PhoneFormat.getInstance().format("+" + currentUser.phone));
+                nameTextView.setText(org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format("+" + currentUser.phone)));
             } else {
                 nameTextView.setText(UserObject.getUserName(currentUser));
             }

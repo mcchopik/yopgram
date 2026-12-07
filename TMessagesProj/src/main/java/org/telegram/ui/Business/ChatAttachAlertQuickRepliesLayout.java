@@ -192,14 +192,14 @@ public class ChatAttachAlertQuickRepliesLayout extends ChatAttachAlert.AttachAle
                     statusTextView.setText(LocaleController.getString(R.string.NumberUnknown));
                 } else {
                     if (formattedPhoneNumberUser != currentUser && formattedPhoneNumber != null) {
-                        statusTextView.setText(formattedPhoneNumber);
+                        statusTextView.setText(org.telegram.messenger.YopgramPhone.display(formattedPhoneNumber));
                     } else {
                         statusTextView.setText("");
                         Utilities.globalQueue.postRunnable(() -> {
                             if (currentUser != null) {
                                 formattedPhoneNumber = PhoneFormat.getInstance().format("+" + currentUser.phone);
                                 formattedPhoneNumberUser = currentUser;
-                                AndroidUtilities.runOnUIThread(() -> statusTextView.setText(formattedPhoneNumber));
+                                AndroidUtilities.runOnUIThread(() -> statusTextView.setText(org.telegram.messenger.YopgramPhone.display(formattedPhoneNumber)));
                             }
                         });
                     }

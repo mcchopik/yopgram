@@ -8440,7 +8440,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     phone = messageObject.vCardData;
                 } else {
                     if (user != null && !TextUtils.isEmpty(user.phone)) {
-                        phone = PhoneFormat.getInstance().format("+" + user.phone);
+                        phone = org.telegram.messenger.YopgramPhone.display(PhoneFormat.getInstance().format("+" + user.phone));
                     } else {
                         phone = MessageObject.getMedia(messageObject.messageOwner).phone_number;
                         if (!TextUtils.isEmpty(phone)) {

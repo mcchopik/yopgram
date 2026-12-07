@@ -548,8 +548,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
         titleView.setText(UserObject.getUserName(user));
         final SpannableStringBuilder sb = new SpannableStringBuilder();
-        if (user != null && !TextUtils.isEmpty(user.phone)) {
-            sb.append(org.telegram.messenger.YopgramPhone.protect(PhoneFormat.getInstance().format("+" + user.phone)));
+        if (user != null && !TextUtils.isEmpty(user.phone)
+                && !org.telegram.messenger.YopgramConfig.isEnabled(org.telegram.messenger.YopgramConfig.Option.HIDE_PHONE)) {
+            sb.append(PhoneFormat.getInstance().format("+" + user.phone));
         }
         final String username = UserObject.getPublicUsername(user);
         if (!TextUtils.isEmpty(username)) {

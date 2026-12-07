@@ -1,31 +1,22 @@
 # Yopgram profile badges
 
-The profile integration is implemented in
-`TMessagesProj/src/main/java/org/telegram/ui/badges/integration/BadgeStripView.java`.
-It adds a Yopgram check to profiles shown in Yopgram and leaves Telegram's own
-verification and premium indicators intact. The built-in check is part of the
-local app UI; there is no local hide/display setting and it does not create a
-public Worker record.
+`ProfileBadgeBinding` attaches the existing check artwork beside the profile name, next
+to Telegram's premium / emoji status. Telegram verification and scam labels are retained.
+There is no extra profile row or local hide-badge setting.
 
-The strip also reads public Creator awards from the badges Worker. Creator is
-accepted only when the returned ID is `creator`, and only unexpired awards are
-shown. Creator awards are issued manually by an administrator; the app has no
-badge request or award screen. Tapping the Creator badge shows its attribution
-and expiry details.
+The current signed-in identity is known locally to use Yopgram. Other profiles receive a
+client badge only when the public badges Worker returns a live `yopgram` or `creator`
+record for that exact Telegram user ID. Empty responses and failures never award membership.
+Creator has the same check with a small star; tapping it displays “Yopgram developer” in
+a bottom bulletin. Expired records are removed and stale account callbacks are discarded.
 
-`BadgesSession` owns the controller for the selected signed-in account. Profile
-lookups run asynchronously, are cancelled on logout/account changes or when the
-strip detaches, and use sanitized badge data. The network service is read-only
-from the profile UI. Administrative credentials are not included in the app.
+Remote membership must be confirmed by the service operator. A Telegram user object does
+not identify its client app. No unsigned client self-registration is accepted; automatic
+cross-device membership discovery needs a server-side Telegram identity verification flow.
+Administrative credentials are never included in the APK.
 
-## Validation
+Client tests:
 
-Run the client transport, cache, lifecycle and Android API compile checks from
-the repository root:
-
-```sh
+```
 python3 -B TMessagesProj/src/main/java/org/telegram/messenger/badges/tests/test_badges.py
 ```
-
-The runner uses the local JDK/Gson/Android SDK when available. These tests do not
-replace a full Android APK build or on-device visual testing.

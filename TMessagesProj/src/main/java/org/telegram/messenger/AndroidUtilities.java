@@ -4382,6 +4382,17 @@ public class AndroidUtilities {
 
     public static boolean openForView(File f, String fileName, String mimeType, final Activity activity, Theme.ResourcesProvider resourcesProvider, boolean restrict) {
         if (f != null && f.exists()) {
+            if (fileName != null && fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".plugin")
+                    && org.telegram.messenger.plugins.YopgramPluginController.commands() != null) {
+                Intent pluginIntent = org.telegram.messenger.plugins.YopgramPluginController.createActivityIntent(activity);
+                if (pluginIntent.resolveActivity(activity.getPackageManager()) != null) {
+                    BaseFragment fragment = LaunchActivity.getSafeLastFragment();
+                    if (fragment != null) {
+                        fragment.presentFragment(new org.telegram.ui.YopgramPluginsFragment(Uri.fromFile(f)));
+                        return true;
+                    }
+                }
+            }
             String realMimeType = null;
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

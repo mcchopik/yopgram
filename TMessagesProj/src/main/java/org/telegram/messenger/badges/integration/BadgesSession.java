@@ -30,7 +30,7 @@ public final class BadgesSession implements NotificationCenter.NotificationCente
         application = host.getApplication();
         this.account = account;
         this.owner = owner;
-        // Only manually issued Creator records are read from the service. No public request catalog.
+        // Read confirmed Yopgram membership and Creator records. No public request catalog.
         controller = new BadgesController(ORIGIN, Collections.emptyList());
         activities.add(host); // The host may have been created before callbacks were registered.
         application.registerActivityLifecycleCallbacks(this);

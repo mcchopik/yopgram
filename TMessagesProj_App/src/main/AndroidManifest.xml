@@ -6,13 +6,23 @@
     <application android:name="org.telegram.messenger.ApplicationLoaderImpl" tools:replace="name">
         <activity
             android:name="org.telegram.ui.YopgramPluginsActivity"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/YopgramPlugins"
             android:theme="@style/Theme.TMessages.Start">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="*/*" android:pathPattern=".*\\.plugin" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/x-plugin" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.plugin" />
             </intent-filter>
         </activity>
         <service
