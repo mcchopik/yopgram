@@ -1,34 +1,67 @@
-# Yopgram Desktop
+<p align="center">
+  <img src="Telegram/Resources/yopgram/branding/launcher-xxxhdpi.png" width="128" height="128" alt="Иконка Yopgram Desktop">
+</p>
 
-[![Windows build](https://github.com/mcchopik/yopgram/actions/workflows/win.yml/badge.svg?branch=tdesktop-port)](https://github.com/mcchopik/yopgram/actions/workflows/win.yml)
+<h1 align="center">Yopgram Desktop</h1>
 
-Windows 10/11 desktop source port of Yopgram, based on official Telegram Desktop
-v7.5.1. The familiar Desktop interface gains a Yopgram Settings section, AMOLED,
-window opacity, Windows backdrops, animation controls and portable plugin hosts.
+<p align="center">
+  Неофициальный Telegram-клиент для Windows 10/11 с оформлением Yopgram и поддержкой модулей.
+</p>
 
-See **[README_YOPGRAM.md](README_YOPGRAM.md)** for build instructions, supported
-features, plugin setup and current limitations. The port does not yet reproduce
-all Android effects or APIs; the [feature audit](docs/yopgram-android-audit.md)
-records the differences.
+<p align="center">
+  <a href="https://github.com/mcchopik/yopgram/actions/workflows/win.yml?query=branch%3Atdesktop-port"><img src="https://github.com/mcchopik/yopgram/actions/workflows/win.yml/badge.svg?branch=tdesktop-port" alt="Сборка Windows"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4" alt="Windows 10 и 11">
+  <img src="https://img.shields.io/badge/Architecture-x64-64748b" alt="x64">
+</p>
 
-## Get the desktop sources
+<p align="center">
+  <a href="https://github.com/mcchopik/yopgram/actions/workflows/win.yml?query=branch%3Atdesktop-port">Сборки Windows</a> ·
+  <a href="https://github.com/mcchopik/yopgram/tree/main">Android / main</a> ·
+  <a href="https://t.me/yopgram">Канал и поддержка</a> ·
+  <a href="https://t.me/Yopgrammodules">Модули</a>
+</p>
+
+## Возможности
+
+| Функция | Что она даёт |
+| --- | --- |
+| **Знакомый интерфейс** | Основа официального Telegram Desktop с отдельным разделом Yopgram Settings. |
+| **AMOLED-тема** | Встроенная тема с чёрным фоном и тёмными элементами интерфейса. |
+| **Прозрачность и фон окна** | Прозрачность от 70 до 100%; системные эффекты Mica/Acrylic на Windows 11 22H2 и новее. Непрозрачные поверхности Qt могут закрывать фон. |
+| **Анимации** | Общий переключатель, длительность переходов от 50 до 200%, управление плавной прокруткой чатов и переходами аватаров. |
+| **Дополнительные настройки** | Секунды во времени сообщений, точные значения счётчиков, скрытие номера телефона и переход к имени устройства. |
+| **Модули Windows** | Поддержка нативных DLL с ABI Yougram 2.4 и переносимых Python-модулей через отдельный процесс CPython 3.11+. |
+
+Дополнительные параметры находятся в **Настройки → Yopgram Settings**. Модули выключены по умолчанию и после включения выполняются с правами пользователя — устанавливайте файлы из источников, которым доверяете.
+
+Порт находится в разработке. Эффекты Android Liquid Glass, значки профилей, автоматическое переключение темы по заряду и Java/JNI-модули пока не перенесены. На Windows 10 доступна прозрачность окна; системный фон Mica/Acrylic требует Windows 11 22H2+. Подробности и ограничения — в [описании порта](README_YOPGRAM.md) и [сравнении с Android](docs/yopgram-android-audit.md).
+
+## Скачать и обновить
+
+Откройте [сборки Windows](https://github.com/mcchopik/yopgram/actions/workflows/win.yml?query=branch%3Atdesktop-port), выберите **успешно завершённый** запуск нужной версии и скачайте артефакт. Процесс сборки настроен на создание клиента x64 Debug и общего установщика для **Windows 10/11 x64**. Наличие исходников не означает, что готовая сборка уже опубликована.
+
+Встроенные обновления от официального Telegram отключены, чтобы они не заменили Yopgram обычным клиентом. Проверка установки и работы на Windows 10/11 необходима перед выпуском релиза.
+
+## Сообщество
+
+| Ссылка | Для чего |
+| --- | --- |
+| [@yopgram](https://t.me/yopgram) | Основной канал, новости и поддержка |
+| [@Yopgrammodules](https://t.me/Yopgrammodules) | Сообщество модулей; совместимость с Windows уточняйте в документации порта |
+| [GitHub Issues](https://github.com/mcchopik/yopgram/issues) | Ошибки и предложения |
+
+В сообщении об ошибке укажите версию Yopgram Desktop, версию Windows и шаги воспроизведения.
+
+## Исходный код
+
+Ветка **[tdesktop-port](https://github.com/mcchopik/yopgram/tree/tdesktop-port)** содержит Windows-клиент. Android-версия разрабатывается отдельно в ветке **[main](https://github.com/mcchopik/yopgram/tree/main)**.
 
 ```powershell
 git clone --branch tdesktop-port --single-branch --recursive https://github.com/mcchopik/yopgram.git yopgram
 ```
 
-Prepare the compiler and dependencies as described in
-[the Windows build guide](docs/building-win.md). Supply your API credentials
-through environment variables or the ignored `.yopgram-build.env`, then run
-`Build-Yopgram.ps1` from the appropriate Visual Studio Native Tools environment.
+Инструкции для разработчиков находятся в [руководстве по порту](README_YOPGRAM.md) и [подготовке Windows-окружения](docs/building-win.md); устройство модулей описано в [документации плагинов](docs/yopgram-plugins.md).
 
-The Windows workflow compiles x64 Debug and packages a common Windows 10/11 x64
-installer. Download artifacts only from a completed successful run for the source
-revision you intend to use. No prebuilt release is promised by this source branch.
+API ID и API Hash задаются через переменные окружения `TDESKTOP_API_ID` / `TDESKTOP_API_HASH` или локальный файл `.yopgram-build.env`, исключённый из Git. После подготовки зависимостей запустите `Build-Yopgram.ps1` из соответствующего терминала Visual Studio Native Tools.
 
-## Credits and license
-
-Yopgram contributors maintain the port. Telegram Desktop is developed by the
-Telegram Desktop Authors. Upstream source, third-party dependencies and notices
-remain available; see [the upstream README](README_UPSTREAM.md), [LEGAL](LEGAL)
-and [LICENSE](LICENSE). Telegram Desktop uses GPLv3 with its OpenSSL exception.
+Yopgram Desktop — самостоятельный изменённый клиент, не связанный с командой Telegram. Порт основан на официальном [Telegram Desktop](https://github.com/telegramdesktop/tdesktop) v7.5.1. Авторство и условия лицензирования — в [исходном README](README_UPSTREAM.md), [LEGAL](LEGAL), [LICENSE](LICENSE) и лицензиях соответствующих компонентов. Telegram Desktop распространяется под GPLv3 с исключением для OpenSSL.
