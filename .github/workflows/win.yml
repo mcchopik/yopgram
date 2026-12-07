@@ -48,7 +48,7 @@ permissions:
 
 concurrency:
   group: yopgram-windows-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
 
