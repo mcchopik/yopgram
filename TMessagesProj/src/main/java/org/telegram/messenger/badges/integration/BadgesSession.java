@@ -14,6 +14,7 @@ import org.telegram.messenger.badges.BadgeRequestOption;
 import org.telegram.messenger.badges.BadgesController;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
