@@ -75,7 +75,8 @@ event delivery, removal and rejection of unsupported RPCs.
 
 Android badges/Creator service, Android updater, settings-section reordering,
 battery-triggered theme switching and native Java/JNI integrations remain
-unported. Some resource icons retain upstream artwork. The source includes the
+unported. The Windows executable/installer icon and default application logo use the
+original Android Yopgram launcher. Other resource artwork retains upstream icons. The source includes the
 adapted upstream Inno Setup recipe and `packaging/windows/yopgram.iss` for
 a common Windows 10/11 x64 installer. Native x86 and ARM64 packages are not
 produced by this workflow. Installer compilation and installation must both be
