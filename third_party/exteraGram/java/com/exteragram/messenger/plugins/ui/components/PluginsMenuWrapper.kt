@@ -195,7 +195,7 @@ open class PluginsMenuWrapper(
 
     private fun createGap(): View {
         return ActionBarPopupWindow.GapView(menuItemsContainer.context, resourcesProvider).apply {
-            setDividerVisible(false)
+            setWillNotDraw(true)
         }
     }
 

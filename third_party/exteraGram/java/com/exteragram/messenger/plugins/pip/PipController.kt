@@ -500,13 +500,14 @@ object PipController {
             executeWithRetry(dlRequest, delegate).use { dlResponse ->
                 if (!dlResponse.isSuccessful) throw IOException("Download failed: ${dlResponse.code}")
 
-                val declaredLength = dlResponse.body.contentLength()
+                val body = dlResponse.body ?: throw IOException("Download response has no body")
+                val declaredLength = body.contentLength()
                 if (declaredLength > MAX_WHEEL_BYTES) {
                     throw IOException("Wheel for $pkg is too large: $declaredLength bytes (limit $MAX_WHEEL_BYTES)")
                 }
 
                 SimpliFiles.file(wheelFile)
-                    .writeFrom(SizeLimitedInputStream(dlResponse.body.byteStream(), MAX_WHEEL_BYTES))
+                    .writeFrom(SizeLimitedInputStream(body.byteStream(), MAX_WHEEL_BYTES))
             }
 
             if (selectedCandidate.expectedSha256 != null) {
