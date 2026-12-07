@@ -165,6 +165,7 @@ jobs:
       - name: Libraries.
         run: |
           set CARGO_INCREMENTAL=0
+          python %TBUILD%\%REPO_NAME%\.agents\skills\process-inbox\scripts\workspace.py build-wait
           %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent
 
       - name: Read configuration matrix.
