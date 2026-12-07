@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Telegram/Resources/yopgram/branding/launcher-xxxhdpi.png" width="128" height="128" alt="Иконка Yopgram Desktop">
+  <img src="docs/images/icon-white.png" width="128" height="128" alt="Иконка Yopgram Desktop">
 </p>
 
 <h1 align="center">Yopgram Desktop</h1>
@@ -35,6 +35,16 @@
 Дополнительные параметры находятся в **Настройки → Yopgram Settings**. Модули выключены по умолчанию и после включения выполняются с правами пользователя — устанавливайте файлы из источников, которым доверяете.
 
 Порт находится в разработке. Эффекты Android Liquid Glass, значки профилей, автоматическое переключение темы по заряду и Java/JNI-модули пока не перенесены. На Windows 10 доступна прозрачность окна; системный фон Mica/Acrylic требует Windows 11 22H2+. Подробности и ограничения — в [описании порта](README_YOPGRAM.md) и [сравнении с Android](docs/yopgram-android-audit.md).
+
+## Две иконки на выбор
+
+<p align="center">
+  <img src="docs/images/icon-white.png" width="164" height="164" alt="Белая круглая иконка Yopgram по умолчанию">
+  &nbsp;&nbsp;
+  <img src="docs/images/icon-cyan.png" width="164" height="164" alt="Бирюзовая круглая иконка Yopgram">
+</p>
+
+Белая и бирюзовая иконки перенесены из актуальной Android-ветки `main`. Обе доступны без Premium в **Настройки → Yopgram Settings → App icon**. Выбор сохраняется и сразу применяется к работающему приложению, панели задач и цветному значку трея. EXE, установщик и существующие закреплённые ярлыки сохраняют белую иконку; монохромный режим трея использует системное оформление.
 
 ## Скачать и обновить
 

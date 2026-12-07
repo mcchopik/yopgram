@@ -27,6 +27,7 @@ bool MessageEvents = false;
 bool Scroll = true;
 bool Avatar = true;
 int DurationPercent = 100;
+AppIcon Icon = AppIcon::White;
 constexpr auto kAnimations = "yopgram/animations";
 constexpr auto kOpacity = "yopgram/opacity";
 constexpr auto kBlur = "yopgram/blur";
@@ -39,7 +40,25 @@ rpl::producer<> Changes() {
 bool ShowSeconds() { return Seconds; }
 bool ExactCounts() { return Counts; }
 
+AppIcon SelectedAppIcon() {
+	return Icon;
+}
+
+void SetAppIcon(AppIcon icon) {
+	if ((icon != AppIcon::White && icon != AppIcon::Cyan) || Icon == icon) {
+		return;
+	}
+	Icon = icon;
+	Core::App().settings().writePref<bool>("yopgram/cyan-icon", icon == AppIcon::Cyan);
+	Core::App().saveSettingsDelayed();
+	Core::App().refreshApplicationIcon();
+	Events.fire({});
+}
+
 void InitializeCustomization() {
+	Icon = Core::App().settings().readPref<bool>("yopgram/cyan-icon", false)
+		? AppIcon::Cyan : AppIcon::White;
+	Core::App().refreshApplicationIcon();
 	MessageEvents = Core::App().settings().readPref<bool>("yopgram/message-events", false);
 	Scroll = Core::App().settings().readPref<bool>("yopgram/scroll", true);
 	Avatar = Core::App().settings().readPref<bool>("yopgram/avatar", true);

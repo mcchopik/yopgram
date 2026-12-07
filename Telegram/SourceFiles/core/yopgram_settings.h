@@ -8,6 +8,9 @@
 class QWidget;
 
 namespace Yopgram {
+enum class AppIcon { White, Cyan };
+[[nodiscard]] AppIcon SelectedAppIcon();
+void SetAppIcon(AppIcon icon);
 [[nodiscard]] rpl::producer<> Changes();
 [[nodiscard]] bool MessageEventsEnabled();
 void SetMessageEventsEnabled(bool enabled);

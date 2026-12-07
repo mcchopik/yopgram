@@ -33,6 +33,23 @@ remain disabled. The Windows workflow builds x64 Debug using repository secrets
 It also packages one x64 Inno Setup installer for Windows 10/11.
 It does not publish a release. A passing syntax check is not a successful build.
 
+## Android refresh
+
+The branding and icon selector follow Android `main` commit
+`db3dd15d`: Android Yopgram 13.4.4. This is the Android feature baseline,
+not a change to the Telegram Desktop protocol or upstream version (7.5.1).
+White and cyan icons are copied unchanged, both available without Premium.
+Settings > Yopgram Settings > App icon saves the selection and refreshes the
+running application, window/taskbar icons and color tray immediately, including
+invalidation of the Windows scaled-icon cache. Monochrome tray mode is retained.
+The EXE, installer and existing pinned shortcuts use the default white icon.
+README artwork uses the same round transparent images as Android main.
+The community and modules links also follow the refreshed Android settings.
+
+The newer Android Extera engine uses Chaquopy and Java/Kotlin/Xposed integration.
+It is not compatible with Qt/Windows. The desktop portable Python SDK remains
+separate; compatibility with arbitrary new Android plugins is not implied.
+
 ## Implemented desktop features
 
 Settings > Yopgram Settings exposes an embedded AMOLED theme, window opacity

@@ -148,13 +148,13 @@ const char kOptionNewWindowsSizeAsFirst[] = "new-windows-size-as-first";
 const char kOptionDisableTouchbar[] = "touchbar-disabled";
 
 const QImage &Logo() {
-	static const auto result = QImage(u":/gui/art/logo_256.png"_q);
-	return result;
+	static const auto white = QImage(u":/gui/yopgram/icon-white.png"_q);
+	static const auto cyan = QImage(u":/gui/yopgram/icon-cyan.png"_q);
+	return Yopgram::SelectedAppIcon() == Yopgram::AppIcon::Cyan ? cyan : white;
 }
 
 const QImage &LogoNoMargin() {
-	static const auto result = QImage(u":/gui/art/logo_256_no_margin.png"_q);
-	return result;
+	return Logo();
 }
 
 void ConvertIconToBlack(QImage &image) {

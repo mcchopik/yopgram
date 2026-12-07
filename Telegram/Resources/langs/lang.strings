@@ -9635,6 +9635,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 // Yopgram Desktop
 "lng_yopgram_settings" = "Yopgram Settings";
+"lng_yopgram_app_icons" = "App icon";
+"lng_yopgram_icon_white" = "White Yopgram icon (default)";
+"lng_yopgram_icon_cyan" = "Cyan Yopgram icon";
+"lng_yopgram_icons_info" = "Both icons are free. Your choice is saved and updates the running app, taskbar and color tray icon immediately. The installer, executable file and existing pinned shortcuts keep the default white icon. Monochrome tray mode keeps its system appearance.";
+"lng_yopgram_community" = "Yopgram channel and support";
+"lng_yopgram_modules_community" = "Yopgram modules community";
 "lng_yopgram_amoled" = "Apply AMOLED theme";
 "lng_yopgram_opacity" = "Window opacity (click: 100 / 90 / 80 / 70%)";
 "lng_yopgram_blur" = "Windows backdrop (click: None / Basic / Current / Max / Full)";

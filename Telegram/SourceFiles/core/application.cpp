@@ -2204,6 +2204,12 @@ void Application::refreshApplicationIcon(Main::Session *session) {
 	Platform::SetApplicationIcon(Window::CreateIcon(
 		session,
 		Platform::IsMac()));
+	for (const auto &[id, controller] : _windows) {
+		controller->widget()->updateWindowIcon();
+	}
+	if (_tray) {
+		_tray->updateIconCounters();
+	}
 }
 
 void Application::startShortcuts() {

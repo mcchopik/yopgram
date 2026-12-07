@@ -62,6 +62,17 @@ const auto kMeta = BuildHelper({
 	.title = &tr::lng_yopgram_settings,
 	.icon = &st::menuIconManage,
 }, [](SectionBuilder &builder) {
+	builder.addSubsectionTitle(tr::lng_yopgram_app_icons());
+	for (const auto icon : { Yopgram::AppIcon::White, Yopgram::AppIcon::Cyan }) {
+		builder.addButton({
+			.id = icon == Yopgram::AppIcon::White ? u"yopgram/icon-white"_q : u"yopgram/icon-cyan"_q,
+			.title = icon == Yopgram::AppIcon::White ? tr::lng_yopgram_icon_white() : tr::lng_yopgram_icon_cyan(),
+			.toggled = Value([=] { return Yopgram::SelectedAppIcon() == icon; }),
+			.onClick = [=] { Yopgram::SetAppIcon(icon); },
+			.keywords = { u"app icon"_q, u"launcher"_q, u"avatar"_q },
+		});
+	}
+	builder.addDividerText(tr::lng_yopgram_icons_info());
 	builder.addButton({
 		.id = u"yopgram/amoled"_q,
 		.title = tr::lng_yopgram_amoled(),
@@ -169,6 +180,16 @@ const auto kMeta = BuildHelper({
 		.onClick = [] { Yopgram::SetMessageEventsEnabled(!Yopgram::MessageEventsEnabled()); },
 	});
 	builder.addDividerText(tr::lng_yopgram_plugins_info());
+	builder.addButton({
+		.id = u"yopgram/community"_q,
+		.title = tr::lng_yopgram_community(),
+		.onClick = [] { QDesktopServices::openUrl(QUrl(u"https://t.me/yopgram"_q)); },
+	});
+	builder.addButton({
+		.id = u"yopgram/modules-community"_q,
+		.title = tr::lng_yopgram_modules_community(),
+		.onClick = [] { QDesktopServices::openUrl(QUrl(u"https://t.me/Yopgrammodules"_q)); },
+	});
 	// Indexing must never load DLLs or create files.
 	if (builder.container()) {
 		for (const auto &plugin : Yopgram::InstalledPlugins()) {

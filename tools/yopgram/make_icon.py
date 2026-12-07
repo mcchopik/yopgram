@@ -9,7 +9,7 @@ import struct
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "Telegram/Resources/yopgram/branding"
 images = []
-for path in sorted(SOURCE.glob("launcher-*.png")):
+for path in sorted(SOURCE.glob("white-*.png")):
     data = path.read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError(f"Not a PNG: {path}")
@@ -28,4 +28,4 @@ for width, height, data in images:
     offset += len(data)
 (ROOT / "Telegram/Resources/art/icon256.ico").write_bytes(
     header + b"".join(image[2] for image in images))
-print("Windows icon rebuilt from original Android launcher PNGs.")
+print("Windows icon rebuilt from current Android white launcher PNGs.")

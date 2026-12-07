@@ -32,3 +32,23 @@ and general Java hooks are already unsupported there. Desktop does not promise
 these unavailable operations. Message snapshots in this port cover newly added
 unread messages and edited-message updates; they are not a complete send-ack
 or historical-message stream.
+
+## Android refresh: 13.4.4
+
+Reviewed `origin/main` commit `db3dd15d` without switching the desktop branch.
+The original audit above describes the initial baseline and its plugin runtime;
+it must not be read as describing the current Android plugin API.
+
+- New white/cyan launcher and round transparent README artwork: copied unchanged.
+- Two free icon choices: persisted desktop setting with live window/taskbar/tray
+  refresh; Windows icon cache invalidated when switching. Executable/installer
+  and already-pinned shortcut artwork remain the default white variant.
+- Community/support and module-channel links: added to desktop settings.
+- Android 13.4.4 vendored Extera engine, Java hooks and native Android UI:
+  platform-specific; not imported into the Windows CMake build. The desktop
+  portable Python/native ABI hosts do not implement the complete new engine.
+- Android phone concealment, launch animations, badges and folder gestures:
+  existing desktop equivalents/limitations above remain; no full parity claim.
+
+Telegram Desktop stays at the official 7.5.1 base. Android and Desktop upstream
+version numbers are independent and must not be substituted for one another.
