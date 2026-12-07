@@ -41,7 +41,10 @@ class YopgramResourcesTest(unittest.TestCase):
     def test_imported_plugin_strings_are_resolved(self):
         names = {item.get("name") for path in (RES / "values").glob("*.xml")
                  for item in ET.parse(path).getroot()}
-        for path in (ROOT / "third_party/exteraGram/java").rglob("*"):
+        sources = list((ROOT / "third_party/exteraGram/java").rglob("*"))
+        sources += list((ROOT / "TMessagesProj_App/src/main/java/com/exteragram").rglob("*"))
+        sources.append(ROOT / "TMessagesProj/src/main/java/org/telegram/ui/YopgramPluginsFragment.java")
+        for path in sources:
             if path.suffix in {".kt", ".java"}:
                 for name in re.findall(r"R\.string\.(\w+)", path.read_text()):
                     with self.subTest(source=str(path), resource=name):

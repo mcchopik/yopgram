@@ -50,7 +50,7 @@ public class BlurSettingsBottomSheet extends BottomSheet {
     }
 
     private static String presetLabel(String key, String fallback) {
-        // Dedicated IDs are reported for the localization owner; no language XML is changed here.
+        // Keep the preset readable when a language pack does not define its label.
         String translated = LocaleController.getServerString(key);
         return translated == null || translated.startsWith("LOC_ERR") ? fallback : translated;
     }

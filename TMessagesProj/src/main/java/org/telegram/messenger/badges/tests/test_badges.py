@@ -2,7 +2,6 @@
 
 Run: python3 TMessagesProj/src/main/java/org/telegram/messenger/badges/tests/test_badges.py
 Uses JAVA_HOME/PATH (or the local /tmp/opencode toolchain), GSON_JAR, and optionally ANDROID_JAR.
-Tests live here to keep this phase's file ownership confined to the badge packages.
 """
 from pathlib import Path
 import os

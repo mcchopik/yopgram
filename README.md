@@ -1,46 +1,55 @@
-## Telegram messenger for Android
+<p align="center">
+  <img src="TMessagesProj/src/main/res/drawable-nodpi/yopgram_launcher_white.png" width="128" height="128" alt="Иконка Yopgram">
+</p>
 
-[Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
-This repo contains the official source code for [Telegram App for Android](https://play.google.com/store/apps/details?id=org.telegram.messenger).
+<h1 align="center">Yopgram</h1>
 
-## Creating your Telegram Application
+<p align="center">
+  Неофициальный Telegram-клиент для Android с собственным оформлением и поддержкой модулей.
+</p>
 
-We welcome all developers to use our API and source code to create applications on our platform.
-There are several things we require from **all developers** for the moment.
+<p align="center">
+  <a href="https://github.com/mcchopik/yopgram/actions/workflows/android.yml?query=branch%3Amain"><img src="https://github.com/mcchopik/yopgram/actions/workflows/android.yml/badge.svg?branch=main" alt="Сборка Android"></a>
+  <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 7.0 и новее">
+  <img src="https://img.shields.io/badge/ABI-arm64--v8a-64748b" alt="ARM64">
+</p>
 
-1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
-2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
-3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
-3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
-4. Please remember to publish **your** code too in order to comply with the licences.
+<p align="center">
+  <a href="https://github.com/mcchopik/yopgram/releases">Скачать APK</a> ·
+  <a href="https://t.me/yopgram">Канал и поддержка</a> ·
+  <a href="https://t.me/Yopgrammodules">Модули</a>
+</p>
 
-### API, Protocol documentation
+## Что есть в Yopgram
 
-Telegram API manuals: https://core.telegram.org/api
+- Собственное оформление списка чатов и экрана входа, анимации и переключение папок свайпом.
+- AMOLED-тема и настройки размытия и визуальных эффектов.
+- Настройка скрытия номера телефона, включая код страны.
+- Две иконки приложения: белый и бирюзовый самолёт.
+- Менеджер Python-модулей `.plugin` на основе исходников exteraGram: установка, включение, настройки и удаление.
+- Значки Yopgram возле имени профиля.
+- Проверка и установка обновлений из настроек клиента.
 
-MTproto protocol manuals: https://core.telegram.org/mtproto
+Дополнительные параметры находятся в **Настройки → Yopgram**.
 
-### Compilation Guide
+## Скачать и обновить
 
-**Note**: In order to support [reproducible builds](https://core.telegram.org/reproducible-builds), this repo contains dummy release.keystore,  google-services.json and filled variables inside BuildVars.java. Before publishing your own APKs please make sure to replace all these files with your own.
+Откройте [релизы](https://github.com/mcchopik/yopgram/releases), выберите опубликованную **Beta** и скачайте `yopgram.apk`. Готовые Android-сборки рассчитаны на **Android 7.0+** и устройства **ARM64** (`arm64-v8a`). Beta может содержать ошибки.
 
-You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+Для обновления существующей установки Yopgram установите новый APK поверх неё. Встроенный экран обновлений также доступен в настройках клиента.
 
-1. Clone the Telegram source code with its submodules:
-   ```bash
-   git clone --recursive --shallow-submodules https://github.com/DrKLO/Telegram.git Telegram
-   ```
-   In case you forgot the `--recursive` flag, change to the `Telegram` directory and run:
-   ```bash
-   git submodule init && git submodule update --init --recursive --depth=1
-   ```
-2. Copy your release.keystore into TMessagesProj/config
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your  release.keystore
-4.  Go to https://console.firebase.google.com/, create two android apps with application IDs org.telegram.messenger and org.telegram.messenger.beta, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there’s a link for each of the variables showing where and which data to obtain.
-7. You are ready to compile Telegram.
+## Сообщество
 
-### Localization
+| Ссылка | Для чего |
+| --- | --- |
+| [@yopgram](https://t.me/yopgram) | Основной канал, новости и поддержка |
+| [@Yopgrammodules](https://t.me/Yopgrammodules) | Модули для клиента |
+| [GitHub Issues](https://github.com/mcchopik/yopgram/issues) | Ошибки и предложения |
 
-We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+В сообщении об ошибке укажите версию Yopgram, версию Android, модель устройства и шаги воспроизведения.
+
+## Исходный код
+
+Ветка `main` содержит Android-клиент. Инструкции для разработчиков находятся в [руководстве по сборке](docs/build.md); устройство модулей описано в [документации Extera-интеграции](docs/yopgram-plugins.md).
+
+Yopgram — самостоятельный изменённый клиент, не связанный с командой Telegram или exteraGram. Проект основан на [Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android) и использует компоненты [exteraGram](https://github.com/exteraSquad/exteraGram). Подробности, авторство и условия лицензирования — в [CREDITS.md](CREDITS.md), [LICENSE](LICENSE) и лицензиях соответствующих компонентов.

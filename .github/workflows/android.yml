@@ -116,6 +116,20 @@ jobs:
               for key, value in outputs.items():
                   output.write(f"{key}={value}\n")
           PY
+      - name: Compile Beta Java and Kotlin before native build
+        if: steps.update.outputs.channel != 'release'
+        run: >-
+          bash ./gradlew :TMessagesProj_App:compileAfatDebugKotlin
+          :TMessagesProj_App:compileAfatDebugJavaWithJavac
+          -x ':TMessagesProj:buildCMakeDebug[arm64-v8a][tmessages.49,twidget]'
+          --init-script tools/ci-repositories.gradle
+          -Pandroid.injected.build.abi=${{ matrix.abi }}
+          -Pandroid.injected.testOnly=false
+          -PAPP_VERSION_CODE=${{ steps.update.outputs.version_code }}
+          -PAPP_VERSION_NAME=${{ steps.update.outputs.version_name }}
+          -PAPP_PACKAGE=org.telegram.messenger
+          --no-daemon --max-workers=2
+          '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'
       - name: Build Beta for ARM devices
         if: steps.update.outputs.channel != 'release'
         run: >-

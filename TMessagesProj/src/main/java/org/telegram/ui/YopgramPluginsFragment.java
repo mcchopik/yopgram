@@ -155,7 +155,7 @@ public final class YopgramPluginsFragment extends UniversalFragment {
             }
             AlertDialog dialog = new AlertDialog.Builder(getParentActivity(), getResourceProvider())
                     .setTitle(name).setMessage(getString(R.string.YopgramExteraAttribution))
-                    .setPositiveButton(getString(R.string.Install), (button, which) -> {
+                    .setPositiveButton(getString(R.string.YopgramPluginsInstall), (button, which) -> {
                         if (currentAccount != UserConfig.selectedAccount) { showError(getString(R.string.YopgramPluginsAccountChanged)); return; }
                         busy = true; status = getString(R.string.YopgramPluginsImporting); updateRows();
                         YopgramPluginController.commands().importPlugin(currentAccount, uri, this::completed);
@@ -169,7 +169,7 @@ public final class YopgramPluginsFragment extends UniversalFragment {
     private void showPluginMenu(Entry plugin) {
         CharSequence[] actions = {getString(plugin.enabled ? R.string.Disable : R.string.Enable),
                 getString(R.string.Settings), getString(R.string.YopgramPluginsUninstall)};
-        showDialog(new BottomSheet.Builder(getParentActivity(), getResourceProvider()).setTitle(plugin.name)
+        showDialog(new BottomSheet.Builder(getParentActivity(), false, getResourceProvider()).setTitle(plugin.name)
                 .setItems(actions, (dialog, index) -> {
                     YopgramPluginController controller = YopgramPluginController.commands();
                     if (controller == null) return;

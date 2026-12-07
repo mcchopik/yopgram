@@ -16,6 +16,11 @@ public final class YopgramPhone {
         return formatted.replaceAll("[0-9]", "•");
     }
 
+    public static CharSequence display(CharSequence formatted) {
+        if (formatted == null || !YopgramConfig.isEnabled(YopgramConfig.Option.HIDE_PHONE)) return formatted;
+        return display(formatted.toString());
+    }
+
     public static CharSequence protect(String formatted) {
         if (formatted == null || !YopgramConfig.isEnabled(YopgramConfig.Option.HIDE_PHONE)) return formatted;
         String digits = formatted.replaceAll("\\D", "");

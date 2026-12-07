@@ -18,7 +18,7 @@ import org.telegram.ui.DialogsActivity;
 
 /**
  * Yougram-inspired Material 3 Expressive list surface, using Telegram's recycled Canvas rows.
- * See docs/chat-list-design.md for the reference and motion/performance decisions.
+ * See CREDITS.md for the visual design reference.
  */
 public class ExpressiveDialogCell extends DialogCell {
     private final Paint surfacePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
