@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="TMessagesProj/src/main/res/drawable-nodpi/yopgram_launcher_white.png" width="128" height="128" alt="Иконка Yopgram">
+  <img src="docs/images/icon-white.png" width="128" height="128" alt="Круглая иконка Yopgram">
 </p>
 
 <h1 align="center">Yopgram</h1>
@@ -42,9 +42,9 @@
 ## Две иконки на выбор
 
 <p align="center">
-  <img src="TMessagesProj/src/main/res/drawable-nodpi/yopgram_launcher_white.png" width="164" height="164" alt="Белая иконка Yopgram по умолчанию">
+  <img src="docs/images/icon-white.png" width="164" height="164" alt="Белая круглая иконка Yopgram по умолчанию">
   &nbsp;&nbsp;
-  <img src="TMessagesProj/src/main/res/drawable-nodpi/yopgram_launcher_cyan.png" width="164" height="164" alt="Бирюзовая иконка Yopgram">
+  <img src="docs/images/icon-cyan.png" width="164" height="164" alt="Бирюзовая круглая иконка Yopgram">
 </p>
 
 <p align="center">Белый самолёт — по умолчанию. Бирюзовый — для яркого акцента.<br>Обе иконки доступны без Premium.</p>
