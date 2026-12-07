@@ -33,7 +33,10 @@ if ($Architecture -eq 'x64') { $argsForConfigure += 'x64' }
 if ($Architecture -eq 'arm64') { $argsForConfigure += @('arm', '-T', "version=$env:VCToolsVersion") }
 $argsForConfigure += @('-D', "TDESKTOP_API_ID=$($values['TDESKTOP_API_ID'])",
     '-D', "TDESKTOP_API_HASH=$($values['TDESKTOP_API_HASH'])",
-    '-D', 'DESKTOP_APP_DISABLE_AUTOUPDATE=ON')
+    '-D', 'DESKTOP_APP_DISABLE_AUTOUPDATE=ON',
+    '-D', 'DESKTOP_APP_ENABLE_LTO=OFF')
+& python (Join-Path $repo '.agents/skills/process-inbox/scripts/workspace.py') build-wait
+if ($LASTEXITCODE -ne 0) { throw 'Build reservation check failed.' }
 Push-Location (Join-Path $repo 'Telegram')
 try {
     & .\configure.bat @argsForConfigure

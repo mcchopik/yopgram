@@ -66,7 +66,7 @@ public:
 
 	void start() {
 		const auto python = qEnvironmentVariable("YOPGRAM_PLUGIN_PYTHON");
-		if (python.isEmpty() || !QFileInfo(python).isFile()) {
+		if (python.isEmpty() || !QFileInfo(python).isAbsolute() || !QFileInfo(python).isFile()) {
 			_status = QStringLiteral("Set YOPGRAM_PLUGIN_PYTHON to a CPython 3.11+ executable");
 			return;
 		}

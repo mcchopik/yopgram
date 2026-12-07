@@ -21,6 +21,9 @@ constexpr auto kTagReplacementSize = 4;
 	const QString &original,
 	ushort tag);
 
+// Configured by the application; keep the language target independent of Core.
+void SetExactCountsEnabled(bool enabled);
+
 struct ShortenedCount {
 	int64 number = 0;
 	QString string;

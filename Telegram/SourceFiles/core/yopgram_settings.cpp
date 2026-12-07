@@ -5,6 +5,7 @@
 #include "core/core_settings.h"
 #include "window/themes/window_theme.h"
 #include "ui/power_saving.h"
+#include "lang/lang_tag.h"
 
 #include <QtCore/QLibrary>
 #include <QtWidgets/QApplication>
@@ -45,6 +46,7 @@ void InitializeCustomization() {
 	DurationPercent = std::clamp(Core::App().settings().readPref<int>("yopgram/duration", 100), 50, 200);
 	Seconds = Core::App().settings().readPref<bool>("yopgram/seconds", false);
 	Counts = Core::App().settings().readPref<bool>("yopgram/counts", false);
+	Lang::SetExactCountsEnabled(Counts);
 }
 
 bool MessageEventsEnabled() { return MessageEvents; }
@@ -90,6 +92,7 @@ void SetShowSeconds(bool value) {
 
 void SetExactCounts(bool value) {
 	Counts = value;
+	Lang::SetExactCountsEnabled(value);
 	Core::App().settings().writePref<bool>("yopgram/counts", value);
 	Core::App().saveSettingsDelayed();
 	Events.fire({});

@@ -23,10 +23,14 @@ python .agents/skills/process-inbox/scripts/workspace.py build-wait
 cmake --build out --config Debug --target Telegram --parallel 2
 ```
 
+`powershell -ExecutionPolicy Bypass -File .\Build-Yopgram.ps1` combines
+configuration and Debug compilation with the same local build variables.
+
 The executable retains the upstream build filename `out/Debug/Telegram.exe`;
 the application title and Windows identity are Yopgram Desktop. LTO should
 remain disabled. The Windows workflow builds x64 Debug using repository secrets
 `TG_API_ID` and `TG_API_HASH` and uploads the executable as an Actions artifact.
+It also packages one x64 Inno Setup installer for Windows 10/11.
 It does not publish a release. A passing syntax check is not a successful build.
 
 ## Implemented desktop features
@@ -72,6 +76,8 @@ event delivery, removal and rejection of unsupported RPCs.
 Android badges/Creator service, Android updater, settings-section reordering,
 battery-triggered theme switching and native Java/JNI integrations remain
 unported. Some resource icons retain upstream artwork. The source includes the
-adapted upstream Inno Setup recipe, but a universal installer combining x86,
-x64 and ARM64 has not been built or validated. Windows 10/11 runtime testing
+adapted upstream Inno Setup recipe and `packaging/windows/yopgram.iss` for
+a common Windows 10/11 x64 installer. Native x86 and ARM64 packages are not
+produced by this workflow. Installer compilation and installation must both be
+validated before distributing a release. Windows 10/11 runtime testing
 and visual comparison remain necessary even after CI compilation succeeds.

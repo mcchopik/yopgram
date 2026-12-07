@@ -6,7 +6,6 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "lang/lang_tag.h"
-#include "core/yopgram_settings.h"
 
 #include "core/credits_amount.h"
 #include "lang/lang_keys.h"
@@ -15,9 +14,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/qt/qt_string_view.h"
 
 #include <QtCore/QLocale>
+#include <atomic>
 
 namespace Lang {
 namespace {
+
+std::atomic<bool> ExactCounts = false;
 
 //
 // http://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html
@@ -918,9 +920,13 @@ int NonZeroPartToInt(QString value) {
 		: (value.isEmpty() ? 0 : value.toInt());
 }
 
+void SetExactCountsEnabled(bool enabled) {
+	ExactCounts.store(enabled, std::memory_order_relaxed);
+}
+
 ShortenedCount FormatCountToShort(int64 number, bool onlyK) {
 	auto result = ShortenedCount{ number };
-	if (Yopgram::ExactCounts()) {
+	if (ExactCounts.load(std::memory_order_relaxed)) {
 		result.string = QString::number(number);
 		return result;
 	}

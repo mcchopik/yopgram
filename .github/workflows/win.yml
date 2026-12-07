@@ -210,6 +210,20 @@ jobs:
         shell: bash
         run: bash "$TBUILD/$REPO_NAME/Telegram/build/prune_libraries.sh" "$LibrariesPath" tdesktop_rust/out -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' -o -path '*/src/wallet_engine/*'
 
+      - name: Save prepared third-party tools before compiling the client.
+        if: steps.cache-third-party.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.TBUILD }}\ThirdParty
+          key: ${{ runner.OS }}-${{ runner.arch }}-third-party-${{ env.CACHE_KEY }}
+
+      - name: Save prepared libraries before compiling the client.
+        if: steps.cache-libs.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.LibrariesPath }}
+          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-${{ env.CACHE_KEY }}
+
       - name: Yopgram Desktop build.
         env:
           TDESKTOP_API_ID: ${{ secrets.TG_API_ID }}
@@ -244,8 +258,19 @@ jobs:
         run: |
           set OUT=%TBUILD%\%REPO_NAME%\out\Debug
           mkdir artifact
-          move %OUT%\Telegram.exe artifact/
+          copy %OUT%\Telegram.exe artifact/
+          xcopy %OUT%\modules artifact\modules\ /E /I /Y
+          if errorlevel 1 exit /b 1
           copy %TBUILD%\%REPO_NAME%\README_YOPGRAM.md artifact/
+      - name: Build Windows 10/11 installer.
+        shell: pwsh
+        run: |
+          $repo = "$env:TBUILD\$env:REPO_NAME"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path -LiteralPath $iscc)) { throw 'Inno Setup 6 is missing on the runner.' }
+          & $iscc "/DBuildDir=$repo\out\Debug" "/DOutputDir=$env:GITHUB_WORKSPACE\artifact" "$repo\packaging\windows\yopgram.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed: $LASTEXITCODE" }
+
       - uses: actions/upload-artifact@v4
         name: Upload artifact.
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
