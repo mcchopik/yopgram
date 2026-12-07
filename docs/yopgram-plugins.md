@@ -39,7 +39,7 @@ Validation:
 ```
 PYTHONPATH=third_party/exteraGram/python:third_party/exteraGram/tests \
   python3.11 -B -m unittest discover -s third_party/exteraGram/tests -p 'test_*.py'
-ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar" \
+ANDROID_JAR="$ANDROID_HOME/platforms/android-37/android.jar" \
   python3.11 -B -m unittest discover -s tools -p 'test_*.py'
 bash ./gradlew :TMessagesProj_App:assembleAfatDebug
 ```
