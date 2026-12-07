@@ -29,15 +29,15 @@ configuration and Debug compilation with the same local build variables.
 The executable retains the upstream build filename `out/Debug/Telegram.exe`;
 the application title and Windows identity are Yopgram Desktop. LTO should
 remain disabled. The Windows workflow builds x64 Debug using repository secrets
-`TG_API_ID` and `TG_API_HASH` and uploads the executable as an Actions artifact.
+`YOPGRAM_DESKTOP_API_ID` and `YOPGRAM_DESKTOP_API_HASH` and uploads the executable as an Actions artifact.
 It also packages one x64 Inno Setup installer for Windows 10/11.
 It does not publish a release. A passing syntax check is not a successful build.
 
 ## Implemented desktop features
 
 Settings > Yopgram Settings exposes an embedded AMOLED theme, window opacity
-(70–100%), five Windows backdrop selections, an animation master switch,
-animation duration (50–200%), smooth chat scrolling and avatar transitions,
+(70вЂ“100%), five Windows backdrop selections, an animation master switch,
+animation duration (50вЂ“200%), smooth chat scrolling and avatar transitions,
 message timestamp seconds, exact abbreviated counts, the existing phone-number
 concealment setting and device-session naming. Preferences persist locally.
 Existing messages may require reopening the chat after changing timestamp format.
