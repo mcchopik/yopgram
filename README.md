@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="https://github.com/mcchopik/yopgram/releases">Скачать APK</a> ·
+  <a href="https://github.com/mcchopik/yopgram/tree/tdesktop-port">Desktop</a> ·
   <a href="https://t.me/yopgram">Канал и поддержка</a> ·
   <a href="https://t.me/Yopgrammodules">Модули</a>
 </p>
@@ -66,6 +67,8 @@
 
 ## Исходный код
 
-Ветка `main` содержит Android-клиент. Инструкции для разработчиков находятся в [руководстве по сборке](docs/build.md); устройство модулей описано в [документации Extera-интеграции](docs/yopgram-plugins.md).
+Ветка `main` содержит Android-клиент. Desktop-версия разрабатывается отдельно в ветке **[tdesktop-port](https://github.com/mcchopik/yopgram/tree/tdesktop-port)**.
+
+Инструкции для разработчиков Android-клиента находятся в [руководстве по сборке](docs/build.md); устройство модулей описано в [документации Extera-интеграции](docs/yopgram-plugins.md).
 
 Yopgram — самостоятельный изменённый клиент, не связанный с командой Telegram или exteraGram. Проект основан на [Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android) и использует компоненты [exteraGram](https://github.com/exteraSquad/exteraGram). Подробности, авторство и условия лицензирования — в [CREDITS.md](CREDITS.md), [LICENSE](LICENSE) и лицензиях соответствующих компонентов.
