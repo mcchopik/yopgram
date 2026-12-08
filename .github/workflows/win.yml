@@ -165,6 +165,8 @@ jobs:
       - name: Libraries.
         run: |
           set CARGO_INCREMENTAL=0
+          rem dump_syms needs ATL but is not used by the client or installer.
+          set SKIP_DUMPSYMS=1
           python %TBUILD%\%REPO_NAME%\.agents\skills\process-inbox\scripts\workspace.py build-wait
           %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent
 
