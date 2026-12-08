@@ -34,7 +34,6 @@ import com.google.gson.GsonBuilder;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
-import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 
@@ -131,7 +130,7 @@ public class AppUtils {
             return !EXPECTED_PACKAGE_NAME.equals(currentPackageName)
                     || !EXPECTED_SIGNATURE.equals(currentSignature);
         } catch (Exception e) {
-            FileLog.e(e);
+            Log.e("ExteraAppUtils", "Could not verify the app signature", e);
         }
         return true;
     }

@@ -28,6 +28,9 @@ public final class YopgramConfig {
         HIDE_PHONE("hide_phone", true),
         SMOOTH_MENUS("smooth_menus", true),
         AVATAR_DROP("avatar_drop", true),
+        LOGIN_BLUR("login_blur", true),
+        SNOWFALL("snowfall", false),
+        SNOW_DEPTH("snow_depth", true),
         SHOW_SECONDS("show_seconds", false),
         EXACT_COUNTS("exact_counts", false);
 

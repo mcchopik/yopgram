@@ -1352,6 +1352,12 @@
     <string name="YopgramSmoothMenusInfo">Escalado y desvanecimiento suaves al abrir y cerrar el menú principal.</string>
     <string name="YopgramAvatarDrop">Avatar de gota</string>
     <string name="YopgramAvatarDropInfo">Fusiona suavemente el avatar con el recorte de la cámara, también si es lateral. Desactívalo para un desvanecimiento sencillo.</string>
+    <string name="YopgramLoginBlur">Desenfoque de la pantalla de inicio de sesión</string>
+    <string name="YopgramLoginBlurInfo">Añade un brillo suave y desenfocado detrás de la tarjeta de inicio de sesión.</string>
+    <string name="YopgramSnowfall">Nieve</string>
+    <string name="YopgramSnowfallInfo">Muestra copos de nieve animados sobre los fondos de chat. Consume más batería.</string>
+    <string name="YopgramSnowDepth">Profundidad 3D de la nieve</string>
+    <string name="YopgramSnowDepthInfo">Varía el tamaño y la velocidad de los copos para crear profundidad.</string>
     <string name="YopgramShowSeconds">Hora con segundos</string>
     <string name="YopgramShowSecondsInfo">Muestra los segundos en la hora de los mensajes. Reinicia Yopgram para actualizar los mensajes abiertos.</string>
     <string name="YopgramExactCounts">Contadores exactos</string>

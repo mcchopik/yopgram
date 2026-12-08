@@ -21,7 +21,7 @@ import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.utils.PyObjectUtils
 import de.robv.android.xposed.XC_MethodReplacement
 import de.robv.android.xposed.XposedBridge
-import org.telegram.messenger.FileLog
+import com.exteragram.messenger.plugins.utils.PluginLog as FileLog
 import java.lang.reflect.InvocationTargetException
 
 class PyMethodReplacement : XC_MethodReplacement, AutoCloseable {

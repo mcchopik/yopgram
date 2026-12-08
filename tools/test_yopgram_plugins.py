@@ -17,6 +17,35 @@ PLUGINS = JAVA / "org/telegram/messenger/plugins"
 HAS_JDK = bool(shutil.which("javac") and shutil.which("java"))
 
 
+class PluginFileIntentTest(unittest.TestCase):
+    def test_external_plugin_files_open_the_yopgram_install_confirmation(self):
+        manifest = (ROOT / "TMessagesProj_App/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+        external_activity = (ROOT / "TMessagesProj_App/src/main/java/org/telegram/ui/YopgramPluginsActivity.java").read_text(encoding="utf-8")
+        launch_activity = (ROOT / "TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java").read_text(encoding="utf-8")
+        manager = (ROOT / "TMessagesProj/src/main/java/org/telegram/ui/YopgramPluginsFragment.java").read_text(encoding="utf-8")
+        self.assertIn(r'android:pathPattern=".*\\.plugin"', manifest)
+        self.assertIn("Intent.ACTION_VIEW", external_activity)
+        self.assertIn("launch.setData(source.getData())", external_activity)
+        self.assertIn("YopgramPluginsFragment.OPEN_ACTION.equals(action)", launch_activity)
+        self.assertIn("new YopgramPluginsFragment(intent.getData())", launch_activity)
+        self.assertIn("private void confirmImport()", manager)
+        self.assertIn(".setPositiveButton", manager)
+        self.assertIn(".importPlugin(currentAccount, uri", manager)
+
+    def test_extera_uses_its_own_plugin_queue_and_logcat(self):
+        extera = ROOT / "third_party/exteraGram/java/com/exteragram/messenger/plugins"
+        controller = (extera / "PluginsController.kt").read_text(encoding="utf-8")
+        client_utils = (ROOT / "third_party/exteraGram/python/client_utils.py").read_text(encoding="utf-8")
+        adapter = (ROOT / "tools/adapt_extera.py").read_text(encoding="utf-8")
+        self.assertIn("fun getPluginsQueue(): DispatchQueue", controller)
+        self.assertIn("if queue_name == PLUGINS_QUEUE:", client_utils)
+        self.assertIn("return PluginsController.getPluginsQueue()", client_utils)
+        self.assertIn("Could not adapt Extera's plugin queue accessor", adapter)
+        self.assertIn("PluginLog as FileLog", controller)
+        for source in extera.rglob("*.kt"):
+            self.assertNotIn("import org.telegram.messenger.FileLog", source.read_text(encoding="utf-8"), str(source))
+
+
 @unittest.skipUnless(HAS_JDK, "A JDK 17+ is required")
 class PluginIntegrationTest(unittest.TestCase):
     def test_account_handoff_and_private_uninstall(self):

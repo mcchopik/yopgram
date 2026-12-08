@@ -15,7 +15,7 @@
 package com.exteragram.messenger.plugins.hooks
 
 import com.exteragram.hook.HookHandle
-import org.telegram.messenger.FileLog
+import com.exteragram.messenger.plugins.utils.PluginLog as FileLog
 import java.util.concurrent.atomic.AtomicBoolean
 
 class PartialHookRecord(private val handle: HookHandle) : HookRecord {

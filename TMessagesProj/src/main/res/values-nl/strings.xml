@@ -1120,6 +1120,12 @@
     <string name="YopgramSmoothMenusInfo">Soepel schalen en vervagen bij openen en sluiten van het hoofdmenu.</string>
     <string name="YopgramAvatarDrop">Avatar-druppel</string>
     <string name="YopgramAvatarDropInfo">Laat de avatar vloeiend samensmelten met de camera-uitsparing, ook aan de zijkant. Schakel uit voor eenvoudig vervagen.</string>
+    <string name="YopgramLoginBlur">Vervaging van het inlogscherm</string>
+    <string name="YopgramLoginBlurInfo">Voegt een zachte, vervaagde gloed toe achter de aanmeldkaart.</string>
+    <string name="YopgramSnowfall">Sneeuwval</string>
+    <string name="YopgramSnowfallInfo">Toont bewegende sneeuwvlokken over chatachtergronden. Verbruikt extra batterij.</string>
+    <string name="YopgramSnowDepth">3D-sneeuwdiepte</string>
+    <string name="YopgramSnowDepthInfo">Varieert de grootte en snelheid van sneeuwvlokken voor een diepte-effect.</string>
     <string name="YopgramShowSeconds">Tijd met seconden</string>
     <string name="YopgramShowSecondsInfo">Toon seconden bij berichttijden. Start Yopgram opnieuw om geopende berichten te verversen.</string>
     <string name="YopgramExactCounts">Exacte tellers</string>

@@ -1279,6 +1279,12 @@
     <string name="YopgramSmoothMenusInfo">تحجيم وتلاشٍ سلسان عند فتح القائمة الرئيسية وإغلاقها.</string>
     <string name="YopgramAvatarDrop">قطرة الصورة الشخصية</string>
     <string name="YopgramAvatarDropInfo">دمج الصورة الشخصية بسلاسة مع فتحة الكاميرا، بما فيها الفتحات الجانبية. عطّل الخيار لاستخدام تلاشي بسيط.</string>
+    <string name="YopgramLoginBlur">تمويه شاشة تسجيل الدخول</string>
+    <string name="YopgramLoginBlurInfo">إضافة توهج ضبابي ناعم خلف بطاقة تسجيل الدخول.</string>
+    <string name="YopgramSnowfall">تساقط الثلج</string>
+    <string name="YopgramSnowfallInfo">عرض رقاقات ثلج متحركة فوق خلفيات المحادثات. يستهلك مزيدًا من البطارية.</string>
+    <string name="YopgramSnowDepth">عمق ثلجي ثلاثي الأبعاد</string>
+    <string name="YopgramSnowDepthInfo">تنويع حجم وسرعة رقاقات الثلج لإضافة تأثير العمق.</string>
     <string name="YopgramShowSeconds">الوقت بالثواني</string>
     <string name="YopgramShowSecondsInfo">عرض الثواني في أوقات الرسائل. أعد تشغيل Yopgram لتحديث الرسائل المفتوحة.</string>
     <string name="YopgramExactCounts">عدادات دقيقة</string>

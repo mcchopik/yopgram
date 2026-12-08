@@ -46,7 +46,7 @@ import org.simplifiles.SimpliFiles
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.DispatchQueue
-import org.telegram.messenger.FileLog
+import com.exteragram.messenger.plugins.utils.PluginLog as FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.NotificationCenter
@@ -1452,7 +1452,7 @@ class PluginsController private constructor() : PluginsHooks {
         }
 
         @JvmStatic
-        fun runOnPluginsQueue(runnable: Runnable) {
+        fun getPluginsQueue(): DispatchQueue {
             if (pluginQueue == null || !pluginQueue!!.isAlive) {
                 synchronized(PluginsController::class.java) {
                     if (pluginQueue == null || !pluginQueue!!.isAlive) {
@@ -1460,7 +1460,12 @@ class PluginsController private constructor() : PluginsHooks {
                     }
                 }
             }
-            pluginQueue!!.postRunnable(runnable)
+            return pluginQueue!!
+        }
+
+        @JvmStatic
+        fun runOnPluginsQueue(runnable: Runnable) {
+            getPluginsQueue().postRunnable(runnable)
         }
     }
 }

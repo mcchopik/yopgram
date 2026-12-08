@@ -12171,6 +12171,12 @@
     <string name="YopgramSmoothMenusInfo">Soft scaling and fading when opening and closing the main menu.</string>
     <string name="YopgramAvatarDrop">Avatar drop</string>
     <string name="YopgramAvatarDropInfo">Smoothly merge the avatar into the camera cutout, including side cutouts. Turn off for a simple fade.</string>
+    <string name="YopgramLoginBlur">Login screen blur</string>
+    <string name="YopgramLoginBlurInfo">Add a soft blurred glow behind the sign-in card.</string>
+    <string name="YopgramSnowfall">Snowfall</string>
+    <string name="YopgramSnowfallInfo">Show animated snowflakes over chat backgrounds. Uses extra battery.</string>
+    <string name="YopgramSnowDepth">3D snow depth</string>
+    <string name="YopgramSnowDepthInfo">Vary snowflake size and speed for a layered depth effect.</string>
     <string name="YopgramShowSeconds">Time with seconds</string>
     <string name="YopgramShowSecondsInfo">Show seconds in message times. Restart Yopgram to refresh existing messages.</string>
     <string name="YopgramExactCounts">Exact counters</string>

@@ -8777,7 +8777,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private void updateColors() {
-        fragmentView.setBackground(new org.telegram.ui.Components.YopgramLoginBackground());
+        fragmentView.setBackground(new org.telegram.ui.Components.yopgram.YopgramLoginBackground());
         slideViewsContainer.setBackground(Theme.createRoundRectDrawable(dp(24), Theme.getColor(Theme.key_windowBackgroundWhite)));
 
         backButtonFilterColor = applyColorFilter(backButtonView, Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), backButtonFilterColor, PorterDuff.Mode.SRC_ATOP);

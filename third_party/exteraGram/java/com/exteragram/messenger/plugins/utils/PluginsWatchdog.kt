@@ -22,7 +22,7 @@ import com.exteragram.messenger.plugins.Plugin
 import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.pip.PipController
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.FileLog
+import com.exteragram.messenger.plugins.utils.PluginLog as FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R

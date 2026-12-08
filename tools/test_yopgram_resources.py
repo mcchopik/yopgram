@@ -50,6 +50,17 @@ class YopgramResourcesTest(unittest.TestCase):
                     with self.subTest(source=str(path), resource=name):
                         self.assertIn(name, names)
 
+    def test_custom_value_files_feed_the_bundled_localizations(self):
+        app_plugin = (ROOT / "buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt").read_text(encoding="utf-8")
+        includes = set(re.findall(r'include\("([^"]+)"\)', app_plugin))
+        self.assertIn("*.xml", includes)
+        self.assertIn("values-*/*.xml", includes)
+        for language_dir in RES.glob("values-*"):
+            for name in ("extera_plugins.xml", "yopgram_community.xml"):
+                path = language_dir / name
+                if path.exists():
+                    self.assertTrue(ET.parse(path).getroot().findall("string"), str(path))
+
     def test_removed_alpha_and_local_badge_visibility_options_are_not_exposed(self):
         for path in RES.glob("values*/strings.xml"):
             with self.subTest(language=path.parent.name):

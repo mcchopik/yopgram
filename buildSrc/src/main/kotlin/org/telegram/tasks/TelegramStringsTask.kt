@@ -43,7 +43,7 @@ abstract class TelegramStringsTask : DefaultTask() {
 
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val stringsXml: ConfigurableFileCollection
+    abstract val valueResourceFiles: ConfigurableFileCollection
 
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -81,9 +81,9 @@ abstract class TelegramStringsTask : DefaultTask() {
             "other"
         )
 
-        // The plugin runs on the application now, so the default localization
-        // is composed from two values/strings.xml files.
-        val defaultLocalizationFiles = stringsXml.files.toList()
+        // Include value XML from both modules so strings in dedicated resources files
+        // are bundled together with strings.xml and remain resolvable by resource ID.
+        val defaultLocalizationFiles = valueResourceFiles.files.toList()
 
 
         // Union of all string resources defined in all localizations.

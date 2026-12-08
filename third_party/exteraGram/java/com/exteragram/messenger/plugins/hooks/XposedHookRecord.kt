@@ -15,7 +15,7 @@
 package com.exteragram.messenger.plugins.hooks
 
 import de.robv.android.xposed.XC_MethodHook
-import org.telegram.messenger.FileLog
+import com.exteragram.messenger.plugins.utils.PluginLog as FileLog
 import java.lang.reflect.Member
 import java.util.Collections
 import java.util.IdentityHashMap

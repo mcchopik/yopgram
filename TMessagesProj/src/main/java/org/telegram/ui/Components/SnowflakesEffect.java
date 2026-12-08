@@ -21,6 +21,7 @@ import androidx.core.graphics.ColorUtils;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.YopgramConfig;
 import org.telegram.ui.ActionBar.Theme;
 
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ public class SnowflakesEffect {
     private final Paint bitmapPaint = new Paint();
     private int colorKey = Theme.key_actionBarDefaultTitle;
     private int forcedColor;
+    private boolean depthEffect;
     private final int viewType;
     private final int maxCount;
 
@@ -120,6 +122,10 @@ public class SnowflakesEffect {
         updateColors();
     }
 
+    public void setDepthEffect(boolean enabled) {
+        depthEffect = enabled;
+    }
+
     public void updateColors() {
         final int color = forcedColor != 0 ? forcedColor : Theme.getColor(colorKey) & 0xffe6e6e6;
         if (this.color != color) {
@@ -155,14 +161,16 @@ public class SnowflakesEffect {
                     particle.alpha = AndroidUtilities.decelerateInterpolator.getInterpolation((particle.lifeTime - particle.currentTime) / 2000);
                 }
             }
-            particle.x += particle.vx * particle.velocity * dt / 500.0f;
-            particle.y += particle.vy * particle.velocity * dt / 500.0f;
+            float depth = depthEffect ? Math.max(0.35f, particle.scale) : 1.0f;
+            particle.x += particle.vx * particle.velocity * depth * dt / 500.0f;
+            particle.y += particle.vy * particle.velocity * depth * dt / 500.0f;
             particle.currentTime += dt;
         }
     }
 
     public void onDraw(View parent, Canvas canvas) {
-        if (parent == null || canvas == null || !LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND)) {
+        if (parent == null || canvas == null ||
+                (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND) && !YopgramConfig.isEnabled(YopgramConfig.Option.SNOWFALL))) {
             return;
         }
         updateColors(); // cheap (cached), follows theme switches: owners never call it
@@ -223,7 +231,7 @@ public class SnowflakesEffect {
                     newParticle.alpha = 0.0f;
                     newParticle.currentTime = 0;
 
-                    newParticle.scale = Utilities.random.nextFloat() * 1.2f;
+                    newParticle.scale = depthEffect ? 0.35f + Utilities.random.nextFloat() * 0.85f : 1.0f;
                     newParticle.type = Utilities.random.nextInt(2);
 
                     if (viewType == 0) {

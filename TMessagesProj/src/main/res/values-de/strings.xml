@@ -1411,6 +1411,12 @@
     <string name="YopgramSmoothMenusInfo">Sanftes Skalieren und Ausblenden beim Öffnen und Schließen des Hauptmenüs.</string>
     <string name="YopgramAvatarDrop">Avatar-Tropfen</string>
     <string name="YopgramAvatarDropInfo">Den Avatar sanft mit dem Kameraausschnitt verschmelzen, auch bei seitlichen Ausschnitten. Ausschalten für einfaches Ausblenden.</string>
+    <string name="YopgramLoginBlur">Unschärfe des Anmeldebildschirms</string>
+    <string name="YopgramLoginBlurInfo">Fügt hinter der Anmeldekarte einen sanften, unscharfen Lichtschein hinzu.</string>
+    <string name="YopgramSnowfall">Schneefall</string>
+    <string name="YopgramSnowfallInfo">Zeigt animierte Schneeflocken über Chat-Hintergründen. Verbraucht mehr Akku.</string>
+    <string name="YopgramSnowDepth">3D-Schneetiefe</string>
+    <string name="YopgramSnowDepthInfo">Variiert Größe und Geschwindigkeit der Flocken für einen Tiefeneffekt.</string>
     <string name="YopgramShowSeconds">Uhrzeit mit Sekunden</string>
     <string name="YopgramShowSecondsInfo">Sekunden bei Nachrichten anzeigen. Yopgram neu starten, um bereits geöffnete Nachrichten zu aktualisieren.</string>
     <string name="YopgramExactCounts">Genaue Zähler</string>

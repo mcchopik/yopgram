@@ -52,7 +52,8 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private static final int INSTALL_PERMISSION = 701;
     private static final int APPEARANCE = 100, PRIVACY = 101, CHATS = 102, DEVICE = 103, UPDATES = 104;
     private static final int HIDE_PHONE = 7, SMOOTH_MENUS = 8,
-            AVATAR_DROP = 9, SHOW_SECONDS = 10, EXACT_COUNTS = 11;
+            AVATAR_DROP = 9, SHOW_SECONDS = 10, EXACT_COUNTS = 11,
+            LOGIN_BLUR = 22, SNOWFALL = 23, SNOW_DEPTH = 24;
     private final int section;
     private YopgramUpdater.Update availableUpdate;
     private Thread updateThread;
@@ -167,6 +168,9 @@ public class YopgramSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(getString(R.string.YopgramFullEffectsInfo)));
             addOption(items, SMOOTH_MENUS, R.string.YopgramSmoothMenus, R.string.YopgramSmoothMenusInfo, YopgramConfig.Option.SMOOTH_MENUS);
             addOption(items, AVATAR_DROP, R.string.YopgramAvatarDrop, R.string.YopgramAvatarDropInfo, YopgramConfig.Option.AVATAR_DROP);
+            addOption(items, LOGIN_BLUR, R.string.YopgramLoginBlur, R.string.YopgramLoginBlurInfo, YopgramConfig.Option.LOGIN_BLUR);
+            addOption(items, SNOWFALL, R.string.YopgramSnowfall, R.string.YopgramSnowfallInfo, YopgramConfig.Option.SNOWFALL);
+            addOption(items, SNOW_DEPTH, R.string.YopgramSnowDepth, R.string.YopgramSnowDepthInfo, YopgramConfig.Option.SNOW_DEPTH);
             return;
         }
         if (section == DEVICE) {
@@ -226,6 +230,19 @@ public class YopgramSettingsActivity extends UniversalFragment {
                 YopgramConfig.toggle(option);
                 updateRows();
                 if (item.id == AVATAR_DROP || item.id == SHOW_SECONDS || item.id == EXACT_COUNTS) showRestartHint();
+                break;
+            case LOGIN_BLUR:
+                YopgramConfig.toggle(YopgramConfig.Option.LOGIN_BLUR);
+                updateRows();
+                showRestartHint();
+                break;
+            case SNOWFALL:
+                YopgramConfig.toggle(YopgramConfig.Option.SNOWFALL);
+                updateRows();
+                break;
+            case SNOW_DEPTH:
+                YopgramConfig.toggle(YopgramConfig.Option.SNOW_DEPTH);
+                updateRows();
                 break;
             case SCROLL_ANIMATIONS:
                 YopgramConfig.setScrollAnimationsEnabled(!YopgramConfig.areScrollAnimationsEnabled());

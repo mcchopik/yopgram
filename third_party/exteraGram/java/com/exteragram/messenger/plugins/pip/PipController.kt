@@ -26,7 +26,7 @@ import org.simplifiles.archive.CancellationToken
 import org.simplifiles.archive.ExtractionTargetPolicy
 import org.simplifiles.archive.security.SecurityPolicy
 import org.simplifiles.files.OverwritePolicy
-import org.telegram.messenger.FileLog
+import com.exteragram.messenger.plugins.utils.PluginLog as FileLog
 import java.io.File
 import java.io.IOException
 import java.io.InputStream

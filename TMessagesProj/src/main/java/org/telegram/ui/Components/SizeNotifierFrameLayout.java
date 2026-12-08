@@ -51,6 +51,7 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.YopgramConfig;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AdjustPanLayoutHelper;
 import org.telegram.ui.ActionBar.INavigationLayout;
@@ -754,12 +755,17 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     }
 
     private void checkSnowflake(Canvas canvas) {
-        if (backgroundView != null && Theme.canStartHolidayAnimation() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND)) {
+        boolean holidaySnow = Theme.canStartHolidayAnimation() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND);
+        boolean customSnow = YopgramConfig.isEnabled(YopgramConfig.Option.SNOWFALL);
+        if (backgroundView != null && (holidaySnow || customSnow)) {
             if (snowflakesEffect == null) {
                 snowflakesEffect = new SnowflakesEffect(1);
                 snowflakesEffect.setForcedColor(0xFFFFFFFF);
             }
+            snowflakesEffect.setDepthEffect(customSnow && YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_DEPTH));
             snowflakesEffect.onDraw(backgroundView, canvas);
+        } else {
+            snowflakesEffect = null;
         }
     }
 

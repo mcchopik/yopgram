@@ -104,6 +104,8 @@ def _account_instance(account: Optional[int], helper: str):
 
 def get_queue_by_name(queue_name: str) -> Optional[DispatchQueue]:
     try:
+        if queue_name == PLUGINS_QUEUE:
+            return PluginsController.getPluginsQueue()
         field = Utilities.getClass().getField(queue_name)
         field.setAccessible(True)
         queue_instance = field.get(None)

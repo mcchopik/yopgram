@@ -4,6 +4,7 @@
 package org.telegram.messenger.plugins.extera;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.exteragram.messenger.plugins.Plugin;
 import com.exteragram.messenger.plugins.PluginsController;
@@ -12,7 +13,6 @@ import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.telegram.messenger.FileLog;
 import org.telegram.messenger.Utilities;
 
 import java.io.File;
@@ -84,7 +84,7 @@ public final class ExteraPluginManager implements ExteraRuntimeApi {
                         catch (Exception error) { result.completeExceptionally(error); }
                     }
                 });
-            } catch (Exception | LinkageError error) { result.completeExceptionally(error); FileLog.e(error); }
+            } catch (Exception | LinkageError error) { result.completeExceptionally(error); Log.e("YopgramExtera", "Failed to initialize Extera plugins", error); }
         });
         return result;
     }

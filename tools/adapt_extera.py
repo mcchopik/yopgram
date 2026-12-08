@@ -126,7 +126,60 @@ def main():
                 pluginQueue!!.handler != null &&
                 Thread.currentThread() == pluginQueue!!.handler.looper.thread''', '''        val queue = pluginQueue ?: return false
         return Thread.currentThread() == queue.handler.looper.thread''')
+    controller, queue_method_count = re.subn(
+        r"        @JvmStatic\n        fun runOnPluginsQueue\(runnable: Runnable\) \{.*?\n        \}",
+        '''        @JvmStatic
+        fun getPluginsQueue(): DispatchQueue {
+            if (pluginQueue == null || !pluginQueue!!.isAlive) {
+                synchronized(PluginsController::class.java) {
+                    if (pluginQueue == null || !pluginQueue!!.isAlive) {
+                        pluginQueue = DispatchQueue("pluginsQueue")
+                    }
+                }
+            }
+            return pluginQueue!!
+        }
+
+        @JvmStatic
+        fun runOnPluginsQueue(runnable: Runnable) {
+            getPluginsQueue().postRunnable(runnable)
+        }''',
+        controller,
+        count=1,
+        flags=re.S,
+    )
+    if queue_method_count != 1:
+        raise RuntimeError("Could not adapt Extera's plugin queue accessor")
     (DEST / "java/com/exteragram/messenger/plugins/PluginsController.kt").write_text(controller)
+
+    client_utils_path = args.checkout / "plugins-pysdk/src/client_utils.py"
+    client_utils = client_utils_path.read_text()
+    queue_lookup = '''def get_queue_by_name(queue_name: str) -> Optional[DispatchQueue]:
+    try:
+        field = Utilities.getClass().getField(queue_name)
+        field.setAccessible(True)
+        queue_instance = field.get(None)
+        return queue_instance if isinstance(queue_instance, DispatchQueue) else None
+    except Exception as e:
+        log(f"Error getting queue '{queue_name}': {e}\\n{traceback.format_exc()}")
+        return None
+'''
+    adapted_queue_lookup = '''def get_queue_by_name(queue_name: str) -> Optional[DispatchQueue]:
+    try:
+        if queue_name == PLUGINS_QUEUE:
+            return PluginsController.getPluginsQueue()
+        field = Utilities.getClass().getField(queue_name)
+        field.setAccessible(True)
+        queue_instance = field.get(None)
+        return queue_instance if isinstance(queue_instance, DispatchQueue) else None
+    except Exception as e:
+        log(f"Error getting queue '{queue_name}': {e}\\n{traceback.format_exc()}")
+        return None
+'''
+    if queue_lookup not in client_utils:
+        raise RuntimeError("Could not adapt Extera client_utils plugin queue lookup")
+    client_utils = client_utils.replace(queue_lookup, adapted_queue_lookup, 1)
+    (DEST / "python/client_utils.py").write_text(client_utils)
 
     app_path = args.checkout / "TMessagesProj/src/main/java/com/exteragram/messenger/utils/AppUtils.java"
     app = lines(app_path, 1, 294) + '''        builder.append(BuildVars.BUILD_VERSION_STRING);
@@ -136,6 +189,8 @@ def main():
 ''' + lines(app_path, 317, 360)
     app = app.replace('version1.split("\\\\.")', 'version1.replaceAll("[-+].*$", "").split("\\\\.")')
     app = app.replace('version2.split("\\\\.")', 'version2.replaceAll("[-+].*$", "").split("\\\\.")')
+    app = app.replace("import org.telegram.messenger.FileLog;\n", "")
+    app = app.replace("FileLog.e(e);", 'Log.e("ExteraAppUtils", "Could not verify the app signature", e);')
     app = app.replace('ContextCompat.getColor(ApplicationLoader.applicationContext, R.color.ic_background)',
                       'Theme.getColor(Theme.key_actionBarDefault)')
     (DEST / "java/com/exteragram/messenger/utils/AppUtils.java").write_text(app)
@@ -169,6 +224,29 @@ def main():
                 output.append(item)
         ET.indent(output)
         (values / "extera_plugins.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<!-- Based on exteraGram; see third_party/exteraGram. -->\n' + ET.tostring(output, encoding="unicode") + "\n")
+    plugin_log = DEST / "java/com/exteragram/messenger/plugins/utils/PluginLog.kt"
+    plugin_log.write_text('''package com.exteragram.messenger.plugins.utils
+
+import android.util.Log
+
+/** Plugin diagnostics go to Android Logcat without creating persistent app log files. */
+object PluginLog {
+    private const val TAG = "ExteraPlugins"
+
+    @JvmStatic fun d(message: String) { Log.d(TAG, message) }
+    @JvmStatic fun w(message: String) { Log.w(TAG, message) }
+    @JvmStatic fun e(message: String) { Log.e(TAG, message) }
+    @JvmStatic fun e(message: String, error: Throwable) { Log.e(TAG, message, error) }
+    @JvmStatic fun e(error: Throwable) { Log.e(TAG, error.message ?: error.javaClass.simpleName, error) }
+}
+''')
+    for source in (DEST / "java/com/exteragram/messenger/plugins").rglob("*.kt"):
+        plugin_source = source.read_text()
+        plugin_source = plugin_source.replace(
+            "import org.telegram.messenger.FileLog\n",
+            "import com.exteragram.messenger.plugins.utils.PluginLog as FileLog\n",
+        )
+        source.write_text(plugin_source)
     print("Generated Yopgram host adapters and imported exteraGram plugin translations")
 
 

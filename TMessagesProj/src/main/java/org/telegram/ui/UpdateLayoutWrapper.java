@@ -20,7 +20,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.YopgramUpdater;
 import org.telegram.ui.ActionBar.Theme;
-import org.telegram.ui.Components.YopgramUpdateSheet;
+import org.telegram.ui.Components.yopgram.YopgramUpdateSheet;
 
 public class UpdateLayoutWrapper extends ViewGroup implements NotificationCenter.NotificationCenterDelegate {
     public static final int HEIGHT = 44;

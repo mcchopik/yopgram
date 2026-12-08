@@ -20,7 +20,7 @@ import com.exteragram.messenger.plugins.PluginsConstants
 import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.hooks.HookFilter
 import de.robv.android.xposed.XC_MethodHook
-import org.telegram.messenger.FileLog
+import com.exteragram.messenger.plugins.utils.PluginLog as FileLog
 
 class PyMethodHook : XC_MethodHook, AutoCloseable {
     private val pluginId: String

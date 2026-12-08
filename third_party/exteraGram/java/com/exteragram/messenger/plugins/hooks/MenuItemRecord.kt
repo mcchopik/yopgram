@@ -20,7 +20,7 @@ import com.exteragram.messenger.plugins.PluginsController
 import com.exteragram.messenger.plugins.utils.PyObjectUtils
 import org.mvel2.MVEL
 import org.telegram.messenger.ApplicationLoader
-import org.telegram.messenger.FileLog
+import com.exteragram.messenger.plugins.utils.PluginLog as FileLog
 import java.io.Serializable
 import java.util.UUID
 

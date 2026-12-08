@@ -312,6 +312,12 @@
     <string name="YopgramSmoothMenusInfo">М’яке масштабування й згасання головного меню під час відкриття та закриття.</string>
     <string name="YopgramAvatarDrop">Аватар-крапля</string>
     <string name="YopgramAvatarDropInfo">Плавне злиття аватара з вирізом камери, зокрема бічним. Вимкніть для звичайного згасання.</string>
+    <string name="YopgramLoginBlur">Розмиття екрана входу</string>
+    <string name="YopgramLoginBlurInfo">Додає м’яке розмите сяйво за карткою входу.</string>
+    <string name="YopgramSnowfall">Снігопад</string>
+    <string name="YopgramSnowfallInfo">Показувати анімовані сніжинки поверх тла чатів. Збільшує витрати заряду.</string>
+    <string name="YopgramSnowDepth">3D-глибина снігу</string>
+    <string name="YopgramSnowDepthInfo">Змінювати розмір і швидкість сніжинок для ефекту глибини.</string>
     <string name="YopgramShowSeconds">Час із секундами</string>
     <string name="YopgramShowSecondsInfo">Показувати секунди в часі повідомлень. Перезапустіть Yopgram для оновлення відкритих повідомлень.</string>
     <string name="YopgramExactCounts">Точні лічильники</string>

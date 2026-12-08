@@ -1172,6 +1172,12 @@
     <string name="YopgramSmoothMenusInfo">주 메뉴를 열고 닫을 때 부드러운 크기 조절과 페이드 효과를 사용합니다.</string>
     <string name="YopgramAvatarDrop">물방울 프로필 사진</string>
     <string name="YopgramAvatarDropInfo">프로필 사진이 카메라 구멍으로 부드럽게 합쳐집니다. 측면 구멍도 지원합니다. 끄면 단순 페이드 효과를 사용합니다.</string>
+    <string name="YopgramLoginBlur">로그인 화면 흐림</string>
+    <string name="YopgramLoginBlurInfo">로그인 카드 뒤에 부드러운 흐림 효과를 표시합니다.</string>
+    <string name="YopgramSnowfall">눈 내리기</string>
+    <string name="YopgramSnowfallInfo">채팅 배경 위에 움직이는 눈송이를 표시합니다. 배터리를 더 사용합니다.</string>
+    <string name="YopgramSnowDepth">3D 눈 깊이 효과</string>
+    <string name="YopgramSnowDepthInfo">눈송이의 크기와 속도를 다르게 하여 깊이감을 줍니다.</string>
     <string name="YopgramShowSeconds">초 단위 시간</string>
     <string name="YopgramShowSecondsInfo">메시지 시간에 초를 표시합니다. 기존 메시지를 갱신하려면 Yopgram을 다시 시작하세요.</string>
     <string name="YopgramExactCounts">정확한 숫자</string>

@@ -1,4 +1,4 @@
-package org.telegram.ui.Components;
+package org.telegram.ui.Components.yopgram;
 
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
