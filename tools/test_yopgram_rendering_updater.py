@@ -22,8 +22,12 @@ class RenderingUpdaterTest(unittest.TestCase):
                 "androidx/annotation/RequiresApi.java": "package androidx.annotation; public @interface RequiresApi { int api(); }",
                 "org/telegram/messenger/MediaDataController.java": "package org.telegram.messenger; public class MediaDataController { public static long calcHash(long hash, long value) { return hash * 31 + value; } }",
                 "android/content/SharedPreferences.java": """package android.content; public interface SharedPreferences {
-                    String getString(String key, String fallback); boolean getBoolean(String key, boolean fallback); Editor edit();
-                    interface Editor { Editor putString(String key, String value); Editor putBoolean(String key, boolean value); void apply(); }
+                    String getString(String key, String fallback); boolean getBoolean(String key, boolean fallback);
+                    int getInt(String key, int fallback); Editor edit();
+                    interface Editor {
+                        Editor putString(String key, String value); Editor putBoolean(String key, boolean value);
+                        Editor putInt(String key, int value); void apply();
+                    }
                 }""",
                 "android/content/Context.java": """package android.content; public class Context {
                     public static final int MODE_PRIVATE=0;
@@ -34,15 +38,17 @@ class RenderingUpdaterTest(unittest.TestCase):
                     public java.io.File getCacheDir() { return new java.io.File(System.getProperty("java.io.tmpdir")); }
                     public SharedPreferences getSharedPreferences(String name,int mode) {
                         return preferences.computeIfAbsent(name,key -> new SharedPreferences() {
-                            private final java.util.Map<String,Object> values=new java.util.HashMap<>();
-                            public String getString(String key,String fallback) { return (String)values.getOrDefault(key,fallback); }
-                            public boolean getBoolean(String key,boolean fallback) { return (Boolean)values.getOrDefault(key,fallback); }
-                            public Editor edit() { return new Editor() {
-                                private final java.util.Map<String,Object> pending=new java.util.HashMap<>();
-                                public Editor putString(String key,String value) { pending.put(key,value); return this; }
-                                public Editor putBoolean(String key,boolean value) { pending.put(key,value); return this; }
-                                public void apply() { values.putAll(pending); }
-                            }; }
+                             private final java.util.Map<String,Object> values=new java.util.HashMap<>();
+                             public String getString(String key,String fallback) { return (String)values.getOrDefault(key,fallback); }
+                             public boolean getBoolean(String key,boolean fallback) { return (Boolean)values.getOrDefault(key,fallback); }
+                             public int getInt(String key,int fallback) { return (Integer)values.getOrDefault(key,fallback); }
+                             public Editor edit() { return new Editor() {
+                                 private final java.util.Map<String,Object> pending=new java.util.HashMap<>();
+                                 public Editor putString(String key,String value) { pending.put(key,value); return this; }
+                                 public Editor putBoolean(String key,boolean value) { pending.put(key,value); return this; }
+                                 public Editor putInt(String key,int value) { pending.put(key,value); return this; }
+                                 public void apply() { values.putAll(pending); }
+                             }; }
                         });
                     }
                 }""",
