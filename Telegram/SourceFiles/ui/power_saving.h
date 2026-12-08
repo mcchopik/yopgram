@@ -38,7 +38,13 @@ void SetForceAll(bool force);
 [[nodiscard]] rpl::producer<> Changes();
 
 [[nodiscard]] inline bool On(Flag flag) {
-	return ForceAll() || (Current() & flag) || (flag == kAnimations && !YopgramAnimationsEnabled());
+	// Yopgram's Android client keeps motion enabled unless the user explicitly
+	// disables it.  Let the Yopgram toggle win over the generic Lite Mode
+	// animation flag, while preserving Lite Mode for every other effect.
+	if (flag == kAnimations) {
+		return ForceAll() || !YopgramAnimationsEnabled();
+	}
+	return ForceAll() || (Current() & flag);
 }
 [[nodiscard]] inline rpl::producer<bool> OnValue(Flag flag) {
 	return rpl::single(On(flag)) | rpl::then(Changes() | rpl::map([=] {

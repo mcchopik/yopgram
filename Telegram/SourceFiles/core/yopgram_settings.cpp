@@ -18,6 +18,7 @@
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include <dwmapi.h>
 #endif
 
 namespace Yopgram {
@@ -172,9 +173,54 @@ void ApplyWindowEffects(QWidget *window) {
 		window->setWindowOpacity(targetOpacity);
 	}
 #ifdef Q_OS_WIN
-	// The undocumented Windows 10 accent API is intentionally not used.
-	// Windows 11 22H2+ implements DWMWA_SYSTEMBACKDROP_TYPE (38).
-	// Earlier Windows versions return E_INVALIDARG and keep an opaque window.
+	// Windows 10 and Windows 11 both support the composition attribute API.
+	// It is the only reliable way to get a visible acrylic/frosted surface on
+	// Windows 10, while the DWM system backdrop remains the Windows 11 fallback.
+	struct AccentPolicy {
+		DWORD state;
+		DWORD flags;
+		DWORD gradientColor;
+		DWORD animationId;
+	};
+	struct WindowCompositionAttributeData {
+		DWORD attribute;
+		PVOID data;
+		SIZE_T sizeOfData;
+	};
+	using SetWindowCompositionAttribute = BOOL (WINAPI *)(
+		HWND,
+		WindowCompositionAttributeData *);
+	constexpr DWORD kWcaAccentPolicy = 19;
+	constexpr DWORD kAccentDisabled = 0;
+	constexpr DWORD kAccentBlurBehind = 3;
+	constexpr DWORD kAccentAcrylicBlurBehind = 4;
+	const auto hwnd = reinterpret_cast<HWND>(window->winId());
+	const auto accent = reinterpret_cast<SetWindowCompositionAttribute>(
+		QLibrary::resolve(QStringLiteral("user32"), "SetWindowCompositionAttribute"));
+	if (accent) {
+		const auto preset = BlurPreset();
+		const auto alpha = DWORD(std::clamp(
+			WindowOpacity() * 255 / 100,
+			150,
+			255));
+		const auto state = (preset == 0)
+			? kAccentDisabled
+			: (preset >= 3 ? kAccentAcrylicBlurBehind : kAccentBlurBehind);
+		AccentPolicy policy{
+			.state = state,
+			.flags = 2,
+			.gradientColor = (alpha << 24) | 0x161B26,
+			.animationId = 0,
+		};
+		WindowCompositionAttributeData data{
+			.attribute = kWcaAccentPolicy,
+			.data = &policy,
+			.sizeOfData = sizeof(policy),
+		};
+		accent(hwnd, &data);
+	}
+	// Windows 11 22H2+ also exposes DWMWA_SYSTEMBACKDROP_TYPE.  Keep it as
+	// a fallback for hosts where the accent API is unavailable.
 	using SetAttribute = HRESULT (WINAPI *)(HWND, DWORD, LPCVOID, DWORD);
 	static const auto setAttribute = reinterpret_cast<SetAttribute>(
 		QLibrary::resolve(QStringLiteral("dwmapi"), "DwmSetWindowAttribute"));

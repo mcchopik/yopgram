@@ -646,6 +646,12 @@ void MainWindow::handleActiveChanged(bool active) {
 
 void MainWindow::handleVisibleChanged(bool visible) {
 	if (visible) {
+		if (Yopgram::AnimationsEnabled()) {
+			// Apply the Android-style entrance fade after the native window is
+			// visible, so the first frame is actually animated on Windows 10/11.
+			setWindowOpacity(0.0);
+			Yopgram::ApplyWindowEffects(this);
+		}
 		if (_maximizedBeforeHide) {
 			DEBUG_LOG(("Window Pos: Window was maximized before hidding, setting maximized."));
 			setWindowState(Qt::WindowMaximized);

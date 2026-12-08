@@ -46,8 +46,8 @@ Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\README_YOPGRAM.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\Yopgram"; Filename: "{app}\Telegram.exe"
-Name: "{userdesktop}\Yopgram"; Filename: "{app}\Telegram.exe"; Tasks: desktopicon
+Name: "{group}\Yopgram Desktop"; Filename: "{app}\Telegram.exe"
+Name: "{userdesktop}\Yopgram Desktop"; Filename: "{app}\Telegram.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Telegram.exe"; Description: "{cm:LaunchProgram,Yopgram Desktop}"; Flags: nowait postinstall skipifsilent
