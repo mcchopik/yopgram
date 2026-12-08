@@ -180,7 +180,7 @@ void SlideAnimation::setTopSkip(int skip) {
 }
 
 void SlideAnimation::setWithFade(bool withFade) {
-	_withFade = withFade;
+	_withFade = withFade || Yopgram::AnimationsEnabled();
 }
 
 void Window::SlideAnimation::setDuration(crl::time duration) {
@@ -205,7 +205,7 @@ void SlideAnimation::start() {
 		std::swap(_cacheUnder, _cacheOver);
 	}
 	const auto fromBottom = (_direction == SlideDirection::FromBottom);
-	const auto curve = fromBottom ? anim::easeOutQuint : transition();
+	const auto curve = (fromBottom || Yopgram::AnimationsEnabled()) ? anim::easeOutQuint : transition();
 	const auto duration = fromBottom
 		? (st::slideDuration * 2)
 		: (_duration ? _duration : st::slideDuration);

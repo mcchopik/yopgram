@@ -8,6 +8,8 @@
 #include "lang/lang_tag.h"
 
 #include <QtCore/QLibrary>
+#include <QtCore/QPropertyAnimation>
+#include <QtCore/QEasingCurve>
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QWidget>
 #include <algorithm>
@@ -140,7 +142,7 @@ void SetWindowOpacity(int percent) {
 }
 
 int BlurPreset() {
-	return std::clamp(Core::App().settings().readPref<int>(kBlur, 0), 0, 4);
+	return std::clamp(Core::App().settings().readPref<int>(kBlur, 4), 0, 4);
 }
 
 void SetBlurPreset(int preset) {
@@ -152,7 +154,23 @@ void SetBlurPreset(int preset) {
 
 void ApplyWindowEffects(QWidget *window) {
 	window->setProperty("yopgramMainWindow", true);
-	window->setWindowOpacity(WindowOpacity() / 100.);
+	const auto targetOpacity = WindowOpacity() / 100.;
+	if (window->isVisible() && AnimationsEnabled()) {
+		if (const auto previous = window->findChild<QPropertyAnimation*>(
+				QStringLiteral("yopgramOpacityTransition"), Qt::FindDirectChildrenOnly)) {
+			previous->stop();
+			delete previous;
+		}
+		const auto animation = new QPropertyAnimation(window, "windowOpacity", window);
+		animation->setObjectName(QStringLiteral("yopgramOpacityTransition"));
+		animation->setDuration(int(AnimationDuration(240)));
+		animation->setStartValue(window->windowOpacity());
+		animation->setEndValue(targetOpacity);
+		animation->setEasingCurve(QEasingCurve::InOutCubic);
+		animation->start(QAbstractAnimation::DeleteWhenStopped);
+	} else {
+		window->setWindowOpacity(targetOpacity);
+	}
 #ifdef Q_OS_WIN
 	// The undocumented Windows 10 accent API is intentionally not used.
 	// Windows 11 22H2+ implements DWMWA_SYSTEMBACKDROP_TYPE (38).

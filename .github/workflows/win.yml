@@ -159,19 +159,19 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-${{ env.CACHE_KEY }}
+          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-release-${{ env.CACHE_KEY }}
           restore-keys: ${{ runner.OS }}-${{ matrix.arch }}-libs-
 
       - name: Libraries.
         run: |
           set CARGO_INCREMENTAL=0
           python %TBUILD%\%REPO_NAME%\.agents\skills\process-inbox\scripts\workspace.py build-wait
-          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent
+          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent
 
       - name: Read configuration matrix.
         shell: bash
         run: |
-          ARTIFACT_NAME="Yopgram-Windows-Debug"
+          ARTIFACT_NAME="Yopgram-Windows-Release"
 
           ARCH=""
           if [ -n "${{ matrix.arch }}" ]; then
@@ -223,7 +223,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ env.LibrariesPath }}
-          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-${{ env.CACHE_KEY }}
+          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-release-${{ env.CACHE_KEY }}
 
       - name: Yopgram Desktop build.
         env:
@@ -242,7 +242,7 @@ jobs:
           %TDESKTOP_BUILD_ARCH% ^
           -D TDESKTOP_API_ID=%TDESKTOP_API_ID% ^
           -D TDESKTOP_API_HASH=%TDESKTOP_API_HASH% ^
-          -D CMAKE_CONFIGURATION_TYPES=Debug ^
+          -D CMAKE_CONFIGURATION_TYPES=Release ^
           -D CMAKE_COMPILE_WARNING_AS_ERROR=ON ^
           -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
@@ -252,7 +252,7 @@ jobs:
 
           if errorlevel 1 exit /b 1
           python ..\.agents\skills\process-inbox\scripts\workspace.py build-wait
-          cmake --build ..\out --config Debug --target Telegram --parallel 2
+          cmake --build ..\out --config Release --target Telegram --parallel 2
 
       - name: Move artifact.
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
@@ -260,7 +260,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $repo = Join-Path $env:TBUILD $env:REPO_NAME
-          $buildDir = Join-Path $repo 'out/Debug'
+          $buildDir = Join-Path $repo 'out/Release'
           $artifactDir = Join-Path $env:GITHUB_WORKSPACE 'artifact'
           New-Item -ItemType Directory -Path $artifactDir -Force | Out-Null
           Copy-Item -LiteralPath (Join-Path $buildDir 'Telegram.exe') -Destination $artifactDir -Force
@@ -275,7 +275,7 @@ jobs:
           $repo = "$env:TBUILD\$env:REPO_NAME"
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path -LiteralPath $iscc)) { throw 'Inno Setup 6 is missing on the runner.' }
-          & $iscc "/DBuildDir=$repo\out\Debug" "/DOutputDir=$env:GITHUB_WORKSPACE\artifact" "$repo\packaging\windows\yopgram.iss"
+          & $iscc "/DBuildDir=$repo\out\Release" "/DOutputDir=$env:GITHUB_WORKSPACE\artifact" "$repo\packaging\windows\yopgram.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed: $LASTEXITCODE" }
 
       - uses: actions/upload-artifact@v4

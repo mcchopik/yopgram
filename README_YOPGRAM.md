@@ -53,8 +53,8 @@ separate; compatibility with arbitrary new Android plugins is not implied.
 ## Implemented desktop features
 
 Settings > Yopgram Settings exposes an embedded AMOLED theme, window opacity
-(70РІР‚вЂњ100%), five Windows backdrop selections, an animation master switch,
-animation duration (50РІР‚вЂњ200%), smooth chat scrolling and avatar transitions,
+(70Р Р†Р вЂљРІР‚Сљ100%), five Windows backdrop selections, an animation master switch,
+animation duration (50Р Р†Р вЂљРІР‚Сљ200%), smooth chat scrolling and avatar transitions,
 message timestamp seconds, exact abbreviated counts, the existing phone-number
 concealment setting and device-session naming. Preferences persist locally.
 Existing messages may require reopening the chat after changing timestamp format.
@@ -109,3 +109,18 @@ builds only the application (the default when no switch is supplied).
 packages an existing `out/Debug/Telegram.exe` without recompiling it.
 Supply both switches to compile and then package. Installers go to
 `packaging/output`. The optional `modules` directory is included when present.
+
+## Release builds and visual transitions
+
+Windows CI now builds Release, retaining the existing dependency restore prefixes.
+Preparation completes missing Release library variants from the restored cache;
+the completed result is saved under a separate release cache key. Debug-only
+libraries cannot safely be linked into a Release application.
+Local builds default to Release; pass `-Configuration Debug` to build Debug.
+Use the same configuration for `-Program` and `-Installer`.
+Window opacity changes animate with an eased transition, and section navigation
+adds crossfades with quintic easing. The animation master switch still applies.
+New profiles default to the stronger Windows 11 Acrylic backdrop (Full preset);
+existing saved backdrop choices remain unchanged. Windows controls its blur radius,
+and opaque Qt surfaces can still obscure the backdrop. This does not implement
+per-pixel blur of the entire chat surface or Windows 10 Acrylic.

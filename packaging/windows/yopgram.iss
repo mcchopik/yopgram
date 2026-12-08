@@ -1,7 +1,7 @@
 ; One x64 setup executable for Windows 10 and Windows 11.
 ; ARM64 Windows 11 may run the x64 client through OS emulation.
 #ifndef BuildDir
-  #define BuildDir "..\..\out\Debug"
+  #define BuildDir "..\..\out\Release"
 #endif
 #ifndef OutputDir
   #define OutputDir "..\output"
