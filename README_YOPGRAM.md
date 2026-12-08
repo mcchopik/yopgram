@@ -53,8 +53,8 @@ separate; compatibility with arbitrary new Android plugins is not implied.
 ## Implemented desktop features
 
 Settings > Yopgram Settings exposes an embedded AMOLED theme, window opacity
-(70вЂ“100%), five Windows backdrop selections, an animation master switch,
-animation duration (50вЂ“200%), smooth chat scrolling and avatar transitions,
+(70РІР‚вЂњ100%), five Windows backdrop selections, an animation master switch,
+animation duration (50РІР‚вЂњ200%), smooth chat scrolling and avatar transitions,
 message timestamp seconds, exact abbreviated counts, the existing phone-number
 concealment setting and device-session naming. Preferences persist locally.
 Existing messages may require reopening the chat after changing timestamp format.
@@ -99,3 +99,13 @@ a common Windows 10/11 x64 installer. Native x86 and ARM64 packages are not
 produced by this workflow. Installer compilation and installation must both be
 validated before distributing a release. Windows 10/11 runtime testing
 and visual comparison remain necessary even after CI compilation succeeds.
+
+## Separate local build commands
+
+`powershell -ExecutionPolicy Bypass -File .\Build-Yopgram.ps1 -Program`
+builds only the application (the default when no switch is supplied).
+
+`powershell -ExecutionPolicy Bypass -File .\Build-Yopgram.ps1 -Installer`
+packages an existing `out/Debug/Telegram.exe` without recompiling it.
+Supply both switches to compile and then package. Installers go to
+`packaging/output`. The optional `modules` directory is included when present.

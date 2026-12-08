@@ -260,8 +260,8 @@ jobs:
           set OUT=%TBUILD%\%REPO_NAME%\out\Debug
           mkdir artifact
           copy %OUT%\Telegram.exe artifact/
-          xcopy %OUT%\modules artifact\modules\ /E /I /Y
-          if errorlevel 1 exit /b 1
+          if exist %OUT%\modules xcopy %OUT%\modules artifact\modules\ /E /I /Y
+          if not exist artifact\Telegram.exe exit /b 1
           copy %TBUILD%\%REPO_NAME%\README_YOPGRAM.md artifact/
       - name: Build Windows 10/11 installer.
         shell: pwsh
