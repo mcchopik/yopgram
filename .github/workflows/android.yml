@@ -212,7 +212,11 @@ jobs:
           # On a rerun, reuse the originally published APK's metadata.
           gh release download "$TAG" --pattern "$metadata" --dir "$published" --repo "$GITHUB_REPOSITORY"
           if gh release view "$latest_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release download "$latest_tag" --pattern "$metadata" --dir "$previous" --repo "$GITHUB_REPOSITORY"
+            has_previous_metadata="$(gh release view "$latest_tag" --repo "$GITHUB_REPOSITORY" \
+              --json assets --jq ".assets | any(.name == \"$metadata\")")"
+            if [ "$has_previous_metadata" = true ]; then
+              gh release download "$latest_tag" --pattern "$metadata" --dir "$previous" --repo "$GITHUB_REPOSITORY"
+            fi
           fi
           export PUBLISHED_METADATA="$published/$metadata" PREVIOUS_METADATA="$previous/$metadata"
           advance="$(python3 -B - <<'PY'
