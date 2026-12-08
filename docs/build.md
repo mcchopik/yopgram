@@ -4,7 +4,7 @@
 
 - JDK 21.
 - Python 3.11 для Chaquopy и проверки SDK модулей.
-- Android SDK 37, Build Tools 36.0.0, NDK 27.2.12479018 и CMake 3.22.1.
+- Android SDK 37.2, Build Tools 36.0.0, NDK 27.2.12479018 и CMake 3.22.1.
 - Git с поддержкой подмодулей. Gradle запускается через wrapper из репозитория.
 
 ## Подготовка
@@ -37,7 +37,7 @@ PYTHONPATH=third_party/exteraGram/python:third_party/exteraGram/tests \
 git diff --check
 ```
 
-Переменная `ANDROID_JAR` с путём к `platforms/android-37/android.jar` включает дополнительную локальную проверку Java-интеграции.
+Переменная `ANDROID_JAR` с путём к `platforms/android-37.2/android.jar` включает дополнительную локальную проверку Java-интеграции.
 
 ## Beta APK
 
