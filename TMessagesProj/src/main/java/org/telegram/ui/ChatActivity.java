@@ -1870,6 +1870,11 @@ public class ChatActivity extends BaseFragment implements
             }
 
             @Override
+            public boolean limitReached() {
+                return false;
+            }
+
+            @Override
             public void getPaddings(int[] paddings) {
                 paddings[0] = (int) chatListViewPaddingTop;
                 paddings[1] = blurredViewBottomOffset;
