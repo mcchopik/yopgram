@@ -301,6 +301,10 @@ status = 0
 try:
     if operation == "view":
         status = 0 if tag in releases else 1
+        if status == 0 and "--json" in args and "--jq" in args:
+            query = args[args.index("--jq") + 1]
+            asset = query.split('"')[1]
+            print("true" if asset in releases[tag]["assets"] else "false")
     elif operation == "create":
         if tag in releases:
             raise ValueError("Release already exists")
@@ -406,6 +410,16 @@ sys.exit(status)
         state = self.publish("release", digest="b" * 64)
         self.assertEqual(state["releases"]["release-10"], original)
         pointer = json.loads(state["releases"]["release-latest"]["assets"]["update-release.json"])
+        self.assertEqual(pointer["sha256"], "a" * 64)
+
+    def test_rerun_recovers_existing_latest_release_without_metadata(self):
+        state = self.publish("beta")
+        original = state["releases"]["beta-10"]
+        state["releases"]["beta-latest"]["assets"].clear()
+        self.state.write_text(json.dumps(state))
+        state = self.publish("beta", digest="b" * 64)
+        self.assertEqual(state["releases"]["beta-10"], original)
+        pointer = json.loads(state["releases"]["beta-latest"]["assets"]["update-beta.json"])
         self.assertEqual(pointer["sha256"], "a" * 64)
 
 
