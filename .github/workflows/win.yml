@@ -256,13 +256,19 @@ jobs:
 
       - name: Move artifact.
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
+        shell: pwsh
         run: |
-          set OUT=%TBUILD%\%REPO_NAME%\out\Debug
-          mkdir artifact
-          copy %OUT%\Telegram.exe artifact/
-          if exist %OUT%\modules xcopy %OUT%\modules artifact\modules\ /E /I /Y
-          if not exist artifact\Telegram.exe exit /b 1
-          copy %TBUILD%\%REPO_NAME%\README_YOPGRAM.md artifact/
+          $ErrorActionPreference = 'Stop'
+          $repo = Join-Path $env:TBUILD $env:REPO_NAME
+          $buildDir = Join-Path $repo 'out/Debug'
+          $artifactDir = Join-Path $env:GITHUB_WORKSPACE 'artifact'
+          New-Item -ItemType Directory -Path $artifactDir -Force | Out-Null
+          Copy-Item -LiteralPath (Join-Path $buildDir 'Telegram.exe') -Destination $artifactDir -Force
+          $modules = Join-Path $buildDir 'modules'
+          if (Test-Path -LiteralPath $modules -PathType Container) {
+            Copy-Item -LiteralPath $modules -Destination $artifactDir -Recurse -Force
+          }
+          Copy-Item -LiteralPath (Join-Path $repo 'README_YOPGRAM.md') -Destination $artifactDir -Force
       - name: Build Windows 10/11 installer.
         shell: pwsh
         run: |
