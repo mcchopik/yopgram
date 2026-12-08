@@ -133,7 +133,7 @@ class RenderingUpdaterTest(unittest.TestCase):
                 "org/telegram/ui/Components/BlurPreferences.java",
                 "org/telegram/ui/Components/SizeNotifierFrameLayout.java",
                 "org/telegram/ui/Components/BlurBehindDrawable.java",
-                "org/telegram/ui/Components/YopgramUpdateSheet.java",
+                "org/telegram/ui/Components/yopgram/YopgramUpdateSheet.java",
                 "org/telegram/ui/UpdateLayoutWrapper.java",
                 "org/telegram/utils/glass/GlassEngine.java",
                 "org/telegram/utils/glass/GlassCaptureSourceCanvas.java",
