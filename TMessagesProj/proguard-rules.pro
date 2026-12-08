@@ -84,6 +84,8 @@
 # Don't warn about checkerframework and Kotlin annotations
 -dontwarn org.checkerframework.**
 -dontwarn javax.annotation.**
+# Fingerprint APIs are optional platform classes referenced only on supported API levels.
+-dontwarn android.hardware.fingerprint.**
 
 -keep class io.nano.tex.** {*;}
 
