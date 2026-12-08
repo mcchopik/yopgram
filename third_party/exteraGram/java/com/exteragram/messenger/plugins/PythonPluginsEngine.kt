@@ -88,6 +88,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
         var SDK_BETA = false
         private var SDK_DIR: File? = null
         @Volatile private var sdkInitialized = false
+        @Volatile private var sdkInitializationError: String? = null
         @Volatile private var sdkState = SdkState.READY
         private fun setSdkState(state: SdkState) { sdkState = state }
         private const val SAFE_MODE_ENABLE_ERROR = "Plugins cannot be enabled while safe mode is active"
@@ -168,6 +169,10 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
         return python != null && sdkInitialized && basePluginClass != null
     }
 
+    fun getInitializationError(): String? = sdkInitializationError
+
+    fun isSafeModeActive(): Boolean = pluginsSafeMode
+
     @Synchronized
     @Throws(Exception::class)
     private fun requireBasePluginClass(): PyObject {
@@ -194,11 +199,16 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
         val currentPython = python ?: return false
         val sdk = currentPython.getModule("_sdk_version")
         SDK_VERSION = sdk["__version__"]?.toString()
-        sdk["SafeModeImporter"]?.put("I", true)
-        sdk["SafeModeImporter"]?.put("E", pluginsSafeMode)
         sdk["X"]?.put("BUILD_VERSION", BuildVars.BUILD_VERSION)
+        // __start__ installs the safe mode importer, Xposed hooks and runtime bridges.
+        if (!sdk.callAttr("__start__").toBoolean()) {
+            val reason = sdk["__startup_error__"]?.toString()
+            throw IllegalStateException(reason?.takeIf { it.isNotBlank() }
+                ?: "Extera Python SDK startup hook returned false")
+        }
         basePluginClass = if (pluginsSafeMode) null else currentPython.getModule("base_plugin")["BasePlugin"]
         sdkInitialized = true
+        sdkInitializationError = null
         return true
     }
 
@@ -215,6 +225,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
         setSdkState(SdkState.STARTING)
         if (getPython() == null) {
             setSdkState(SdkState.PYTHON_FAILED)
+            sdkInitializationError = "Chaquopy could not start the Python interpreter"
             callback.run()
             return
         }
@@ -226,6 +237,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             }
         } catch (e: Throwable) {
             FileLog.e("Failed to initialize Python plugins engine", e)
+            sdkInitializationError = e.message ?: e.javaClass.simpleName
             setSdkState(SdkState.INSTALL_FAILED)
             callback.run()
             return
@@ -332,6 +344,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
                 runCatching { stopAndUnloadSdk() }.onFailure { FileLog.e(it) }
                 python = null
                 sdkInitialized = false
+                sdkInitializationError = null
             }
             setSdkState(SdkState.READY)
             FileLog.d("Python plugin engine shut down.")

@@ -31,6 +31,9 @@ public final class YopgramConfig {
         LOGIN_BLUR("login_blur", true),
         SNOWFALL("snowfall", false),
         SNOW_DEPTH("snow_depth", true),
+        SNOW_CHAT_LIST("snow_chat_list", false),
+        SNOW_ACCUMULATION("snow_accumulation", false),
+        MATERIAL3_SWITCHES("material3_switches", false),
         SHOW_SECONDS("show_seconds", false),
         EXACT_COUNTS("exact_counts", false);
 
@@ -44,6 +47,8 @@ public final class YopgramConfig {
     private static boolean loaded;
     private static boolean scrollAnimations = true;
     private static boolean fullEffects = true;
+    private static int snowDensity = 1;
+    private static int snowSpeed = 1;
     private static String deviceName = "";
     private static volatile UpdateChannel updateChannel = UpdateChannel.BETA;
 
@@ -60,6 +65,8 @@ public final class YopgramConfig {
         SharedPreferences preferences = preferences();
         scrollAnimations = preferences.getBoolean("scroll_animations", true);
         fullEffects = preferences.getBoolean("full_effects", true);
+        snowDensity = Math.max(0, Math.min(2, preferences.getInt("snow_density", 1)));
+        snowSpeed = Math.max(0, Math.min(2, preferences.getInt("snow_speed", 1)));
         deviceName = preferences.getString("device_name", "");
         updateChannel = UpdateChannel.fromId(preferences.getString("update_channel", "beta"));
         for (Option option : Option.values()) {
@@ -99,6 +106,28 @@ public final class YopgramConfig {
         load();
         fullEffects = enabled;
         preferences().edit().putBoolean("full_effects", enabled).apply();
+    }
+
+    public static int getSnowDensity() {
+        load();
+        return snowDensity;
+    }
+
+    public static int getSnowSpeed() {
+        load();
+        return snowSpeed;
+    }
+
+    public static void setSnowDensity(int value) {
+        load();
+        snowDensity = Math.max(0, Math.min(2, value));
+        preferences().edit().putInt("snow_density", snowDensity).apply();
+    }
+
+    public static void setSnowSpeed(int value) {
+        load();
+        snowSpeed = Math.max(0, Math.min(2, value));
+        preferences().edit().putInt("snow_speed", snowSpeed).apply();
     }
 
     public static String getDeviceName() {

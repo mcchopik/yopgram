@@ -24,6 +24,7 @@ import org.telegram.messenger.YopgramConfig;
 import org.telegram.messenger.YopgramUpdater;
 import org.telegram.messenger.YopgramPhone;
 import org.telegram.messenger.YopgramLinks;
+import org.telegram.messenger.UserObject;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.plugins.YopgramPluginController;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -31,11 +32,15 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.BlurPreferences;
+import org.telegram.ui.Components.BlurPreset;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 import org.telegram.ui.Cells.TextDetailCell;
+import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.TLRPC;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -50,10 +55,13 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private static final int PLUGINS = 13, UPDATE_CHANNEL = 16, TELEGRAM_ID = 17;
     private static final int CHANNEL = 18, SUPPORT = 19, MODULES_CHANNEL = 20, EXTERA_SOURCE = 21;
     private static final int INSTALL_PERMISSION = 701;
-    private static final int APPEARANCE = 100, PRIVACY = 101, CHATS = 102, DEVICE = 103, UPDATES = 104;
+    private static final int APPEARANCE = 100, PRIVACY = 101, CHATS = 102, DEVICE = 103, UPDATES = 104, GLASS = 105, ACCOUNTS = 106;
     private static final int HIDE_PHONE = 7, SMOOTH_MENUS = 8,
             AVATAR_DROP = 9, SHOW_SECONDS = 10, EXACT_COUNTS = 11,
             LOGIN_BLUR = 22, SNOWFALL = 23, SNOW_DEPTH = 24;
+    private static final int SNOW_CHAT_LIST = 25, SNOW_ACCUMULATION = 26, MATERIAL3_SWITCHES = 27;
+    private static final int GLASS_PRESETS = 28, GLASS_BACKGROUND = 29, GLASS_LIQUID = 30;
+    private static final int SNOW_DENSITY = 31, SNOW_SPEED = 32;
     private final int section;
     private YopgramUpdater.Update availableUpdate;
     private Thread updateThread;
@@ -110,7 +118,9 @@ public class YopgramSettingsActivity extends UniversalFragment {
                 : section == PRIVACY ? R.string.PrivacySettings
                 : section == CHATS ? R.string.ChatSettings
                 : section == DEVICE ? R.string.YopgramDeviceName
-                : section == UPDATES ? R.string.YopgramUpdates : R.string.YopgramSettings);
+                : section == UPDATES ? R.string.YopgramUpdates
+                : section == GLASS ? R.string.YopgramGlassSettings
+                : section == ACCOUNTS ? R.string.YopgramAccountsDc : R.string.YopgramSettings);
     }
 
     @Override
@@ -121,6 +131,8 @@ public class YopgramSettingsActivity extends UniversalFragment {
             items.add(UItem.asButton(CHATS, getString(R.string.ChatSettings)));
             items.add(UItem.asButton(DEVICE, getString(R.string.YopgramDeviceName)));
             items.add(UItem.asButton(UPDATES, getString(R.string.YopgramUpdates)));
+            items.add(UItem.asButton(GLASS, getString(R.string.YopgramGlassSettings)));
+            items.add(UItem.asButton(ACCOUNTS, getString(R.string.YopgramAccountsDc)));
             items.add(UItem.asShadow(getString(R.string.YopgramSettingsInfo)));
             items.add(UItem.asButton(PLUGINS, getString(R.string.YopgramPlugins), getString(checkingPlugins
                     ? R.string.Loading : pluginsAvailable ? R.string.YopgramPluginsManage : R.string.YopgramPluginsUnavailable))
@@ -171,6 +183,13 @@ public class YopgramSettingsActivity extends UniversalFragment {
             addOption(items, LOGIN_BLUR, R.string.YopgramLoginBlur, R.string.YopgramLoginBlurInfo, YopgramConfig.Option.LOGIN_BLUR);
             addOption(items, SNOWFALL, R.string.YopgramSnowfall, R.string.YopgramSnowfallInfo, YopgramConfig.Option.SNOWFALL);
             addOption(items, SNOW_DEPTH, R.string.YopgramSnowDepth, R.string.YopgramSnowDepthInfo, YopgramConfig.Option.SNOW_DEPTH);
+            addOption(items, SNOW_CHAT_LIST, R.string.YopgramSnowChatList, R.string.YopgramSnowChatListInfo, YopgramConfig.Option.SNOW_CHAT_LIST);
+            addOption(items, SNOW_ACCUMULATION, R.string.YopgramSnowAccumulation, R.string.YopgramSnowAccumulationInfo, YopgramConfig.Option.SNOW_ACCUMULATION);
+            items.add(UItem.asButton(SNOW_DENSITY, getString(R.string.YopgramSnowDensity), snowLevelName(YopgramConfig.getSnowDensity())));
+            items.add(UItem.asShadow(getString(R.string.YopgramSnowDensityInfo)));
+            items.add(UItem.asButton(SNOW_SPEED, getString(R.string.YopgramSnowSpeed), snowLevelName(YopgramConfig.getSnowSpeed())));
+            items.add(UItem.asShadow(getString(R.string.YopgramSnowSpeedInfo)));
+            addOption(items, MATERIAL3_SWITCHES, R.string.YopgramMaterial3Switches, R.string.YopgramMaterial3SwitchesInfo, YopgramConfig.Option.MATERIAL3_SWITCHES);
             return;
         }
         if (section == DEVICE) {
@@ -178,6 +197,34 @@ public class YopgramSettingsActivity extends UniversalFragment {
         items.add(UItem.asButton(DEVICE_NAME, getString(R.string.YopgramDeviceName),
                 name.isEmpty() ? YopgramConfig.getSystemDeviceName() : name));
         items.add(UItem.asShadow(getString(R.string.YopgramDeviceNameInfo)));
+            return;
+        }
+        if (section == GLASS) {
+            items.add(UItem.asHeader(getString(R.string.YopgramGlassSettings)));
+            items.add(UItem.asButton(GLASS_PRESETS, getString(R.string.LiteOptionsBlur2),
+                    org.telegram.ui.BlurSettingsBottomSheet.presetName(BlurPreferences.getPreset())));
+            items.add(UItem.asShadow(getString(R.string.YopgramGlassSettingsInfo)));
+            items.add(UItem.asCheck(GLASS_BACKGROUND, getString(R.string.BackgroundBlurred))
+                    .setChecked(BlurPreferences.isBackgroundBlurEnabled())
+                    .setEnabled(android.os.Build.VERSION.SDK_INT >= 31));
+            items.add(UItem.asShadow(getString(R.string.YopgramGlassSettingsInfo)));
+            items.add(UItem.asCheck(GLASS_LIQUID, getString(R.string.LiteOptionsLiquidGlass))
+                    .setChecked(LiteMode.isEnabledSetting(LiteMode.FLAG_LIQUID_GLASS)));
+            items.add(UItem.asShadow(getString(R.string.YopgramGlassSettingsInfo)));
+            return;
+        }
+        if (section == ACCOUNTS) {
+            items.add(UItem.asHeader(getString(R.string.YopgramAccountsDc)));
+            items.add(UItem.asShadow(getString(R.string.YopgramAccountsDcInfo)));
+            for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+                UserConfig config = UserConfig.getInstance(account);
+                if (!config.isConfigLoaded() || !config.isClientActivated()) continue;
+                TLRPC.User user = config.getCurrentUser();
+                String name = user == null ? "Account " + (account + 1) : UserObject.getUserName(user);
+                String details = "DC " + ConnectionsManager.getInstance(account).getCurrentDatacenterId()
+                        + " · ID " + config.getClientUserId();
+                items.add(UItem.asButton(1000 + account, name, details));
+            }
             return;
         }
         items.add(UItem.asHeader(getString(R.string.YopgramUpdates)));
@@ -216,8 +263,13 @@ public class YopgramSettingsActivity extends UniversalFragment {
             case SETTINGS_ORDER:
                 presentFragment(new SettingsCategoryOrderActivity());
                 break;
-            case APPEARANCE: case PRIVACY: case CHATS: case DEVICE: case UPDATES:
+            case APPEARANCE: case PRIVACY: case CHATS: case DEVICE: case UPDATES: case GLASS: case ACCOUNTS:
                 presentFragment(new YopgramSettingsActivity(item.id));
+                break;
+            case 1000: case 1001: case 1002: case 1003:
+                if (getParentActivity() instanceof LaunchActivity) {
+                    ((LaunchActivity) getParentActivity()).switchToAccount(item.id - 1000, true);
+                }
                 break;
             case HIDE_PHONE:
                 YopgramConfig.toggle(YopgramConfig.Option.HIDE_PHONE);
@@ -242,6 +294,41 @@ public class YopgramSettingsActivity extends UniversalFragment {
                 break;
             case SNOW_DEPTH:
                 YopgramConfig.toggle(YopgramConfig.Option.SNOW_DEPTH);
+                updateRows();
+                break;
+            case SNOW_CHAT_LIST:
+                YopgramConfig.toggle(YopgramConfig.Option.SNOW_CHAT_LIST);
+                updateRows();
+                break;
+            case SNOW_ACCUMULATION:
+                YopgramConfig.toggle(YopgramConfig.Option.SNOW_ACCUMULATION);
+                updateRows();
+                break;
+            case MATERIAL3_SWITCHES:
+                YopgramConfig.toggle(YopgramConfig.Option.MATERIAL3_SWITCHES);
+                updateRows();
+                break;
+            case SNOW_DENSITY:
+                YopgramConfig.setSnowDensity((YopgramConfig.getSnowDensity() + 1) % 3);
+                updateRows();
+                break;
+            case SNOW_SPEED:
+                YopgramConfig.setSnowSpeed((YopgramConfig.getSnowSpeed() + 1) % 3);
+                updateRows();
+                break;
+            case GLASS_PRESETS:
+                org.telegram.ui.BlurSettingsBottomSheet.showPresets(this, this::updateRows);
+                break;
+            case GLASS_BACKGROUND:
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    BlurPreferences.setBackgroundBlurEnabled(!BlurPreferences.isBackgroundBlurEnabled());
+                    updateRows();
+                }
+                break;
+            case GLASS_LIQUID:
+                LiteMode.toggleFlag(LiteMode.FLAG_LIQUID_GLASS,
+                        !LiteMode.isEnabledSetting(LiteMode.FLAG_LIQUID_GLASS));
+                org.telegram.utils.glass.GlassEngine.getCurrentGlassSettings();
                 updateRows();
                 break;
             case SCROLL_ANIMATIONS:
@@ -339,6 +426,11 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private String channelName(YopgramConfig.UpdateChannel channel) {
         return getString(channel == YopgramConfig.UpdateChannel.BETA
                 ? R.string.YopgramUpdateBeta : R.string.YopgramUpdateRelease);
+    }
+
+    private String snowLevelName(int level) {
+        return getString(level == 0 ? R.string.YopgramSnowLow
+                : level == 1 ? R.string.YopgramSnowNormal : R.string.YopgramSnowHigh);
     }
 
     private void chooseUpdateChannel() {

@@ -36,25 +36,35 @@ def main():
     companion object {
         private val VERSION_PATTERN = Pattern.compile("^(>=|<=|==|>|<)(.+)$")
         var SDK_VERSION: String? = null
-        var SDK_BETA = false
-        private var SDK_DIR: File? = null
-        @Volatile private var sdkInitialized = false
-        @Volatile private var sdkState = SdkState.READY
+         var SDK_BETA = false
+         private var SDK_DIR: File? = null
+         @Volatile private var sdkInitialized = false
+         @Volatile private var sdkInitializationError: String? = null
+         @Volatile private var sdkState = SdkState.READY
         private fun setSdkState(state: SdkState) { sdkState = state }
         private const val SAFE_MODE_ENABLE_ERROR = "Plugins cannot be enabled while safe mode is active"
         private fun deleteFileIfExists(file: File?) { if (file != null && file.exists()) file.delete() }
 ''' + lines(engine_path, 160, 183) + lines(engine_path, 185, 257) + '''
     private fun initSdk(): Boolean {
         val currentPython = python ?: return false
-        val sdk = currentPython.getModule("_sdk_version")
-        SDK_VERSION = sdk["__version__"]?.toString()
-        sdk["SafeModeImporter"]?.put("I", true)
-        sdk["SafeModeImporter"]?.put("E", pluginsSafeMode)
-        sdk["X"]?.put("BUILD_VERSION", BuildVars.BUILD_VERSION)
-        basePluginClass = if (pluginsSafeMode) null else currentPython.getModule("base_plugin")["BasePlugin"]
-        sdkInitialized = true
-        return true
-    }
+         val sdk = currentPython.getModule("_sdk_version")
+         SDK_VERSION = sdk["__version__"]?.toString()
+          sdk["X"]?.put("BUILD_VERSION", BuildVars.BUILD_VERSION)
+          // __start__ installs the safe mode importer, Xposed hooks and runtime bridges.
+          if (!sdk.callAttr("__start__").toBoolean()) {
+              val reason = sdk["__startup_error__"]?.toString()
+              throw IllegalStateException(reason?.takeIf { it.isNotBlank() }
+                  ?: "Extera Python SDK startup hook returned false")
+          }
+         basePluginClass = if (pluginsSafeMode) null else currentPython.getModule("base_plugin")["BasePlugin"]
+         sdkInitialized = true
+         sdkInitializationError = null
+          return true
+      }
+
+      fun getInitializationError(): String? = sdkInitializationError
+
+      fun isSafeModeActive(): Boolean = pluginsSafeMode
 
     private fun stopAndUnloadSdk() {
         val currentPython = python ?: return

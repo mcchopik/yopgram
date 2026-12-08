@@ -14,6 +14,7 @@ version_str = __version__
 
 __beta__ = False
 beta = __beta__
+__startup_error__ = None
 
 
 import importlib.abc
@@ -192,6 +193,8 @@ def setup_hooks():
     SafeModeImporter._hooks = unhooks
 
 def __start__():
+    global __startup_error__
+    __startup_error__ = None
     try:
         _remove_safe_mode_importers()
         _reset_state()
@@ -210,7 +213,8 @@ def __start__():
         import traceback
         from com.exteragram.messenger.utils import AppUtils
 
-        AppUtils.log("[Plugins-PySdk] Failed to initialize sdk: " + traceback.format_exc())
+        __startup_error__ = traceback.format_exc()
+        AppUtils.log("[Plugins-PySdk] Failed to initialize sdk: " + __startup_error__)
         return False
 
 

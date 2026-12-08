@@ -158,6 +158,19 @@ public final class YopgramUpdater {
         }
     }
 
+    /** Removes downloaded installers after PackageManager reports this app was replaced. */
+    public static void cleanupInstalledUpdate() {
+        Context context = ApplicationLoader.applicationContext;
+        if (context == null) return;
+        File directory = new File(context.getCacheDir(), "yopgram-updates");
+        File[] files = directory.listFiles((dir, name) -> name.startsWith("yopgram-") && name.endsWith(".apk"));
+        if (files != null) {
+            for (File file : files) {
+                if (file.isFile()) file.delete();
+            }
+        }
+    }
+
     @SuppressWarnings("deprecation")
     private static PackageInfo installedPackage() throws PackageManager.NameNotFoundException {
         Context context = ApplicationLoader.applicationContext;

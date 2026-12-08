@@ -76,9 +76,15 @@ public final class ExteraPluginManager implements ExteraRuntimeApi {
             try {
                 // Use the same embedded ART hook runtime as exteraGram's ApplicationLoader.
                 Class.forName("com.exteragram.hook.ExteraHook").getMethod("useEmbeddedRuntime").invoke(null);
-                controller().init(() -> {
-                    initialized = engine().isEngineAvailable();
-                    if (!initialized) result.completeExceptionally(new IllegalStateException("Extera Python SDK could not start"));
+                 controller().init(() -> {
+                     initialized = engine().isEngineAvailable();
+                     if (!initialized) {
+                         String reason = engine().isSafeModeActive()
+                                 ? "Extera safe mode is active"
+                                 : engine().getInitializationError();
+                         result.completeExceptionally(new IllegalStateException(
+                                 reason == null ? "Extera Python SDK could not start" : reason));
+                     }
                     else {
                         try { ExteraTelegramHooks.register(new NativeTelegramHooks()); result.complete(success(null)); }
                         catch (Exception error) { result.completeExceptionally(error); }

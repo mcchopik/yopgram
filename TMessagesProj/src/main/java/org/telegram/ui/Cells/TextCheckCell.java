@@ -32,6 +32,7 @@ import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.YopgramConfig;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.AvatarSpan;
@@ -124,7 +125,11 @@ public class TextCheckCell extends FrameLayout {
 
         checkBox = new Switch(context, resourcesProvider);
         checkBox.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
-        addView(checkBox, LayoutHelper.createFrame(37, 20, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, 22, 0, 22, 0));
+        updateSwitchStyle();
+        boolean material3Switches = YopgramConfig.isEnabled(YopgramConfig.Option.MATERIAL3_SWITCHES);
+        addView(checkBox, LayoutHelper.createFrame(material3Switches ? 52 : 37, material3Switches ? 32 : 20,
+                (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL,
+                LocaleController.isRTL ? 22 : 14, 0, LocaleController.isRTL ? 14 : 22, 0));
 
         setClipChildren(false);
 
@@ -166,6 +171,7 @@ public class TextCheckCell extends FrameLayout {
     }
 
     public void setTextAndCheck(CharSequence text, boolean checked, boolean divider) {
+        updateSwitchStyle();
         AvatarSpan.checkSpansParent(text, this);
         textView.setText(text);
         isMultiline = false;
@@ -195,7 +201,10 @@ public class TextCheckCell extends FrameLayout {
         addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, LocaleController.isRTL ? 64 : padding, 36, LocaleController.isRTL ? padding : 64, 0));
 
         removeView(checkBox);
-        addView(checkBox, LayoutHelper.createFrame(37, 20, (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL, 22, 0, 22, 0));
+        boolean material3 = YopgramConfig.isEnabled(YopgramConfig.Option.MATERIAL3_SWITCHES);
+        addView(checkBox, LayoutHelper.createFrame(material3 ? 52 : 37, material3 ? 32 : 20,
+                (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL,
+                LocaleController.isRTL ? 22 : 14, 0, LocaleController.isRTL ? 14 : 22, 0));
     }
 
     public void setColors(int key, int switchKey, int switchKeyChecked, int switchThumb, int switchThumbChecked) {
@@ -229,6 +238,7 @@ public class TextCheckCell extends FrameLayout {
     }
 
     public void setTextAndValueAndCheck(String text, String value, boolean checked, boolean multiline, boolean divider) {
+        updateSwitchStyle();
         AvatarSpan.checkSpansParent(text, this);
         textView.setText(text);
         valueTextView.setText(value);
@@ -255,6 +265,21 @@ public class TextCheckCell extends FrameLayout {
         layoutParams.topMargin = AndroidUtilities.dp(10);
         textView.setLayoutParams(layoutParams);
         setWillNotDraw(!divider);
+    }
+
+    private void updateSwitchStyle() {
+        if (checkBox == null) return;
+        boolean material3 = YopgramConfig.isEnabled(YopgramConfig.Option.MATERIAL3_SWITCHES);
+        checkBox.setMaterial3Style(material3);
+        LayoutParams params = (LayoutParams) checkBox.getLayoutParams();
+        if (params != null) {
+            params.width = AndroidUtilities.dp(material3 ? 52 : 37);
+            params.height = AndroidUtilities.dp(material3 ? 32 : 20);
+            params.gravity = (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL;
+            params.leftMargin = AndroidUtilities.dp(LocaleController.isRTL ? 22 : 14);
+            params.rightMargin = AndroidUtilities.dp(LocaleController.isRTL ? 14 : 22);
+            checkBox.setLayoutParams(params);
+        }
     }
 
     public void setTextAndValue(String text, String value, boolean multiline, boolean divider) {

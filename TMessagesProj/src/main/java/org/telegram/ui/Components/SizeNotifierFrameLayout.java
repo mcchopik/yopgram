@@ -763,6 +763,7 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
                 snowflakesEffect.setForcedColor(0xFFFFFFFF);
             }
             snowflakesEffect.setDepthEffect(customSnow && YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_DEPTH));
+            snowflakesEffect.setAccumulationEnabled(customSnow && YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION));
             snowflakesEffect.onDraw(backgroundView, canvas);
         } else {
             snowflakesEffect = null;

@@ -8667,12 +8667,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 }
             } else if (!mainFragmentsStack.isEmpty() && (!PhotoViewer.hasInstance() || !PhotoViewer.getInstance().isVisible()) && event.getRepeatCount() == 0) {
                 BaseFragment fragment = mainFragmentsStack.get(mainFragmentsStack.size() - 1);
-                if (fragment instanceof ChatActivity && !BaseFragment.hasSheets(fragment)) {
+                MessageObject playingMessage = MediaController.getInstance().getPlayingMessageObject();
+                boolean musicIsPlaying = playingMessage != null && playingMessage.isMusic()
+                        && !MediaController.getInstance().isMessagePaused();
+                if (!musicIsPlaying && fragment instanceof ChatActivity && !BaseFragment.hasSheets(fragment)) {
                     if (((ChatActivity) fragment).maybePlayVisibleVideo()) {
                         return true;
                     }
                 }
-                if (AndroidUtilities.isTablet() && !rightFragmentsStack.isEmpty()) {
+                if (!musicIsPlaying && AndroidUtilities.isTablet() && !rightFragmentsStack.isEmpty()) {
                     fragment = rightFragmentsStack.get(rightFragmentsStack.size() - 1);
                     if (fragment instanceof ChatActivity && !BaseFragment.hasSheets(fragment)) {
                         if (((ChatActivity) fragment).maybePlayVisibleVideo()) {

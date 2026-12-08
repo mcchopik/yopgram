@@ -31,6 +31,7 @@ import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import androidx.annotation.Keep;
+import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
@@ -90,6 +91,7 @@ public class Switch extends View implements Theme.Colorable {
     private Theme.ResourcesProvider resourcesProvider;
 
     private int overrideColorProgress;
+    private boolean material3Style;
 
     public interface OnCheckedChangeListener {
         void onCheckedChanged(Switch view, boolean isChecked);
@@ -238,6 +240,13 @@ public class Switch extends View implements Theme.Colorable {
         thumbCheckedColorKey = thumbChecked;
     }
 
+    public void setMaterial3Style(boolean enabled) {
+        if (material3Style != enabled) {
+            material3Style = enabled;
+            invalidate();
+        }
+    }
+
     private void animateToCheckedState(boolean newCheckedState) {
         checkAnimator = ObjectAnimator.ofFloat(this, "progress", newCheckedState ? 1 : 0);
         checkAnimator.setDuration(200);
@@ -379,6 +388,11 @@ public class Switch extends View implements Theme.Colorable {
     @Override
     protected void onDraw(Canvas canvas) {
         if (getVisibility() != VISIBLE) {
+            return;
+        }
+
+        if (material3Style) {
+            drawMaterial3(canvas);
             return;
         }
 
@@ -555,6 +569,57 @@ public class Switch extends View implements Theme.Colorable {
         }
         if (overrideColorProgress != 0) {
             canvas.drawBitmap(overlayBitmap[1], 0, 0, null);
+        }
+    }
+
+    private void drawMaterial3(Canvas canvas) {
+        final float width = getMeasuredWidth();
+        final float height = getMeasuredHeight();
+        final float trackHeight = AndroidUtilities.dp(32);
+        final float trackLeft = (width - AndroidUtilities.dp(52)) * .5f;
+        final float trackRight = trackLeft + AndroidUtilities.dp(52);
+        final float trackTop = (height - trackHeight) * .5f;
+        final float trackBottom = trackTop + trackHeight;
+        final float radius = trackHeight * .5f;
+        final int unchecked = Theme.getColor(trackColorKey, resourcesProvider);
+        final int checked = Theme.getColor(trackCheckedColorKey, resourcesProvider);
+        paint.setStyle(Paint.Style.FILL);
+        int uncheckedFill = ColorUtils.setAlphaComponent(unchecked, Math.min(72, Color.alpha(unchecked)));
+        paint.setColor(ColorUtils.blendARGB(uncheckedFill, checked, progress));
+        rectF.set(trackLeft, trackTop, trackRight, trackBottom);
+        canvas.drawRoundRect(rectF, radius, radius, paint);
+        if (progress < 0.5f) {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(AndroidUtilities.dp(2));
+            paint.setColor(unchecked);
+            canvas.drawRoundRect(rectF, radius, radius, paint);
+            paint.setStyle(Paint.Style.FILL);
+        }
+
+        final float travel = AndroidUtilities.dp(20);
+        final float cx = trackLeft + AndroidUtilities.dp(16) + travel * progress;
+        final float cy = height * .5f;
+        final float thumbRadius = AndroidUtilities.dp(8 + 4 * progress);
+        paint.setColor(ColorUtils.blendARGB(
+                Theme.getColor(thumbColorKey, resourcesProvider),
+                Theme.getColor(thumbCheckedColorKey, resourcesProvider), progress));
+        canvas.drawCircle(cx, cy, thumbRadius, paint);
+        if (progress > .7f) {
+            paint2.setStyle(Paint.Style.STROKE);
+            paint2.setStrokeWidth(AndroidUtilities.dp(2));
+            paint2.setStrokeCap(Paint.Cap.ROUND);
+            paint2.setColor(checked);
+            float alpha = (progress - .7f) / .3f;
+            paint2.setAlpha((int) (255 * alpha));
+            canvas.drawLine(cx - AndroidUtilities.dp(3), cy, cx - AndroidUtilities.dp(1), cy + AndroidUtilities.dp(2), paint2);
+            canvas.drawLine(cx - AndroidUtilities.dp(1), cy + AndroidUtilities.dp(2), cx + AndroidUtilities.dp(3), cy - AndroidUtilities.dp(2), paint2);
+            paint2.setAlpha(255);
+        }
+        if (rippleDrawable != null && drawRipple) {
+            int touchRadius = AndroidUtilities.dp(20);
+            rippleDrawable.setBounds((int) cx - touchRadius, (int) cy - touchRadius,
+                    (int) cx + touchRadius, (int) cy + touchRadius);
+            rippleDrawable.draw(canvas);
         }
     }
 

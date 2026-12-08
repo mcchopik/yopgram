@@ -37,7 +37,10 @@ public class SnowflakesEffect {
     private int forcedColor;
     private boolean depthEffect;
     private final int viewType;
-    private final int maxCount;
+    private int maxCount;
+    private boolean accumulationEnabled;
+    private float accumulatedHeight;
+    private final Paint accumulationPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     Bitmap particleBitmap;
 
@@ -126,6 +129,12 @@ public class SnowflakesEffect {
         depthEffect = enabled;
     }
 
+    public void setAccumulationEnabled(boolean enabled) {
+        accumulationEnabled = enabled;
+        accumulationPaint.setColor(0xe6ffffff);
+        if (!enabled) accumulatedHeight = 0;
+    }
+
     public void updateColors() {
         final int color = forcedColor != 0 ? forcedColor : Theme.getColor(colorKey) & 0xffe6e6e6;
         if (this.color != color) {
@@ -135,11 +144,14 @@ public class SnowflakesEffect {
         }
     }
 
-    private void updateParticles(long dt) {
+    private void updateParticles(long dt, int parentHeight) {
         int count = particles.size();
         for (int a = 0; a < count; a++) {
             Particle particle = particles.get(a);
             if (particle.currentTime >= particle.lifeTime) {
+                if (accumulationEnabled && particle.vy > 0 && particle.y >= parentHeight - dp(12)) {
+                    accumulatedHeight = Math.min(dp(22), accumulatedHeight + dp(.2f));
+                }
                 if (freeParticles.size() < 40) {
                     freeParticles.add(particle);
                 }
@@ -170,10 +182,12 @@ public class SnowflakesEffect {
 
     public void onDraw(View parent, Canvas canvas) {
         if (parent == null || canvas == null ||
-                (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND) && !YopgramConfig.isEnabled(YopgramConfig.Option.SNOWFALL))) {
+                (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND) && !YopgramConfig.isEnabled(YopgramConfig.Option.SNOWFALL)
+                        && !YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_CHAT_LIST))) {
             return;
         }
         updateColors(); // cheap (cached), follows theme switches: owners never call it
+        maxCount = (viewType == 0 ? 100 : 300) * (YopgramConfig.getSnowDensity() + 1) / 2;
 
         if (batchParticlesBuffer != null) {
             final int count = Math.min(maxCount, particles.size());
@@ -196,6 +210,11 @@ public class SnowflakesEffect {
                 Particle particle = particles.get(a);
                 particle.draw(canvas);
             }
+        }
+
+        if (accumulationEnabled && accumulatedHeight > 0) {
+            canvas.drawRect(0, parent.getMeasuredHeight() - accumulatedHeight,
+                    parent.getMeasuredWidth(), parent.getMeasuredHeight(), accumulationPaint);
         }
 
         int createPerFrame = viewType == 0 ? 1 : 10;
@@ -239,7 +258,9 @@ public class SnowflakesEffect {
                     } else {
                         newParticle.lifeTime = 3000 + Utilities.random.nextInt(2000);
                     }
-                    newParticle.velocity = 20.0f + Utilities.random.nextFloat() * 4.0f;
+                    float[] speedMultipliers = {0.65f, 1.0f, 1.35f};
+                    newParticle.velocity = (20.0f + Utilities.random.nextFloat() * 4.0f)
+                            * speedMultipliers[YopgramConfig.getSnowSpeed()];
                     particles.add(newParticle);
                 }
             }
@@ -247,7 +268,7 @@ public class SnowflakesEffect {
 
         long newTime = System.currentTimeMillis();
         long dt = Math.min(17, newTime - lastAnimationTime);
-        updateParticles(dt);
+        updateParticles(dt, parent.getMeasuredHeight());
         lastAnimationTime = newTime;
         parent.invalidate();
     }
