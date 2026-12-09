@@ -192,6 +192,17 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
 #voip
 include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
 
+# exteraHook is embedded into libtmessages so its JNI registrations are available
+# before Chaquopy starts the plugin SDK. Its published Prefab package ships ARM ABIs.
+if (ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "armeabi-v7a")
+    find_package(exterahook REQUIRED CONFIG)
+    find_package(lsplant REQUIRED CONFIG)
+    find_package(shadowhook REQUIRED CONFIG)
+    set(YOPGRAM_EXTERA_HOOK_AVAILABLE TRUE)
+else()
+    set(YOPGRAM_EXTERA_HOOK_AVAILABLE FALSE)
+endif()
+
 set(NATIVE_LIB "tmessages.49")
 
 #tmessages
@@ -322,6 +333,19 @@ target_link_libraries(${NATIVE_LIB}
         android
         OpenSLES
         cpufeatures)
+
+if (YOPGRAM_EXTERA_HOOK_AVAILABLE)
+    # The published static archives do not declare their native dependencies.
+    target_link_libraries(${NATIVE_LIB}
+            exterahook::exterahook
+            lsplant::lsplant
+            lsplant::dex_builder_static
+            shadowhook::shadowhook
+            dl)
+    target_compile_definitions(${NATIVE_LIB} PRIVATE YOPGRAM_EXTERA_HOOK_AVAILABLE=1)
+else()
+    target_compile_definitions(${NATIVE_LIB} PRIVATE YOPGRAM_EXTERA_HOOK_AVAILABLE=0)
+endif()
 
 #if (${ANDROID_ABI} STREQUAL "x86" OR ${ANDROID_ABI} STREQUAL "x86_64")
 #    target_link_libraries(${NATIVE_LIB}

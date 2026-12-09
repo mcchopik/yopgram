@@ -278,6 +278,7 @@
     <string name="RemindDayYearAt">\'Нагадати\' d MMM yyyy\',\' HH:mm</string>
     <string name="YopgramSettings">Yopgram</string>
     <string name="YopgramSettingsInfo">Оформлення, приватність, чати, плагіни й оновлення. Показ значків налаштовується локально для акаунта, з якого їх переглядають; решта налаштувань Yopgram спільні для всіх акаунтів.</string>
+    <string name="YopgramAppIconInfo">Виберіть значок Yopgram для цієї інсталяції. Вибраний значок з’явиться на головному екрані.</string>
     <string name="YopgramAppearance">Оформлення</string>
     <string name="YopgramSettingsOrder">Порядок категорій налаштувань</string>
     <string name="YopgramSettingsOrderInfo">Утримуйте категорію, щоб перетягнути її тут або на екрані налаштувань. Натисніть на категорію тут, щоб перемістити її вгору чи вниз. Порядок зберігається для всіх облікових записів на цьому пристрої.</string>

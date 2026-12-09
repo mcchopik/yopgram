@@ -12137,6 +12137,7 @@
     <string name="AdsInfoCompactButton">Launch your Ad</string>
     <string name="YopgramSettings">Yopgram</string>
     <string name="YopgramSettingsInfo">Appearance, privacy, chats, plugins and updates. Badge display is local to the viewing account; other Yopgram preferences apply to all accounts.</string>
+    <string name="YopgramAppIconInfo">Choose the Yopgram launcher icon for this installation. The selected icon is shown on the home screen.</string>
     <string name="YopgramAppearance">Appearance</string>
     <string name="YopgramSettingsOrder">Settings category order</string>
     <string name="YopgramSettingsOrderInfo">Touch and hold a category to drag it here or in Settings. Tap a category here to move it up or down. The order is saved for all accounts on this device.</string>

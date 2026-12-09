@@ -1086,6 +1086,7 @@
     <string name="BotsMenuTitle">Menu</string>
     <string name="YopgramSettings">Yopgram</string>
     <string name="YopgramSettingsInfo">Weergave, privacy, chats, plug-ins en updates. De badgeweergave geldt lokaal voor het account waarmee je kijkt; andere Yopgram-voorkeuren gelden voor alle accounts.</string>
+    <string name="YopgramAppIconInfo">Kies het Yopgram-apppictogram voor deze installatie. Het gekozen pictogram verschijnt op het startscherm.</string>
     <string name="YopgramAppearance">Weergave</string>
     <string name="YopgramSettingsOrder">Volgorde van instellingencategorieën</string>
     <string name="YopgramSettingsOrderInfo">Houd een categorie ingedrukt om deze hier of in Instellingen te verslepen. Tik hier op een categorie om deze omhoog of omlaag te verplaatsen. De volgorde wordt opgeslagen voor alle accounts op dit apparaat.</string>

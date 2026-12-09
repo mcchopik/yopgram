@@ -1377,6 +1377,7 @@
     <string name="RemindDayYearAt">\'Am\' d\'.\' MMM yyyy \'um\' HH:mm \'erinnern\'</string>
     <string name="YopgramSettings">Yopgram</string>
     <string name="YopgramSettingsInfo">Darstellung, Datenschutz, Chats, Plugins und Updates. Die Abzeichenanzeige gilt lokal für das betrachtende Konto; andere Yopgram-Einstellungen gelten für alle Konten.</string>
+    <string name="YopgramAppIconInfo">Wähle das Yopgram-App-Symbol für diese Installation. Das gewählte Symbol erscheint auf dem Startbildschirm.</string>
     <string name="YopgramAppearance">Darstellung</string>
     <string name="YopgramSettingsOrder">Reihenfolge der Einstellungskategorien</string>
     <string name="YopgramSettingsOrderInfo">Halte eine Kategorie gedrückt, um sie hier oder in den Einstellungen zu verschieben. Tippe hier auf eine Kategorie, um sie nach oben oder unten zu bewegen. Die Reihenfolge wird für alle Konten auf diesem Gerät gespeichert.</string>

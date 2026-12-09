@@ -33,12 +33,12 @@ import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.BlurPreferences;
-import org.telegram.ui.Components.BlurPreset;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 import org.telegram.ui.Cells.TextDetailCell;
+import org.telegram.ui.Cells.AppIconsSelectorCell;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 
@@ -75,6 +75,7 @@ public class YopgramSettingsActivity extends UniversalFragment {
     private boolean pluginsAvailable;
     private Thread pluginsThread;
     private int pluginsGeneration;
+    private AppIconsSelectorCell appIconsSelector;
 
     public YopgramSettingsActivity() {
         this(false);
@@ -97,6 +98,7 @@ public class YopgramSettingsActivity extends UniversalFragment {
 
     @Override
     public View createView(Context context) {
+        appIconsSelector = null;
         setHasOwnBackground(true);
         fragmentView = super.createView(context);
         listView.setSections();
@@ -126,6 +128,7 @@ public class YopgramSettingsActivity extends UniversalFragment {
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (section == 0) {
+            adapter.whiteSectionStart();
             items.add(UItem.asButton(APPEARANCE, getString(R.string.YopgramAppearance)));
             items.add(UItem.asButton(PRIVACY, getString(R.string.PrivacySettings)));
             items.add(UItem.asButton(CHATS, getString(R.string.ChatSettings)));
@@ -133,18 +136,26 @@ public class YopgramSettingsActivity extends UniversalFragment {
             items.add(UItem.asButton(UPDATES, getString(R.string.YopgramUpdates)));
             items.add(UItem.asButton(GLASS, getString(R.string.YopgramGlassSettings)));
             items.add(UItem.asButton(ACCOUNTS, getString(R.string.YopgramAccountsDc)));
+            adapter.whiteSectionEnd();
             items.add(UItem.asShadow(getString(R.string.YopgramSettingsInfo)));
+            adapter.whiteSectionStart();
             items.add(UItem.asButton(PLUGINS, getString(R.string.YopgramPlugins), getString(checkingPlugins
                     ? R.string.Loading : pluginsAvailable ? R.string.YopgramPluginsManage : R.string.YopgramPluginsUnavailable))
                     .setEnabled(pluginsAvailable && !checkingPlugins));
+            adapter.whiteSectionEnd();
             items.add(UItem.asShadow(getString(R.string.YopgramPluginsInfo)));
+            adapter.whiteSectionStart();
             items.add(UItem.asButton(CHANNEL, getString(R.string.YopgramChannel), "@yopgram"));
             items.add(UItem.asButton(SUPPORT, getString(R.string.YopgramSupport), "@yopgram"));
             items.add(UItem.asButton(MODULES_CHANNEL, getString(R.string.YopgramModulesChannel), "@Yopgrammodules"));
             items.add(UItem.asButton(EXTERA_SOURCE, getString(R.string.YopgramSourceCode), "exteraGram"));
+            adapter.whiteSectionEnd();
             items.add(UItem.asShadow(getString(R.string.YopgramExteraAttribution)));
+            adapter.whiteSectionStart();
             items.add(UItem.asButton(SETTINGS_ORDER, R.drawable.msg_reorder, getString(R.string.YopgramSettingsOrder)));
+            adapter.whiteSectionEnd();
             items.add(UItem.asShadow(getString(R.string.YopgramSettingsOrderInfo)));
+            adapter.whiteSectionStart();
             addOption(items, HIDE_PHONE, R.string.YopgramHidePhone, R.string.YopgramHidePhoneInfo, YopgramConfig.Option.HIDE_PHONE);
             if (isSelectedAccount()) {
                 long userId = UserConfig.getInstance(currentAccount).getClientUserId();
@@ -157,30 +168,42 @@ public class YopgramSettingsActivity extends UniversalFragment {
                 items.add(UItem.asCustom(TELEGRAM_ID, idCell));
                 items.add(UItem.asShadow(getString(R.string.YopgramTelegramIdInfo)));
             }
+            adapter.whiteSectionEnd();
             return;
         }
         if (section == PRIVACY) {
+            adapter.whiteSectionStart();
             addOption(items, HIDE_PHONE, R.string.YopgramHidePhone, R.string.YopgramHidePhoneInfo, YopgramConfig.Option.HIDE_PHONE);
+            adapter.whiteSectionEnd();
             return;
         }
         if (section == CHATS) {
+            adapter.whiteSectionStart();
             addOption(items, SHOW_SECONDS, R.string.YopgramShowSeconds, R.string.YopgramShowSecondsInfo, YopgramConfig.Option.SHOW_SECONDS);
             addOption(items, EXACT_COUNTS, R.string.YopgramExactCounts, R.string.YopgramExactCountsInfo, YopgramConfig.Option.EXACT_COUNTS);
+            adapter.whiteSectionEnd();
             return;
         }
         if (section == APPEARANCE) {
-        items.add(UItem.asHeader(getString(R.string.YopgramAppearance)));
-        items.add(UItem.asButton(SETTINGS_ORDER, R.drawable.msg_reorder, getString(R.string.YopgramSettingsOrder)));
-        items.add(UItem.asShadow(getString(R.string.YopgramSettingsOrderInfo)));
-        items.add(UItem.asCheck(SCROLL_ANIMATIONS, getString(R.string.YopgramScrollAnimations))
-                .setChecked(YopgramConfig.areScrollAnimationsEnabled()));
-        items.add(UItem.asShadow(getString(R.string.YopgramScrollAnimationsInfo)));
-        items.add(UItem.asCheck(FULL_EFFECTS, getString(R.string.YopgramFullEffects))
-                .setChecked(YopgramConfig.isFullEffectsEnabled()));
-        items.add(UItem.asShadow(getString(R.string.YopgramFullEffectsInfo)));
+            adapter.whiteSectionStart();
+            items.add(UItem.asHeader(getString(R.string.YopgramAppearance)));
+            items.add(UItem.asButton(SETTINGS_ORDER, R.drawable.msg_reorder, getString(R.string.YopgramSettingsOrder)));
+            items.add(UItem.asShadow(getString(R.string.YopgramSettingsOrderInfo)));
+            items.add(UItem.asCheck(SCROLL_ANIMATIONS, getString(R.string.YopgramScrollAnimations))
+                    .setChecked(YopgramConfig.areScrollAnimationsEnabled()));
+            items.add(UItem.asShadow(getString(R.string.YopgramScrollAnimationsInfo)));
+            items.add(UItem.asCheck(FULL_EFFECTS, getString(R.string.YopgramFullEffects))
+                    .setChecked(YopgramConfig.isFullEffectsEnabled()));
+            items.add(UItem.asShadow(getString(R.string.YopgramFullEffectsInfo)));
+            adapter.whiteSectionEnd();
+
+            adapter.whiteSectionStart();
             addOption(items, SMOOTH_MENUS, R.string.YopgramSmoothMenus, R.string.YopgramSmoothMenusInfo, YopgramConfig.Option.SMOOTH_MENUS);
             addOption(items, AVATAR_DROP, R.string.YopgramAvatarDrop, R.string.YopgramAvatarDropInfo, YopgramConfig.Option.AVATAR_DROP);
             addOption(items, LOGIN_BLUR, R.string.YopgramLoginBlur, R.string.YopgramLoginBlurInfo, YopgramConfig.Option.LOGIN_BLUR);
+            adapter.whiteSectionEnd();
+
+            adapter.whiteSectionStart();
             addOption(items, SNOWFALL, R.string.YopgramSnowfall, R.string.YopgramSnowfallInfo, YopgramConfig.Option.SNOWFALL);
             addOption(items, SNOW_DEPTH, R.string.YopgramSnowDepth, R.string.YopgramSnowDepthInfo, YopgramConfig.Option.SNOW_DEPTH);
             addOption(items, SNOW_CHAT_LIST, R.string.YopgramSnowChatList, R.string.YopgramSnowChatListInfo, YopgramConfig.Option.SNOW_CHAT_LIST);
@@ -190,16 +213,29 @@ public class YopgramSettingsActivity extends UniversalFragment {
             items.add(UItem.asButton(SNOW_SPEED, getString(R.string.YopgramSnowSpeed), snowLevelName(YopgramConfig.getSnowSpeed())));
             items.add(UItem.asShadow(getString(R.string.YopgramSnowSpeedInfo)));
             addOption(items, MATERIAL3_SWITCHES, R.string.YopgramMaterial3Switches, R.string.YopgramMaterial3SwitchesInfo, YopgramConfig.Option.MATERIAL3_SWITCHES);
+            adapter.whiteSectionEnd();
+
+            adapter.whiteSectionStart();
+            items.add(UItem.asHeader(getString(R.string.AppIcon)));
+            if (appIconsSelector == null) {
+                appIconsSelector = new AppIconsSelectorCell(getContext(), this, currentAccount);
+            }
+            items.add(UItem.asCustom(appIconsSelector, 104));
+            items.add(UItem.asShadow(getString(R.string.YopgramAppIconInfo)));
+            adapter.whiteSectionEnd();
             return;
         }
         if (section == DEVICE) {
-        String name = YopgramConfig.getDeviceName();
-        items.add(UItem.asButton(DEVICE_NAME, getString(R.string.YopgramDeviceName),
-                name.isEmpty() ? YopgramConfig.getSystemDeviceName() : name));
-        items.add(UItem.asShadow(getString(R.string.YopgramDeviceNameInfo)));
+            String name = YopgramConfig.getDeviceName();
+            adapter.whiteSectionStart();
+            items.add(UItem.asButton(DEVICE_NAME, getString(R.string.YopgramDeviceName),
+                    name.isEmpty() ? YopgramConfig.getSystemDeviceName() : name));
+            items.add(UItem.asShadow(getString(R.string.YopgramDeviceNameInfo)));
+            adapter.whiteSectionEnd();
             return;
         }
         if (section == GLASS) {
+            adapter.whiteSectionStart();
             items.add(UItem.asHeader(getString(R.string.YopgramGlassSettings)));
             items.add(UItem.asButton(GLASS_PRESETS, getString(R.string.LiteOptionsBlur2),
                     org.telegram.ui.BlurSettingsBottomSheet.presetName(BlurPreferences.getPreset())));
@@ -211,9 +247,11 @@ public class YopgramSettingsActivity extends UniversalFragment {
             items.add(UItem.asCheck(GLASS_LIQUID, getString(R.string.LiteOptionsLiquidGlass))
                     .setChecked(LiteMode.isEnabledSetting(LiteMode.FLAG_LIQUID_GLASS)));
             items.add(UItem.asShadow(getString(R.string.YopgramGlassSettingsInfo)));
+            adapter.whiteSectionEnd();
             return;
         }
         if (section == ACCOUNTS) {
+            adapter.whiteSectionStart();
             items.add(UItem.asHeader(getString(R.string.YopgramAccountsDc)));
             items.add(UItem.asShadow(getString(R.string.YopgramAccountsDcInfo)));
             for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
@@ -225,8 +263,10 @@ public class YopgramSettingsActivity extends UniversalFragment {
                         + " · ID " + config.getClientUserId();
                 items.add(UItem.asButton(1000 + account, name, details));
             }
+            adapter.whiteSectionEnd();
             return;
         }
+        adapter.whiteSectionStart();
         items.add(UItem.asHeader(getString(R.string.YopgramUpdates)));
         items.add(UItem.asButton(UPDATE_CHANNEL, getString(R.string.YopgramUpdateChannel),
                 channelName(YopgramConfig.getUpdateChannel())).setEnabled(!checkingUpdate && !downloadingUpdate));
@@ -240,6 +280,7 @@ public class YopgramSettingsActivity extends UniversalFragment {
                     ? R.string.YopgramDownloadingUpdate : R.string.YopgramInstallUpdate), value));
         }
         items.add(UItem.asShadow(getString(R.string.YopgramUpdatesInfo)));
+        adapter.whiteSectionEnd();
     }
 
     private void addOption(ArrayList<UItem> items, int id, int title, int description, YopgramConfig.Option option) {

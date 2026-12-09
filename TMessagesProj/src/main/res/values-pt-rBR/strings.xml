@@ -1251,6 +1251,7 @@
     <string name="BotsMenuTitle">Menu</string>
     <string name="YopgramSettings">Yopgram</string>
     <string name="YopgramSettingsInfo">Aparência, privacidade, chats, plugins e atualizações. A exibição de emblemas é local para a conta que os visualiza; as outras preferências do Yopgram valem para todas as contas.</string>
+    <string name="YopgramAppIconInfo">Escolha o ícone do Yopgram para esta instalação. O ícone selecionado aparecerá na tela inicial.</string>
     <string name="YopgramAppearance">Aparência</string>
     <string name="YopgramSettingsOrder">Ordem das categorias das configurações</string>
     <string name="YopgramSettingsOrderInfo">Toque e segure uma categoria para arrastá-la aqui ou nas Configurações. Toque em uma categoria aqui para movê-la para cima ou para baixo. A ordem é salva para todas as contas neste dispositivo.</string>

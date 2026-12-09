@@ -265,6 +265,7 @@
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
     <string name="YopgramSettings">Yopgram</string>
     <string name="YopgramSettingsInfo">Оформление, приватность, чаты, плагины и обновления. Показ значков настраивается локально для просматривающего аккаунта; остальные настройки Yopgram общие для всех аккаунтов.</string>
+    <string name="YopgramAppIconInfo">Выберите значок Yopgram для этого приложения. Он будет отображаться на главном экране.</string>
     <string name="YopgramAppearance">Оформление</string>
     <string name="YopgramSettingsOrder">Порядок категорий настроек</string>
     <string name="YopgramSettingsOrderInfo">Удерживайте категорию, чтобы перетащить её здесь или на экране настроек. Нажмите на категорию здесь, чтобы переместить её вверх или вниз. Порядок сохраняется для всех аккаунтов на этом устройстве.</string>

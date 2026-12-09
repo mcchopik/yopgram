@@ -28,6 +28,7 @@ public class NativeLoader {
     private final static String LOCALE_LIB_SO_NAME = "lib" + LIB_NAME + "loc.so";
 
     private static volatile boolean nativeLoaded = false;
+    private static boolean exteraHooksLoaded;
     public static StringBuilder log = new StringBuilder();
 
     private static File getNativeLibraryDir(Context context) {
@@ -222,5 +223,14 @@ public class NativeLoader {
     public static boolean loaded() {
         return nativeLoaded;
     }
+
+    /** Register the embedded hook runtime before starting the Python SDK. */
+    public static synchronized boolean initializeExteraHooks() {
+        if (!nativeLoaded) return false;
+        if (!exteraHooksLoaded) exteraHooksLoaded = initExteraHooks();
+        return exteraHooksLoaded;
+    }
+
+    private static native boolean initExteraHooks();
     //public static native void crash();
 }

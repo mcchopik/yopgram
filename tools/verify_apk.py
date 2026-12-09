@@ -23,6 +23,7 @@ import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+import zipfile
 
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
@@ -116,6 +117,25 @@ def android_tool(name, build_tools_version="36.0.0"):
     raise ValueError(f"{name} from Android SDK tools is required")
 
 
+def verify_extera_runtime(apk, abi):
+    """Check the packaged native runtime, including archive extraction and JNI entry points.
+
+    This detects missing linkage before publishing; executing ART hooks still requires Android.
+    """
+    with zipfile.ZipFile(apk) as archive:
+        libraries = (f"lib/{abi}/libtmessages.49.so", f"lib/{abi}/libshadowhook.so",
+                     f"lib/{abi}/libc++_shared.so")
+        for name in libraries:
+            if name not in archive.namelist():
+                raise ValueError(f"Extera runtime dependency is missing from APK: {name}")
+        native = archive.read(libraries[0])
+        for marker in (b"Java_org_telegram_messenger_NativeLoader_initExteraHooks",
+                       b"com/exteragram/hook/runtime/NativeBindings", b"checkTarget0",
+                       b"initialize0", b"hook0"):
+            if marker not in native:
+                raise ValueError(f"Embedded Extera JNI registration is missing: {marker.decode()}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
@@ -138,6 +158,8 @@ def main(argv=None):
             check=True, capture_output=True, text=True,
         ).stdout
         package, version = verify_manifest(manifest)
+        if args.channel:
+            verify_extera_runtime(args.apk, args.abi)
         if args.expected_signer_sha256:
             signed = subprocess.run(
                 [android_tool("apksigner"), "verify", "--verbose", "--print-certs", str(args.apk)],
@@ -152,7 +174,7 @@ def main(argv=None):
             metadata = update_manifest(manifest, digest.hexdigest(), args.apk.stat().st_size,
                                        args.tag, args.abi, args.expected_version_code, args.channel)
             args.metadata.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-    except (ValueError, ET.ParseError, subprocess.CalledProcessError) as error:
+    except (ValueError, zipfile.BadZipFile, ET.ParseError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
     print(f"Verified {package} {version}: android:testOnly is disabled")
 

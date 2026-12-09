@@ -14,6 +14,7 @@ import com.google.gson.Gson;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.NativeLoader;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -74,17 +75,25 @@ public final class ExteraPluginManager implements ExteraRuntimeApi {
         CompletableFuture<String> result = new CompletableFuture<>();
         PluginsController.runOnPluginsQueue(() -> {
             try {
+                if (!NativeLoader.initializeExteraHooks()) {
+                    result.completeExceptionally(new IllegalStateException(
+                            "Extera native hook runtime could not be registered for this process"));
+                    return;
+                }
                 // Use the same embedded ART hook runtime as exteraGram's ApplicationLoader.
-                Class.forName("com.exteragram.hook.ExteraHook").getMethod("useEmbeddedRuntime").invoke(null);
-                 controller().init(() -> {
-                     initialized = engine().isEngineAvailable();
-                     if (!initialized) {
-                         String reason = engine().isSafeModeActive()
-                                 ? "Extera safe mode is active"
-                                 : engine().getInitializationError();
-                         result.completeExceptionally(new IllegalStateException(
-                                 reason == null ? "Extera Python SDK could not start" : reason));
-                     }
+                com.exteragram.hook.ExteraHook.useEmbeddedRuntime();
+                if (!com.exteragram.hook.ExteraHook.initialize()) {
+                    throw new IllegalStateException("Extera ART hook runtime initialization failed");
+                }
+                controller().init(() -> {
+                    initialized = engine().isEngineAvailable();
+                    if (!initialized) {
+                        String reason = engine().isSafeModeActive()
+                                ? "Extera safe mode is active"
+                                : engine().getInitializationError();
+                        result.completeExceptionally(new IllegalStateException(
+                                reason == null ? "Extera Python SDK could not start" : reason));
+                    }
                     else {
                         try { ExteraTelegramHooks.register(new NativeTelegramHooks()); result.complete(success(null)); }
                         catch (Exception error) { result.completeExceptionally(error); }

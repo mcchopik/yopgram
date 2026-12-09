@@ -11,6 +11,9 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <time.h>
+#if YOPGRAM_EXTERA_HOOK_AVAILABLE
+#include <exterahook.h>
+#endif
 
 int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env);
 int videoOnJNILoad(JavaVM *vm, JNIEnv *env);
@@ -40,6 +43,18 @@ jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     tgvoipOnJNILoad(vm, env);
 
 	return JNI_VERSION_1_6;
+}
+
+JNIEXPORT jboolean JNICALL Java_org_telegram_messenger_NativeLoader_initExteraHooks(JNIEnv *env, jclass clazz) {
+#if YOPGRAM_EXTERA_HOOK_AVAILABLE
+    JavaVM *vm = NULL;
+    if ((*env)->GetJavaVM(env, &vm) != JNI_OK) {
+        return JNI_FALSE;
+    }
+    return ExteraHookJniOnLoad(vm) == JNI_VERSION_1_6 ? JNI_TRUE : JNI_FALSE;
+#else
+    return JNI_FALSE;
+#endif
 }
 
 void JNI_OnUnload(JavaVM *vm, void *reserved) {

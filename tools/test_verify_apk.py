@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 from verify_apk import CHANNELS, MAX_APK_SIZE, main, update_manifest, verify_manifest, verify_signer
@@ -212,8 +213,29 @@ class VerifyApkCliTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="verify-apk-")
         self.addCleanup(self.temporary.cleanup)
         self.apk = Path(self.temporary.name) / "yopgram.apk"
-        self.apk.write_bytes(b"APK fixture bytes")
+        self.native = b"\0".join((b"Java_org_telegram_messenger_NativeLoader_initExteraHooks",
+                                   b"com/exteragram/hook/runtime/NativeBindings", b"checkTarget0",
+                                   b"initialize0", b"hook0"))
+        self.write_runtime()
         self.metadata = self.apk.with_name("update.json")
+
+    def write_runtime(self, missing=None, native=None):
+        with zipfile.ZipFile(self.apk, "w") as archive:
+            for name, data in (("libtmessages.49.so", self.native if native is None else native),
+                               ("libshadowhook.so", b"shadowhook"), ("libc++_shared.so", b"STL")):
+                if name != missing:
+                    archive.writestr("lib/arm64-v8a/" + name, data)
+
+    def test_rejects_missing_hook_runtime_before_publishing_metadata(self):
+        for missing in ("libtmessages.49.so", "libshadowhook.so", "libc++_shared.so", "registration"):
+            with self.subTest(missing=missing):
+                self.write_runtime(missing, native=b"Telegram without hook runtime" if missing == "registration" else None)
+                with patch("verify_apk.android_tool", return_value="apkanalyzer"), \
+                        patch("verify_apk.subprocess.run", return_value=subprocess.CompletedProcess(
+                            [], 0, stdout=channel_manifest("beta"))), \
+                        redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    main(self.arguments("beta"))
+                self.assertFalse(self.metadata.exists())
 
     def arguments(self, channel):
         return [str(self.apk), "--metadata", str(self.metadata), "--channel", channel,
