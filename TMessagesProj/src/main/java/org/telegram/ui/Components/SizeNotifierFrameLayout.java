@@ -756,14 +756,11 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
 
     private void checkSnowflake(Canvas canvas) {
         boolean holidaySnow = Theme.canStartHolidayAnimation() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND);
-        boolean customSnow = YopgramConfig.isEnabled(YopgramConfig.Option.SNOWFALL);
-        if (backgroundView != null && (holidaySnow || customSnow)) {
+        if (backgroundView != null && holidaySnow && !YopgramSnow.isEnabled()) {
             if (snowflakesEffect == null) {
                 snowflakesEffect = new SnowflakesEffect(1);
                 snowflakesEffect.setForcedColor(0xFFFFFFFF);
             }
-            snowflakesEffect.setDepthEffect(customSnow && YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_DEPTH));
-            snowflakesEffect.setAccumulationEnabled(customSnow && YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION));
             snowflakesEffect.onDraw(backgroundView, canvas);
         } else {
             snowflakesEffect = null;

@@ -432,7 +432,11 @@ class PluginsController private constructor() : PluginsHooks {
 
     fun cleanupPlugin(pluginId: String?) {
         try {
-            removeHooksByPluginId(pluginId)
+            try {
+                (getEngines()[PluginsConstants.PYTHON] as? PythonPluginsEngine)?.cleanupSdkResources(pluginId)
+            } finally {
+                removeHooksByPluginId(pluginId)
+            }
         } finally {
             try {
                 invalidatePluginSettings(pluginId)
@@ -1243,6 +1247,7 @@ class PluginsController private constructor() : PluginsHooks {
     }
 
     companion object {
+        @JvmField val handlesSdkCleanup = true
         @Volatile private var pluginQueue: DispatchQueue? = null
         const val PREF_PLUGIN_ENABLED_KEY_PREFIX = "plugin_enabled_"
         const val PLUGIN_FILE_ICON_NONE = -1

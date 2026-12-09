@@ -1,0 +1,21 @@
+__id__ = "yopgram_profile_id"
+__name__ = "Copy profile ID"
+__description__ = "Copy the ID of the open profile from its menu."
+__author__ = "Yopgram"
+__version__ = "1.0.0"
+
+from yopgram import YopgramPlugin, MenuItemData, MenuItemType
+from android_utils import copy_to_clipboard
+
+
+class ProfileIdPlugin(YopgramPlugin):
+    def on_plugin_load(self):
+        self.add_menu_item(MenuItemData(
+            menu_type=MenuItemType.PROFILE_ACTION_MENU,
+            text="Copy profile ID",
+            icon="msg_copy",
+            on_click=self.copy_id,
+        ))
+
+    def copy_id(self, context):
+        copy_to_clipboard(str(context.get("dialog_id")))

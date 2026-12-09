@@ -1283,13 +1283,13 @@
     <string name="YopgramLoginBlur">تمويه شاشة تسجيل الدخول</string>
     <string name="YopgramLoginBlurInfo">إضافة توهج ضبابي ناعم خلف بطاقة تسجيل الدخول.</string>
     <string name="YopgramSnowfall">تساقط الثلج</string>
-    <string name="YopgramSnowfallInfo">عرض رقاقات ثلج متحركة فوق خلفيات المحادثات. يستهلك مزيدًا من البطارية.</string>
+    <string name="YopgramSnowfallInfo">ثلج موحّد في المحادثات والمجموعات والملفات الشخصية والإعدادات. يبقى الثلج المتراكم عند التنقل.</string>
     <string name="YopgramSnowDepth">عمق ثلجي ثلاثي الأبعاد</string>
     <string name="YopgramSnowDepthInfo">تنويع حجم وسرعة رقاقات الثلج لإضافة تأثير العمق.</string>
     <string name="YopgramSnowChatList">ثلج في قائمة المحادثات</string>
     <string name="YopgramSnowChatListInfo">عرض ثلج متحرك فوق قائمة المحادثات.</string>
     <string name="YopgramSnowAccumulation">تراكم الثلج</string>
-    <string name="YopgramSnowAccumulationInfo">السماح بتراكم الثلج تدريجيًا عند الحافة السفلية.</string>
+    <string name="YopgramSnowAccumulationInfo">يتراكم الثلج بسلاسة. بعثره بإصبعك أو امسحه من قائمة النقاط الثلاث.</string>
     <string name="YopgramSnowDensity">كثافة الثلج</string>
     <string name="YopgramSnowDensityInfo">التبديل بين عدد قليل أو عادي أو كثير من رقاقات الثلج.</string>
     <string name="YopgramSnowSpeed">سرعة الثلج</string>

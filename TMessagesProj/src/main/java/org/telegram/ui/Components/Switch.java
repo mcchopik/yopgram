@@ -254,8 +254,8 @@ public class Switch extends View implements Theme.Colorable {
         material3Style = YopgramConfig.isEnabled(YopgramConfig.Option.MATERIAL3_SWITCHES);
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         if (material3Style) {
-            setMeasuredDimension(Math.max(getMeasuredWidth(), AndroidUtilities.dp(52)),
-                    Math.max(getMeasuredHeight(), AndroidUtilities.dp(32)));
+            setMeasuredDimension(Math.max(getMeasuredWidth(), AndroidUtilities.dp(46)),
+                    Math.max(getMeasuredHeight(), AndroidUtilities.dp(28)));
         }
     }
 
@@ -601,9 +601,9 @@ public class Switch extends View implements Theme.Colorable {
     private void drawMaterial3(Canvas canvas, float colorProgress) {
         final float width = getMeasuredWidth();
         final float height = getMeasuredHeight();
-        final float trackHeight = AndroidUtilities.dp(32);
-        final float trackLeft = (width - AndroidUtilities.dp(52)) * .5f;
-        final float trackRight = trackLeft + AndroidUtilities.dp(52);
+        final float trackHeight = AndroidUtilities.dp(28);
+        final float trackLeft = (width - AndroidUtilities.dp(46)) * .5f;
+        final float trackRight = trackLeft + AndroidUtilities.dp(46);
         final float trackTop = (height - trackHeight) * .5f;
         final float trackBottom = trackTop + trackHeight;
         final float radius = trackHeight * .5f;
@@ -623,10 +623,10 @@ public class Switch extends View implements Theme.Colorable {
             paint.setStyle(Paint.Style.FILL);
         }
 
-        final float travel = AndroidUtilities.dp(20);
-        final float cx = trackLeft + AndroidUtilities.dp(16) + travel * progress;
+        final float travel = AndroidUtilities.dp(18);
+        final float cx = trackLeft + AndroidUtilities.dp(14) + travel * progress;
         final float cy = height * .5f;
-        final float thumbRadius = AndroidUtilities.dp(8 + 4 * progress);
+        final float thumbRadius = AndroidUtilities.dp(7 + 3 * progress);
         paint.setColor(ColorUtils.blendARGB(
                 Theme.getColor(thumbColorKey, resourcesProvider),
                 processColor(Theme.getColor(thumbCheckedColorKey, resourcesProvider)), colorProgress));

@@ -214,13 +214,20 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
 
     private fun stopAndUnloadSdk() {
         val currentPython = python ?: return
+        runCatching { currentPython.getModule("_sdk_version").callAttr("__stop__") }.onFailure { FileLog.e(it) }
         runCatching { currentPython.getModule("extera_utils.lifecycle").callAttr("stop_all") }.onFailure { FileLog.e(it) }
         runCatching { currentPython.getModule("file_utils")["FilesController"]?.callAttr("_stop") }.onFailure { FileLog.e(it) }
         runCatching { currentPython.getModule("intents")["IntentsManager"]?.callAttr("_stop") }.onFailure { FileLog.e(it) }
         basePluginClass?.close()
         basePluginClass = null
     }
+    fun cleanupSdkResources(pluginId: String?) {
+        if (pluginId.isNullOrEmpty()) return
+        runCatching { basePluginClass?.callAttr("_cleanup", pluginId) }.onFailure { FileLog.e(it) }
+    }
     override fun init(callback: Runnable) {
+        sdkInitialized = false
+        sdkInitializationError = null
         lifecycleGeneration.incrementAndGet()
         setSdkState(SdkState.STARTING)
         if (getPython() == null) {

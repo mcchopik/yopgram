@@ -5,6 +5,9 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.SendMessagesHelper;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 /** Main-module hooks; the app module registers the original Extera engine after SDK startup. */
 public final class ExteraTelegramHooks {
@@ -15,6 +18,19 @@ public final class ExteraTelegramHooks {
         TLRPC.Update update(int account, TLRPC.Update update);
         SendMessagesHelper.SendMessageParams send(int account, SendMessagesHelper.SendMessageParams params);
         boolean intent(Intent intent);
+        List<MenuAction> menu(String location, Map<String, Object> context);
+    }
+    public static final class MenuAction {
+        public final String text, subtext;
+        public final int icon;
+        public final Runnable click, longClick;
+        public MenuAction(String text, String subtext, int icon, Runnable click, Runnable longClick) {
+            this.text = text;
+            this.subtext = subtext;
+            this.icon = icon;
+            this.click = () -> runMenuAction(click);
+            this.longClick = longClick == null ? null : () -> runMenuAction(longClick);
+        }
     }
     public static final class Response {
         public final TLObject response;
@@ -53,5 +69,18 @@ public final class ExteraTelegramHooks {
         Bridge current = bridge;
         try { return current != null && current.intent(intent); }
         catch (Exception | LinkageError error) { FileLog.e(error); return false; }
+    }
+    public static List<MenuAction> menu(String location, Map<String, Object> context) {
+        Bridge current = bridge;
+        try {
+            List<MenuAction> actions = current == null ? null : current.menu(location, context);
+            return actions == null ? Collections.emptyList() : actions;
+        }
+        catch (Exception | LinkageError error) { FileLog.e(error); return Collections.emptyList(); }
+    }
+
+    private static void runMenuAction(Runnable action) {
+        try { if (action != null) action.run(); }
+        catch (Exception | LinkageError error) { FileLog.e(error); }
     }
 }

@@ -1415,13 +1415,13 @@
     <string name="YopgramLoginBlur">Unschärfe des Anmeldebildschirms</string>
     <string name="YopgramLoginBlurInfo">Fügt hinter der Anmeldekarte einen sanften, unscharfen Lichtschein hinzu.</string>
     <string name="YopgramSnowfall">Schneefall</string>
-    <string name="YopgramSnowfallInfo">Zeigt animierte Schneeflocken über Chat-Hintergründen. Verbraucht mehr Akku.</string>
+    <string name="YopgramSnowfallInfo">Gemeinsamer Schnee in Chats, Gruppen, Profilen und Einstellungen. Die Schneedecke bleibt beim Wechsel erhalten.</string>
     <string name="YopgramSnowDepth">3D-Schneetiefe</string>
     <string name="YopgramSnowDepthInfo">Variiert Größe und Geschwindigkeit der Flocken für einen Tiefeneffekt.</string>
     <string name="YopgramSnowChatList">Schnee in der Chatliste</string>
     <string name="YopgramSnowChatListInfo">Animierten Schnee über der Chatliste anzeigen.</string>
     <string name="YopgramSnowAccumulation">Schneeansammlung</string>
-    <string name="YopgramSnowAccumulationInfo">Schnee sammelt sich am unteren Rand an.</string>
+    <string name="YopgramSnowAccumulationInfo">Schnee bildet sanfte Verwehungen. Mit dem Finger verteilen oder über das Dreipunktmenü entfernen.</string>
     <string name="YopgramSnowDensity">Schneedichte</string>
     <string name="YopgramSnowDensityInfo">Zwischen weniger, normalem oder mehr Schnee wechseln.</string>
     <string name="YopgramSnowSpeed">Schneegeschwindigkeit</string>

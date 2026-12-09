@@ -72,6 +72,11 @@ public final class YopgramConfig {
         for (Option option : Option.values()) {
             option.value = preferences.getBoolean(option.key, option.value);
         }
+        if (Option.SNOW_CHAT_LIST.value) {
+            Option.SNOWFALL.value = true;
+            Option.SNOW_CHAT_LIST.value = false;
+            preferences.edit().putBoolean("snowfall", true).putBoolean("snow_chat_list", false).apply();
+        }
         loaded = true;
     }
 

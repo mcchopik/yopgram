@@ -106,6 +106,23 @@ public final class ExteraPluginManager implements ExteraRuntimeApi {
 
     @Override public Future<String> install(File source, String expectedId, boolean replace) {
         return command(callback -> {
+            PluginsController.PluginsEngine selectedEngine = PluginsController.getPluginEngine(source);
+            if (selectedEngine == null || !selectedEngine.isEngineAvailable()) {
+                callback.run("Plugin format is not supported by the running engine");
+                return;
+            }
+            if (!(selectedEngine instanceof PythonPluginsEngine)) {
+                java.util.Map<String, String> metadata = selectedEngine.parsePluginMetadata(source.getAbsolutePath());
+                String id = metadata == null ? null : metadata.get("id");
+                if (id == null || (expectedId != null && !expectedId.equals(id))) {
+                    callback.run("Invalid plugin metadata or unexpected plugin ID");
+                } else if (!replace && controller().getPlugins().containsKey(id)) {
+                    callback.run("Plugin is already installed");
+                } else {
+                    selectedEngine.loadPluginFromFile(source.getAbsolutePath(), null, callback, null);
+                }
+                return;
+            }
             PluginsController.PluginValidationResult validation = engine().validatePluginFromFile(source.getAbsolutePath());
             if (validation.getError() != null || validation.getPlugin() == null) {
                 callback.run(validation.getError() == null ? "Invalid plugin" : validation.getError());
@@ -128,7 +145,15 @@ public final class ExteraPluginManager implements ExteraRuntimeApi {
     @Override public Future<String> disable(String id) { return command(callback -> controller().setPluginEnabled(id, false, callback)); }
     @Override public Future<String> uninstall(String id) { return command(callback -> controller().deletePlugin(id, callback)); }
     @Override public Future<String> reload(String id) {
-        return submit(() -> { engine().unloadPlugin(id); engine().loadPlugin(id, engine().getPluginPath(id)); return null; });
+        return command(callback -> {
+            Plugin plugin = controller().getPlugins().get(id);
+            if (plugin == null) { callback.run("Plugin not found: " + id); return; }
+            boolean enabled = plugin.isEnabled();
+            controller().setPluginEnabled(id, false, error -> {
+                if (error != null || !enabled) callback.run(error);
+                else controller().setPluginEnabled(id, true, callback);
+            });
+        });
     }
     @Override public Future<String> listPlugins() {
         return submit(() -> {

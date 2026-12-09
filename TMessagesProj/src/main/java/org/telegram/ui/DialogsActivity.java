@@ -257,7 +257,6 @@ import org.telegram.ui.Components.ShareTopView;
 import org.telegram.ui.Components.SharedMediaLayout;
 import org.telegram.ui.Components.SimpleThemeDescription;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
-import org.telegram.ui.Components.SnowflakesEffect;
 import org.telegram.ui.Components.StickersAlert;
 import org.telegram.ui.Components.SwipeGestureSettingsView;
 import org.telegram.ui.Components.UndoView;
@@ -1708,7 +1707,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public class DialogsRecyclerView extends BlurredRecyclerView implements StoriesListPlaceProvider.ClippedView {
 
         public boolean updateDialogsOnNextDraw;
-        private SnowflakesEffect snowflakesEffect;
         private boolean firstLayout = true;
         private boolean ignoreLayout;
         private final ViewPage parentPage;
@@ -2016,15 +2014,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 poller = UserListPoller.getInstance(currentAccount);
             }
             poller.checkList( this);
-            if (YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_CHAT_LIST)) {
-                if (snowflakesEffect == null) snowflakesEffect = new SnowflakesEffect(0);
-                snowflakesEffect.setColorKey(Theme.key_windowBackgroundWhiteBlueText);
-                snowflakesEffect.setDepthEffect(YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_DEPTH));
-                snowflakesEffect.setAccumulationEnabled(YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION));
-                snowflakesEffect.onDraw(this, canvas);
-            } else {
-                snowflakesEffect = null;
-            }
         }
 
         @Override
@@ -13726,6 +13715,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         io.add(R.drawable.msg_settings_old, getString(R.string.YopgramSettings), () -> presentFragment(new YopgramSettingsActivity()));
+        if (org.telegram.ui.Components.YopgramSnow.isEnabled()) {
+            io.add(R.drawable.msg_clear, getString(R.string.YopgramClearSnow), org.telegram.ui.Components.YopgramSnow::clear);
+        }
 
         if (proxyMenuSubItem != null) {
             ThemeBind.textColor(proxyMenuSubItem.subtextView, Theme.key_groupcreate_sectionText, getResourceProvider());
@@ -13748,6 +13740,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
 
+        org.telegram.ui.Components.YopgramPluginMenus.fill(io, "main_menu",
+                org.telegram.ui.Components.YopgramPluginMenus.context(this, 0,
+                        getUserConfig().getCurrentUser(), null, null, null, null, null, null));
         io.show();
     }
 

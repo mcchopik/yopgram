@@ -304,8 +304,11 @@ public final class YopgramPluginController implements NotificationCenter.Notific
                 }
             }
             String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
-            if (!lower.endsWith(".plugin")) {
-                throw new IOException("Choose an Extera .plugin file");
+            String extension = lower.endsWith(".plugin") ? ".plugin"
+                    : lower.endsWith(".elyx") || lower.endsWith(".elyx.zip") ? ".elyx"
+                    : lower.endsWith(".eaf") || lower.endsWith(".eaf.zip") ? ".eaf" : null;
+            if (extension == null) {
+                throw new IOException("Choose a .plugin, .elyx or .eaf file");
             }
             requireExtera();
             try (InputStream input = "file".equals(uri.getScheme()) ? new FileInputStream(new File(uri.getPath()))
@@ -313,15 +316,15 @@ public final class YopgramPluginController implements NotificationCenter.Notific
                 if (input == null) {
                     throw new IOException("The document provider did not open the plugin");
                 }
-                File source = File.createTempFile("plugin-import-", ".plugin", application.getCacheDir());
+                File source = File.createTempFile("plugin-import-", extension, application.getCacheDir());
                 try {
                     try (FileOutputStream output = new FileOutputStream(source)) {
                         byte[] buffer = new byte[16384];
                         int count, total = 0;
                         while ((count = input.read(buffer)) != -1) {
                             total += count;
-                            if (total > 1024 * 1024) {
-                                throw new IOException("Extera .plugin input exceeds 1 MiB");
+                            if (total > (extension.equals(".plugin") ? 1024 * 1024 : 64 * 1024 * 1024)) {
+                                throw new IOException("Plugin file exceeds the supported size");
                             }
                             output.write(buffer, 0, count);
                         }
@@ -502,9 +505,18 @@ public final class YopgramPluginController implements NotificationCenter.Notific
                 && current.userId == UserConfig.getInstance(account).getClientUserId();
     }
 
-    private void requireExtera() {
+    private void requireExtera() throws Exception {
         if (!exteraReady) {
-            throw new IllegalStateException(exteraError == null ? "Python runtime is not ready" : exteraError);
+            try {
+                if (extera == null) extera = ReflectiveExteraRuntime.connect(application, this);
+                awaitExtera(extera.initialize());
+                exteraReady = true;
+                exteraError = null;
+                awaitExtera(extera.dispatch("app_start", selection.account, "{}"));
+            } catch (Exception | LinkageError error) {
+                exteraError = describe(error);
+                throw error;
+            }
         }
     }
 

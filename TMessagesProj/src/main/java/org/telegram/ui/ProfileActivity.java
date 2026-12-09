@@ -465,6 +465,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuItem videoCallItem;
     private ActionBarMenuItem editItem;
     private ActionBarMenuItem otherItem;
+    private final ArrayList<View> yopgramPluginMenuViews = new ArrayList<>();
     private ActionBarMenuItem searchItem;
     private ActionBarMenuSubItem editColorItem;
     private ActionBarMenuSubItem linkItem;
@@ -672,7 +673,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int infoEndRowEmpty;
     private int phoneRow;
     private int yopgramIdentityRow;
-    private int yopgramMusicRow;
     private int noteRow;
     private int locationRow;
     private int userInfoRow;
@@ -2250,9 +2250,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         getNotificationCenter().addWeakObserver(this, NotificationCenter.channelRecommendationsLoaded);
         getNotificationCenter().addWeakObserver(this, NotificationCenter.starUserGiftsLoaded);
         getNotificationCenter().addWeakObserver(this, NotificationCenter.profileMusicUpdated);
-        getNotificationCenter().addWeakObserver(this, NotificationCenter.messagePlayingDidStart);
-        getNotificationCenter().addWeakObserver(this, NotificationCenter.messagePlayingDidReset);
-        getNotificationCenter().addWeakObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
         getNotificationCenter().addWeakObserver(this, NotificationCenter.updatedChatRanks);
         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
         updateRowsIds();
@@ -2403,9 +2400,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         getNotificationCenter().removeObserver(this, NotificationCenter.channelRecommendationsLoaded);
         getNotificationCenter().removeObserver(this, NotificationCenter.starUserGiftsLoaded);
         getNotificationCenter().removeObserver(this, NotificationCenter.profileMusicUpdated);
-        getNotificationCenter().removeObserver(this, NotificationCenter.messagePlayingDidStart);
-        getNotificationCenter().removeObserver(this, NotificationCenter.messagePlayingDidReset);
-        getNotificationCenter().removeObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
         getNotificationCenter().removeObserver(this, NotificationCenter.updatedChatRanks);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
         if (avatarsViewPager != null) {
@@ -4020,6 +4014,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             @Override
             public void onShowSubMenu() {
                 updateScrimSourceBitmap();
+                org.telegram.ui.Components.YopgramPluginMenus.fill(otherItem, yopgramPluginMenuViews,
+                        "profile_action_menu", org.telegram.ui.Components.YopgramPluginMenus.context(ProfileActivity.this,
+                        getDialogId(), getMessagesController().getUser(userId), userInfo, currentChat,
+                        chatInfo, currentEncryptedChat, null, null), getResourceProvider());
             }
 
             @Override
@@ -4400,12 +4398,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (button != null) {
                     ThemeBind.textColor(button, Theme.key_text_RedBold);
                 }
-            } else if (position == yopgramMusicRow) {
-                openProfileMusic();
             } else if (position == yopgramIdentityRow) {
-                AndroidUtilities.addToClipboard(Long.toString(userId));
-                BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(R.drawable.msg_copy,
-                        getString(R.string.YopgramTelegramIdCopied)).show();
+                if (userId != 0 && AndroidUtilities.addToClipboard(Long.toString(userId))
+                        && BulletinFactory.canShowBulletin(ProfileActivity.this)) {
+                    BulletinFactory.of(ProfileActivity.this).createCopyBulletin(
+                            getString(R.string.YopgramTelegramIdCopied)).show();
+                }
             } else if (position == settingsKeyRow) {
                 Bundle args = new Bundle();
                 args.putInt("chat_id", DialogObject.getEncryptedChatId(dialogId));
@@ -9353,15 +9351,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     @SuppressWarnings("unchecked")
     @Override
     public void didReceivedNotification(int id, int account, final Object... args) {
-        if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingDidReset
-                || id == NotificationCenter.messagePlayingPlayStateChanged) {
-            if (listView != null && yopgramMusicRow >= 0) {
-                RecyclerView.ViewHolder holder = listView.findViewHolderForAdapterPosition(yopgramMusicRow);
-                if (holder != null && holder.itemView instanceof org.telegram.ui.Cells.AudioPlayerCell) {
-                    ((org.telegram.ui.Cells.AudioPlayerCell) holder.itemView).updateButtonState(false, true);
-                }
-            }
-        } else if (id == NotificationCenter.uploadStoryEnd || id == NotificationCenter.chatWasBoostedByUser) {
+        if (id == NotificationCenter.uploadStoryEnd || id == NotificationCenter.chatWasBoostedByUser) {
             checkCanSendStoryForPosting();
         } else if (id == NotificationCenter.updateInterfaces) {
             int mask = (Integer) args[0];
@@ -10978,7 +10968,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         infoEndRowEmpty = -1;
         phoneRow = -1;
         yopgramIdentityRow = -1;
-        yopgramMusicRow = -1;
         noteRow = -1;
         userInfoRow = -1;
         locationRow = -1;
@@ -11093,7 +11082,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 setUsernameRow = rowCount++;
                 bioRow = rowCount++;
                 yopgramIdentityRow = rowCount++;
-                if (hasMusic) yopgramMusicRow = rowCount++;
 
                 settingsSectionRow = rowCount++;
 
@@ -11185,8 +11173,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (user != null && username != null) {
                     usernameRow = rowCount++;
                 }
-                if (user != null) yopgramIdentityRow = rowCount++;
-                if (hasMusic) yopgramMusicRow = rowCount++;
+                yopgramIdentityRow = rowCount++;
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
                         birthdayRow = rowCount++;
@@ -13395,7 +13382,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 VIEW_TYPE_SHADOW_TEXT = 26,
                 VIEW_TYPE_COLORFUL_TEXT = 27,
                 VIEW_TYPE_HEADER_EMPTY = 28,
-                VIEW_TYPE_MUSIC = 29,
                 VIEW_TYPE_TEXT_DETAIL_MULTILINE_2 = 30,
                 VIEW_TYPE_EMPTY2 = 31,
                 VIEW_TYPE_TEXT2 = 32,
@@ -13427,23 +13413,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     };
                     textDetailCell.setContentDescriptionValueFirst(true);
                     view = textDetailCell;
-                    break;
-                case VIEW_TYPE_MUSIC:
-                    view = new org.telegram.ui.Cells.AudioPlayerCell(mContext,
-                            org.telegram.ui.Cells.AudioPlayerCell.VIEW_TYPE_DEFAULT, resourcesProvider) {
-                        @Override
-                        public void didPressedButton() {
-                            MediaController media = MediaController.getInstance();
-                            if (media.isPlayingMessage(getMessageObject()) && !media.isMessagePaused()) {
-                                media.pauseMessage(getMessageObject());
-                                updateButtonState(false, true);
-                            } else {
-                                openProfileMusic();
-                                if (media.isMessagePaused()) media.playMessage(getMessageObject());
-                                updateButtonState(false, true);
-                            }
-                        }
-                    };
                     break;
                 case VIEW_TYPE_LINKED_COMMUNITY:
                     view = new CommunityLinkView(mContext, resourcesProvider);
@@ -13758,6 +13727,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 case VIEW_TYPE_TEXT_DETAIL:
                     TextDetailCell detailCell = (TextDetailCell) holder.itemView;
                     detailCell.textView.setSpoilersRevealDuration(0);
+                    detailCell.setContentDescriptionValueFirst(true);
                     boolean containsQr = false;
                     boolean containsGift = false;
                     if (position == birthdayRow) {
@@ -13795,7 +13765,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         } else if (user != null && user.photo != null && user.photo.dc_id > 0) {
                             label += " · " + getString(R.string.YopgramPhotoDc) + " " + user.photo.dc_id;
                         }
-                        detailCell.setTextAndValue(org.telegram.messenger.YopgramPhone.protectTelegramId(userId), label, false);
+                        detailCell.setTextAndValue(Long.toString(userId), label, false);
                     } else if (position == phoneRow) {
                         String text;
                         TLRPC.User user = getMessagesController().getUser(userId);
@@ -14515,13 +14485,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     break;
                 case VIEW_TYPE_BOT_APP:
                     break;
-                case VIEW_TYPE_MUSIC:
-                    MessagesController.SavedMusicList music = getProfileMusicList();
-                    if (!music.list.isEmpty()) {
-                        ((org.telegram.ui.Cells.AudioPlayerCell) holder.itemView).setMessageObject(
-                                music.list.get(0), false, v -> openProfileMusic(), false, null);
-                    }
-                    break;
             }
         }
 
@@ -14627,8 +14590,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
+            int position = holder.getAdapterPosition();
+            if (position == RecyclerView.NO_POSITION) {
+                return false;
+            }
+            if (position == yopgramIdentityRow) {
+                return userId != 0;
+            }
             if (notificationRow != -1) {
-                int position = holder.getAdapterPosition();
                 return position == notificationRow || position == numberRow || position == privacyRow ||
                         position == languageRow || position == setUsernameRow || position == bioRow ||
                         position == versionRow || position == dataRow || position == chatRow ||
@@ -14665,8 +14634,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == yopgramMusicRow) {
-                return VIEW_TYPE_MUSIC;
             } else if (position == phoneRow || position == yopgramIdentityRow || position == locationRow || position == numberRow || position == birthdayRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
@@ -16037,7 +16004,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, infoEndRowEmpty, sparseIntArray);
             put(++pointer, phoneRow, sparseIntArray);
             put(++pointer, yopgramIdentityRow, sparseIntArray);
-            put(++pointer, yopgramMusicRow, sparseIntArray);
             put(++pointer, noteRow, sparseIntArray);
             put(++pointer, locationRow, sparseIntArray);
             put(++pointer, userInfoRow, sparseIntArray);

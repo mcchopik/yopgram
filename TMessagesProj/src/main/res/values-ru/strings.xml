@@ -303,13 +303,13 @@
     <string name="YopgramLoginBlur">Размытие экрана входа</string>
     <string name="YopgramLoginBlurInfo">Добавляет мягкий размытый свет за карточкой входа.</string>
     <string name="YopgramSnowfall">Снегопад</string>
-    <string name="YopgramSnowfallInfo">Показывать анимированные снежинки поверх фона чатов. Расходует заряд батареи.</string>
+    <string name="YopgramSnowfallInfo">Общий снег в чатах, группах, профилях и настройках. Накопившийся снег сохраняется при переходах.</string>
     <string name="YopgramSnowDepth">Глубина снега 3D</string>
     <string name="YopgramSnowDepthInfo">Менять размер и скорость снежинок, создавая эффект глубины.</string>
     <string name="YopgramSnowChatList">Снег в списке чатов</string>
     <string name="YopgramSnowChatListInfo">Показывать анимированный снег поверх списка чатов.</string>
     <string name="YopgramSnowAccumulation">Накопление снега</string>
-    <string name="YopgramSnowAccumulationInfo">Снег постепенно накапливается у нижнего края.</string>
+    <string name="YopgramSnowAccumulationInfo">Снег плавно оседает сугробами. Разбросайте его пальцем или очистите через меню с тремя точками.</string>
     <string name="YopgramSnowDensity">Плотность снега</string>
     <string name="YopgramSnowDensityInfo">Переключает количество снежинок: меньше, обычно или больше.</string>
     <string name="YopgramSnowSpeed">Скорость снега</string>

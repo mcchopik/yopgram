@@ -386,6 +386,50 @@
       "source": "plugins-pysdk/src/dev_server.py",
       "sha256": "1884ee9db43559074fbbfc8549da8315f15653678034d240a3c6d746484e3725"
     },
+    "python/elyxcore/__init__.py": {
+      "source": "plugins-pysdk/src/elyxcore/__init__.py",
+      "sha256": "cb0f8d024c1772c09a02f1c8e44e4e16af5ec0a388da94a1d56dbb40a4aac30a"
+    },
+    "python/elyxcore/_dev_server.py": {
+      "source": "plugins-pysdk/src/elyxcore/_dev_server.py",
+      "sha256": "8355bffb77eaad2f669beb230f3e9727a8528cd8b8d7c5e98804789099f914b7"
+    },
+    "python/elyxcore/_engine.py": {
+      "source": "plugins-pysdk/src/elyxcore/_engine.py",
+      "sha256": "393ff76d9c31d5fdd82273dcc8fc0a6380b88d7dcf564166ca9b084398d014da"
+    },
+    "python/elyxcore/_importer.py": {
+      "source": "plugins-pysdk/src/elyxcore/_importer.py",
+      "sha256": "fb488611293f36a302a9c4c84a58d76ed73939cc29ddf8dfe98fcf2e7f8d9456"
+    },
+    "python/elyxcore/_install.py": {
+      "source": "plugins-pysdk/src/elyxcore/_install.py",
+      "sha256": "e3b4632510f61f77758492eaa4dd1ba6acad1cbeebc4d1ab186faf775a616523"
+    },
+    "python/elyxcore/_plugin.py": {
+      "source": "plugins-pysdk/src/elyxcore/_plugin.py",
+      "sha256": "d3b7cc0841f2a5031ae6a5c7d9483f9f2cac072b3c7573deaebe55679ddd5a1f"
+    },
+    "python/elyxcore/_plugin_engine.py": {
+      "source": "plugins-pysdk/src/elyxcore/_plugin_engine.py",
+      "sha256": "abd800e4f01f6956f13c552641d8c4db648132533546d5bc0d2dae9ad41e6b1a"
+    },
+    "python/elyxcore/assets.py": {
+      "source": "plugins-pysdk/src/elyxcore/assets.py",
+      "sha256": "c00fd2b003f85a13fbc1081b4f5ac5690351d9e3fd2daee5d6ca60fc43471535"
+    },
+    "python/elyxcore/localization.py": {
+      "source": "plugins-pysdk/src/elyxcore/localization.py",
+      "sha256": "445035a6742205aebc69474ec758389acfe96e9d76b5245fe4a1ac49f616080a"
+    },
+    "python/elyxcore/settings.py": {
+      "source": "plugins-pysdk/src/elyxcore/settings.py",
+      "sha256": "9583b99aef73d380513a1ba9a82a4f0f07c0613db308085d221e7eadc7f531b0"
+    },
+    "python/elyxcore/utils.py": {
+      "source": "plugins-pysdk/src/elyxcore/utils.py",
+      "sha256": "ff29d61926c561ee82d2a3bb6962381a89e29f5f4304a57452074255beaf6b47"
+    },
     "python/extera_utils/__init__.py": {
       "source": "plugins-pysdk/src/extera_utils/__init__.py",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"

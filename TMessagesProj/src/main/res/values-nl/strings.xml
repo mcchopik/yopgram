@@ -1124,13 +1124,13 @@
     <string name="YopgramLoginBlur">Vervaging van het inlogscherm</string>
     <string name="YopgramLoginBlurInfo">Voegt een zachte, vervaagde gloed toe achter de aanmeldkaart.</string>
     <string name="YopgramSnowfall">Sneeuwval</string>
-    <string name="YopgramSnowfallInfo">Toont bewegende sneeuwvlokken over chatachtergronden. Verbruikt extra batterij.</string>
+    <string name="YopgramSnowfallInfo">Gedeelde sneeuw in chats, groepen, profielen en instellingen. De sneeuwlaag blijft bij het wisselen van scherm.</string>
     <string name="YopgramSnowDepth">3D-sneeuwdiepte</string>
     <string name="YopgramSnowDepthInfo">Varieert de grootte en snelheid van sneeuwvlokken voor een diepte-effect.</string>
     <string name="YopgramSnowChatList">Sneeuw in de chatlijst</string>
     <string name="YopgramSnowChatListInfo">Toon bewegende sneeuw over de chatlijst.</string>
     <string name="YopgramSnowAccumulation">Sneeuwophoping</string>
-    <string name="YopgramSnowAccumulationInfo">Laat sneeuw zich ophopen langs de onderrand.</string>
+    <string name="YopgramSnowAccumulationInfo">Sneeuw vormt zachte hopen. Veeg ze met je vinger uiteen of wis ze via het menu met drie puntjes.</string>
     <string name="YopgramSnowDensity">Sneeuwdichtheid</string>
     <string name="YopgramSnowDensityInfo">Kies tussen minder, normale of meer sneeuwvlokken.</string>
     <string name="YopgramSnowSpeed">Sneeuwsnelheid</string>

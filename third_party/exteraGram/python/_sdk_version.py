@@ -138,6 +138,11 @@ def setup_hooks():
 
     try:
         from com.exteragram.messenger.plugins import PluginsController
+        # Yopgram invokes SDK resource cleanup directly from the host controller.
+        # It must also run for disabled plugins and during shutdown.
+        if getattr(PluginsController, "handlesSdkCleanup", False):
+            SafeModeImporter._hooks = []
+            return
         from java.lang import String
         from de.robv.android.xposed import XposedBridge
         from com.exteragram.messenger.plugins.xposed import PyMethodHook
@@ -178,7 +183,7 @@ def setup_hooks():
         class CleanupPluginHook:
             def before_hooked_method(self, param):
                 if id := param.args[0]:
-                    param.thisObject.engines.get("python").basePluginClass._cleanup(id)
+                    PluginsController.getEngines().get("python").basePluginClass._cleanup(id)
   
         unhooks.append(XposedBridge.hookMethod(
             PluginsController.getClass().getDeclaredMethod("cleanupPlugin", String.getClass()),
@@ -196,12 +201,15 @@ def __start__():
     global __startup_error__
     __startup_error__ = None
     try:
+        if SafeModeImporter.I or getattr(SafeModeImporter, "_hooks", []):
+            __stop__()
         _remove_safe_mode_importers()
         _reset_state()
         if check_safemode():
             from org.telegram.messenger import BuildVars
             X.BUILD_VERSION = BuildVars.BUILD_VERSION
             setup_hooks()
+            SafeModeImporter.I = True
 
             if X.BUILD_VERSION >= 66999:
                 import elyxcore
@@ -214,36 +222,38 @@ def __start__():
         from com.exteragram.messenger.utils import AppUtils
 
         __startup_error__ = traceback.format_exc()
+        try:
+            __stop__()
+        except BaseException:
+            _reset_state()
         AppUtils.log("[Plugins-PySdk] Failed to initialize sdk: " + __startup_error__)
         return False
 
 
 def __stop__():
-    from extera_utils.lifecycle import stop_all
-    stop_all()
+    import traceback
+    def cleanup(operation):
+        try:
+            operation()
+        except BaseException:
+            sys.stderr.write(traceback.format_exc())
+
     try:
-        _remove_safe_mode_importers()
-    except:
-        import traceback
-        sys.stderr.write(traceback.format_exc())
-    
-    try:
+        lifecycle = sys.modules.get("extera_utils.lifecycle")
+        if lifecycle is not None:
+            cleanup(lifecycle.stop_all)
+        cleanup(_remove_safe_mode_importers)
         for unhook in getattr(SafeModeImporter, "_hooks", []):
             if unhook:
-                unhook.unhook()
-
-        from file_utils import FilesController
-        FilesController._stop()
-
-        if X.BUILD_VERSION >= 66999:
-            from intents import IntentsManager
-            IntentsManager._stop()
-
-            import elyxcore
-            elyxcore._stop()
-    except:
-        import traceback
-        sys.stderr.write(traceback.format_exc())
+                cleanup(unhook.unhook)
+        for module_name, class_name in (("file_utils", "FilesController"), ("intents", "IntentsManager")):
+            loaded = sys.modules.get(module_name)
+            if loaded is not None:
+                cleanup(getattr(loaded, class_name)._stop)
+        # Cleanup must not import new modules while unwinding a failed import.
+        elyx = sys.modules.get("elyxcore._engine")
+        if elyx is not None:
+            cleanup(elyx._stop)
     finally:
         SafeModeImporter._hooks = []
         _reset_state()

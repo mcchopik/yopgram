@@ -468,6 +468,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenu.LazyItem attachItem;
     private ActionBarMenuItem.Item savedChatsItem, savedChatsGap;;
     private ActionBarMenuItem headerItem;
+    private final ArrayList<View> yopgramPluginMenuViews = new ArrayList<>();
     protected ActionBarMenuItem searchItem;
     protected ActionBarMenuItem topicCreateItem;
     private ActionBarMenuItem topicsPanelItem;
@@ -1729,6 +1730,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int open_direct = 70;
     private final static int remove_fee = 71;
     private final static int charge_fee = 72;
+    private final static int clear_snow = 760;
 
     private final static int chat_menu_topic_create = 73;
     private final static int chat_menu_topics_panel = 75;
@@ -3926,6 +3928,8 @@ public class ChatActivity extends BaseFragment implements
                         return;
                     }
                     showDialog(AlertsCreator.createTTLAlert(getParentActivity(), currentEncryptedChat, themeDelegate).create());
+                } else if (id == clear_snow) {
+                    org.telegram.ui.Components.YopgramSnow.clear();
                 } else if (id == clear_history || id == delete_chat || id == auto_delete_timer) {
                     if (getParentActivity() == null) {
                         return;
@@ -4359,6 +4363,10 @@ public class ChatActivity extends BaseFragment implements
                 @Override
                 public void onShowSubMenu() {
                     updateScrimSourceBitmap();
+                    headerItem.setSubItemShown(clear_snow, org.telegram.ui.Components.YopgramSnow.isEnabled());
+                    org.telegram.ui.Components.YopgramPluginMenus.fill(headerItem, yopgramPluginMenuViews,
+                            "chat_action_menu", org.telegram.ui.Components.YopgramPluginMenus.context(ChatActivity.this,
+                            getDialogId(), currentUser, userInfo, currentChat, chatInfo, currentEncryptedChat, null, null), getResourceProvider());
                 }
 
                 @Override
@@ -4503,6 +4511,8 @@ public class ChatActivity extends BaseFragment implements
                 clearHistoryItem = headerItem.lazilyAddSubItem(clear_history, R.drawable.msg_clear,
                     LocaleController.getString(UserObject.isBotForum(currentUser) ? R.string.ClearAllHistory : R.string.ClearHistory));
             }
+            headerItem.lazilyAddSubItem(clear_snow, R.drawable.msg_clear, getString(R.string.YopgramClearSnow));
+            headerItem.setSubItemShown(clear_snow, org.telegram.ui.Components.YopgramSnow.isEnabled());
             boolean addedSettings = false;
             if (!isTopic) {
                 if (ChatObject.isChannel(currentChat) && !currentChat.creator) {
@@ -33695,6 +33705,13 @@ public class ChatActivity extends BaseFragment implements
                 View tapAndHoldView = createMenuTextOption(getContext(), themeDelegate, getString(R.string.EphemeralMessageMenuHint), 13);
                 tapAndHoldView.setMinimumHeight(dp(32));
                 popupLayout.addView(tapAndHoldView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+            }
+
+            if (message != null) {
+                org.telegram.ui.Components.YopgramPluginMenus.fill(popupLayout, "message_context_menu",
+                        org.telegram.ui.Components.YopgramPluginMenus.context(ChatActivity.this, getDialogId(),
+                        currentUser, userInfo, currentChat, chatInfo, currentEncryptedChat, message, groupedMessages),
+                        themeDelegate, this::closeMenu);
             }
 
             ChatScrimPopupContainerLayout scrimPopupContainerLayout = new ChatScrimPopupContainerLayout(contentView.getContext()) {

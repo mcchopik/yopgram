@@ -127,7 +127,7 @@ public class TextCheckCell extends FrameLayout {
         checkBox.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
         updateSwitchStyle();
         boolean material3Switches = YopgramConfig.isEnabled(YopgramConfig.Option.MATERIAL3_SWITCHES);
-        addView(checkBox, LayoutHelper.createFrame(material3Switches ? 52 : 37, material3Switches ? 32 : 20,
+        addView(checkBox, LayoutHelper.createFrame(material3Switches ? 46 : 37, material3Switches ? 28 : 20,
                 (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL,
                 LocaleController.isRTL ? 22 : 14, 0, LocaleController.isRTL ? 14 : 22, 0));
 
@@ -202,7 +202,7 @@ public class TextCheckCell extends FrameLayout {
 
         removeView(checkBox);
         boolean material3 = YopgramConfig.isEnabled(YopgramConfig.Option.MATERIAL3_SWITCHES);
-        addView(checkBox, LayoutHelper.createFrame(material3 ? 52 : 37, material3 ? 32 : 20,
+        addView(checkBox, LayoutHelper.createFrame(material3 ? 46 : 37, material3 ? 28 : 20,
                 (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL,
                 LocaleController.isRTL ? 22 : 14, 0, LocaleController.isRTL ? 14 : 22, 0));
     }
@@ -273,8 +273,8 @@ public class TextCheckCell extends FrameLayout {
         checkBox.setMaterial3Style(material3);
         LayoutParams params = (LayoutParams) checkBox.getLayoutParams();
         if (params != null) {
-            params.width = AndroidUtilities.dp(material3 ? 52 : 37);
-            params.height = AndroidUtilities.dp(material3 ? 32 : 20);
+            params.width = AndroidUtilities.dp(material3 ? 46 : 37);
+            params.height = AndroidUtilities.dp(material3 ? 28 : 20);
             params.gravity = (LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL;
             params.leftMargin = AndroidUtilities.dp(LocaleController.isRTL ? 22 : 14);
             params.rightMargin = AndroidUtilities.dp(LocaleController.isRTL ? 14 : 22);

@@ -37,8 +37,7 @@ def main():
     files.append((source, DEST / "java/com/exteragram/messenger/utils/AppUtils.java"))
     python = checkout / "plugins-pysdk/src"
     for source in python.rglob("*.py"):
-        if "elyxcore" not in source.parts:
-            files.append((source, DEST / "python" / source.relative_to(python)))
+        files.append((source, DEST / "python" / source.relative_to(python)))
     tests = checkout / "plugins-pysdk/tests"
     for name in ("test_metadata_parser.py", "test_dev_server.py", "stubs.py"):
         files.append((tests / name, DEST / "tests" / name))

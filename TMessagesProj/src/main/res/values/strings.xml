@@ -12175,13 +12175,13 @@
     <string name="YopgramLoginBlur">Login screen blur</string>
     <string name="YopgramLoginBlurInfo">Add a soft blurred glow behind the sign-in card.</string>
     <string name="YopgramSnowfall">Snowfall</string>
-    <string name="YopgramSnowfallInfo">Show animated snowflakes over chat backgrounds. Uses extra battery.</string>
+    <string name="YopgramSnowfallInfo">Snow across chats, groups, profiles and settings. The same snowbank stays when you switch screens.</string>
     <string name="YopgramSnowDepth">3D snow depth</string>
     <string name="YopgramSnowDepthInfo">Vary snowflake size and speed for a layered depth effect.</string>
     <string name="YopgramSnowChatList">Snow in chat list</string>
     <string name="YopgramSnowChatListInfo">Show animated snow over the chats list.</string>
     <string name="YopgramSnowAccumulation">Accumulating snow</string>
-    <string name="YopgramSnowAccumulationInfo">Let snow build up along the bottom edge.</string>
+    <string name="YopgramSnowAccumulationInfo">Snow settles into soft drifts. Swipe the snowbank to scatter it, or clear it from the three-dot menu.</string>
     <string name="YopgramSnowDensity">Snow density</string>
     <string name="YopgramSnowDensityInfo">Cycle between fewer, normal or more snowflakes.</string>
     <string name="YopgramSnowSpeed">Snow speed</string>

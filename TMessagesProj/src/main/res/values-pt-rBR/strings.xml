@@ -1289,13 +1289,13 @@
     <string name="YopgramLoginBlur">Desfoque da tela de login</string>
     <string name="YopgramLoginBlurInfo">Adiciona um brilho desfocado e suave atrás do cartão de login.</string>
     <string name="YopgramSnowfall">Neve</string>
-    <string name="YopgramSnowfallInfo">Exibe flocos de neve animados sobre o fundo das conversas. Consome mais bateria.</string>
+    <string name="YopgramSnowfallInfo">Neve compartilhada em conversas, grupos, perfis e configurações. A neve acumulada permanece ao trocar de tela.</string>
     <string name="YopgramSnowDepth">Profundidade 3D da neve</string>
     <string name="YopgramSnowDepthInfo">Varia o tamanho e a velocidade dos flocos para criar efeito de profundidade.</string>
     <string name="YopgramSnowChatList">Neve na lista de conversas</string>
     <string name="YopgramSnowChatListInfo">Mostrar neve animada sobre a lista de conversas.</string>
     <string name="YopgramSnowAccumulation">Acúmulo de neve</string>
-    <string name="YopgramSnowAccumulationInfo">Permitir que a neve se acumule na borda inferior.</string>
+    <string name="YopgramSnowAccumulationInfo">A neve forma montes suaves. Espalhe com o dedo ou limpe pelo menu de três pontos.</string>
     <string name="YopgramSnowDensity">Densidade da neve</string>
     <string name="YopgramSnowDensityInfo">Alternar entre menos, normal ou mais flocos de neve.</string>
     <string name="YopgramSnowSpeed">Velocidade da neve</string>

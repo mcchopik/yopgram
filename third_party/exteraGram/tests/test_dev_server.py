@@ -68,7 +68,7 @@ class PeerCheckTest(unittest.TestCase):
 
 class ServerTest(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.mkdtemp(dir="/tmp")
+        self.directory = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.directory, True)
         self.path = os.path.join(self.directory, "dev.sock")
         self.peer_uid = None

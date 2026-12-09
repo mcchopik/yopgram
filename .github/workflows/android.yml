@@ -169,6 +169,7 @@ jobs:
           python3 -B tools/verify_apk.py "$APK" --metadata "update-${CHANNEL}.json" \
             --channel "$CHANNEL" --tag "$TAG" --expected-version-code "$EXPECTED_CODE" \
             --expected-signer-sha256 "$SIGNER_SHA256"
+          python3 -B tools/verify_plugin_api.py "$APK"
           if [ "$CHANNEL" = release ]; then
             cp update-release.json update.json
           fi

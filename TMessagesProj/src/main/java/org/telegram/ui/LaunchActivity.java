@@ -497,6 +497,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         drawerLayoutContainer.setClipToPadding(false);
 
         frameLayout.addView(drawerLayoutContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        frameLayout.addView(((ActivityContentLayout) frameLayout).snowView,
+                LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         themeSwitchSunView = new ImageView(this) {
             @Override
@@ -6841,6 +6843,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onPause() {
         super.onPause();
+        if (frameLayout instanceof ActivityContentLayout) ((ActivityContentLayout) frameLayout).snowView.setActive(false);
         isResumed = false;
         WidgetMedia.onAppPaused(true);
         PipCoordinator.getInstance().onActivityPause(this);
@@ -7160,6 +7163,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         super.onResume();
         WidgetMedia.onAppPaused(false);
         isResumed = true;
+        if (frameLayout instanceof ActivityContentLayout) ((ActivityContentLayout) frameLayout).snowView.setActive(true);
         PipCoordinator.getInstance().onActivityResume(this);
         if (onResumeStaticCallback != null) {
             onResumeStaticCallback.run();
@@ -9463,8 +9467,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     private class ActivityContentLayout extends FrameLayout {
+        private final org.telegram.ui.Components.YopgramSnowView snowView;
         public ActivityContentLayout(@NonNull Context context) {
             super(context);
+            snowView = new org.telegram.ui.Components.YopgramSnowView(context);
         }
 
         @Override
@@ -9475,6 +9481,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         @Override
         public WindowInsets dispatchApplyWindowInsets(WindowInsets insets) {
+            androidx.core.view.WindowInsetsCompat compat = androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(insets, this);
+            snowView.setBottomInset(compat.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                    | androidx.core.view.WindowInsetsCompat.Type.ime()).bottom);
             return AndroidUtilities.fixedDispatchApplyWindowInsets(insets, this);
         }
     }

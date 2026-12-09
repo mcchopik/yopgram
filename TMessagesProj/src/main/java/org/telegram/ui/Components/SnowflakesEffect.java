@@ -38,9 +38,6 @@ public class SnowflakesEffect {
     private boolean depthEffect;
     private final int viewType;
     private int maxCount;
-    private boolean accumulationEnabled;
-    private float accumulatedHeight;
-    private final Paint accumulationPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     Bitmap particleBitmap;
 
@@ -129,12 +126,6 @@ public class SnowflakesEffect {
         depthEffect = enabled;
     }
 
-    public void setAccumulationEnabled(boolean enabled) {
-        accumulationEnabled = enabled;
-        accumulationPaint.setColor(0xe6ffffff);
-        if (!enabled) accumulatedHeight = 0;
-    }
-
     public void updateColors() {
         final int color = forcedColor != 0 ? forcedColor : Theme.getColor(colorKey) & 0xffe6e6e6;
         if (this.color != color) {
@@ -148,12 +139,7 @@ public class SnowflakesEffect {
         int count = particles.size();
         for (int a = 0; a < count; a++) {
             Particle particle = particles.get(a);
-            boolean landed = accumulationEnabled && particle.vy > 0
-                    && particle.y >= parentHeight - accumulatedHeight - dp(2);
-            if (particle.currentTime >= particle.lifeTime || landed) {
-                if (landed) {
-                    accumulatedHeight = Math.min(dp(22), accumulatedHeight + dp(.2f));
-                }
+            if (particle.currentTime >= particle.lifeTime) {
                 if (freeParticles.size() < 40) {
                     freeParticles.add(particle);
                 }
@@ -218,11 +204,6 @@ public class SnowflakesEffect {
                 Particle particle = particles.get(a);
                 particle.draw(canvas);
             }
-        }
-
-        if (accumulationEnabled && accumulatedHeight > 0) {
-            canvas.drawRect(0, parent.getMeasuredHeight() - accumulatedHeight,
-                    parent.getMeasuredWidth(), parent.getMeasuredHeight(), accumulationPaint);
         }
 
         int createPerFrame = viewType == 0 ? 1 : 10;

@@ -9,7 +9,9 @@ Yopgram is a separate modified client and is not endorsed by the exteraGram auth
 `UPSTREAM.json` records the original path and SHA-256 of every imported file.
 The Python `.plugin` SDK, native method hooks, controller, lifecycle, settings models,
 metadata parser and dependency installer come from those sources. The SDK is packaged
-with the APK. The separate Elyx engine is not part of the `.plugin` integration.
+with the APK, including the Elyx archive engine, assets, translations and dependencies.
+Yopgram supplies its own manager and installation dialogs. The `yopgram` Python facade
+exposes the same hook, lifecycle and settings APIs to new Yopgram plugins.
 
 Host adaptations connect the engine to Yopgram's settings, installer and application
 lifecycle. SDK updates ship through signed Yopgram APK updates. exteraGram's remote

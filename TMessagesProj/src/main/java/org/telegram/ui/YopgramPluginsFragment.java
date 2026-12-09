@@ -80,7 +80,7 @@ public final class YopgramPluginsFragment extends UniversalFragment {
             for (int index = 0; index < plugins.size(); index++) {
                 Entry plugin = plugins.get(index);
                 items.add(UItem.asCheck(FIRST_PLUGIN + index, plugin.name).setChecked(plugin.enabled).setEnabled(!busy));
-                String info = plugin.version + " · Extera";
+                String info = plugin.version;
                 if (!plugin.description.isEmpty()) info += "\n" + plugin.description;
                 if (plugin.error != null) info += "\n" + plugin.error;
                 items.add(UItem.asShadow(info));
@@ -149,7 +149,7 @@ public final class YopgramPluginsFragment extends UniversalFragment {
         showingImport = true;
         UtilitiesForImport.name(uri, name -> {
             if (destroyed) return;
-            if (name == null || !name.toLowerCase(java.util.Locale.ROOT).endsWith(".plugin")) {
+            if (name == null || !name.toLowerCase(java.util.Locale.ROOT).matches(".*\\.(plugin|elyx|eaf)(\\.zip)?$")) {
                 showingImport = false; pendingImport = null; getArguments().remove("plugin_uri");
                 showError(getString(R.string.YopgramPluginsNoPicker)); return;
             }

@@ -23,6 +23,8 @@
                 <data android:scheme="content" />
                 <data android:scheme="file" />
                 <data android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.plugin" />
+                <data android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.elyx" />
+                <data android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.eaf" />
             </intent-filter>
         </activity>
         <service

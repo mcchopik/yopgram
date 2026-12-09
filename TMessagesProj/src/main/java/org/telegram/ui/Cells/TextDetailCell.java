@@ -264,7 +264,7 @@ public class TextDetailCell extends FrameLayout implements Theme.Colorable {
     @Override
     public void invalidate() {
         super.invalidate();
-        textView.invalidate();
+        if (textView != null) textView.invalidate();
     }
 
     @Override

@@ -112,6 +112,8 @@ class RenderingUpdaterTest(unittest.TestCase):
                 JAVA / "org/telegram/messenger/YopgramApkDownloader.java",
                 JAVA / "org/telegram/messenger/YopgramConfig.java",
                 ROOT / "tools/java/YopgramRenderingTest.java",
+                JAVA / "org/telegram/ui/Components/SnowDrift.java",
+                ROOT / "tools/java/YopgramSnowTest.java",
                 ROOT / "tools/java/YopgramApkDownloaderTest.java",
                 JAVA / "org/telegram/ui/Components/blur3/RenderNodeWithHash.java",
                 JAVA / "org/telegram/ui/Components/blur3/Blur3HashImpl.java",
@@ -125,7 +127,7 @@ class RenderingUpdaterTest(unittest.TestCase):
             compile_result = subprocess.run(["javac", "-d", directory, *map(str, sources)],
                                             text=True, capture_output=True, timeout=60)
             self.assertEqual(compile_result.returncode, 0, compile_result.stdout + compile_result.stderr)
-            for name in ("YopgramRenderingTest", "org.telegram.messenger.YopgramApkDownloaderTest", "YopgramRenderNodeTest",
+            for name in ("YopgramRenderingTest", "YopgramSnowTest", "org.telegram.messenger.YopgramApkDownloaderTest", "YopgramRenderNodeTest",
                          "org.telegram.messenger.YopgramPackageValidationTest"):
                 with self.subTest(test=name):
                     result = subprocess.run(["java", "-ea", "-cp", directory, name],
@@ -144,6 +146,16 @@ class RenderingUpdaterTest(unittest.TestCase):
                 "org/telegram/utils/glass/GlassEngine.java",
                 "org/telegram/utils/glass/GlassCaptureSourceCanvas.java",
                 "org/telegram/messenger/YopgramUpdater.java",
+                "org/telegram/ui/Components/YopgramSnow.java",
+                "org/telegram/ui/Components/YopgramSnowView.java",
+                "org/telegram/ui/Components/YopgramPluginMenus.java",
+                "org/telegram/ui/Components/Switch.java",
+                "org/telegram/ui/Components/FragmentContextView.java",
+                "org/telegram/ui/ChatActivity.java",
+                "org/telegram/ui/DialogsActivity.java",
+                "org/telegram/ui/ProfileActivity.java",
+                "org/telegram/ui/LaunchActivity.java",
+                "org/telegram/ui/YopgramSettingsActivity.java",
             )]
             result = subprocess.run(["java", "-cp", directory, "YopgramSyntaxCheck", *map(str, android_sources)],
                                     text=True, capture_output=True, timeout=30)

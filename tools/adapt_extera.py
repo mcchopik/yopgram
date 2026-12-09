@@ -68,11 +68,16 @@ def main():
 
     private fun stopAndUnloadSdk() {
         val currentPython = python ?: return
+        runCatching { currentPython.getModule("_sdk_version").callAttr("__stop__") }.onFailure { FileLog.e(it) }
         runCatching { currentPython.getModule("extera_utils.lifecycle").callAttr("stop_all") }.onFailure { FileLog.e(it) }
         runCatching { currentPython.getModule("file_utils")["FilesController"]?.callAttr("_stop") }.onFailure { FileLog.e(it) }
         runCatching { currentPython.getModule("intents")["IntentsManager"]?.callAttr("_stop") }.onFailure { FileLog.e(it) }
         basePluginClass?.close()
         basePluginClass = null
+    }
+    fun cleanupSdkResources(pluginId: String?) {
+        if (pluginId.isNullOrEmpty()) return
+        runCatching { basePluginClass?.callAttr("_cleanup", pluginId) }.onFailure { FileLog.e(it) }
     }
 ''' + lines(engine_path, 469, 2120) + '''
     override fun showInstallDialog(fragment: BaseFragment, params: InstallPluginBottomSheet.PluginInstallParams) {
@@ -114,6 +119,12 @@ def main():
 
     controller_path = native / "PluginsController.kt"
     controller = lines(controller_path, 1, 472) + lines(controller_path, 481, 1483)
+    controller = controller.replace("    companion object {", "    companion object {\n        @JvmField val handlesSdkCleanup = true", 1)
+    controller = controller.replace("            removeHooksByPluginId(pluginId)", '''            try {
+                (getEngines()[PluginsConstants.PYTHON] as? PythonPluginsEngine)?.cleanupSdkResources(pluginId)
+            } finally {
+                removeHooksByPluginId(pluginId)
+            }''', 1)
     controller = remove_imports(controller,
         "com.exteragram.messenger.plugins.analyzer.AnalyzerUpdater",
         "com.exteragram.messenger.plugins.catalog.PluginRepositoryLinks",

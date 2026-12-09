@@ -13,6 +13,12 @@ chaquopy {
         pyc {
             src = true
         }
+        pip {
+            install 'requests==2.32.3'
+            install 'PyYAML==6.0.3'
+            install 'packaging==24.2'
+            install 'Pillow==11.0.0'
+        }
     }
     sourceSets {
         getByName('main') {

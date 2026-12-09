@@ -130,8 +130,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
 
     private final CapsuleBlobDrawable capsuleBlobDrawable = new CapsuleBlobDrawable();
     private ImageView playButton;
-    private RLottieImageView previousMusicButton;
-    private RLottieImageView nextMusicButton;
     private PlayPauseDrawable playPauseDrawable;
     private AudioPlayerAlert.ClippingTextViewSwitcher titleTextView;
     private AudioPlayerAlert.ClippingTextViewSwitcher subtitleTextView;
@@ -425,9 +423,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 }
             }
         });
-
-        previousMusicButton = createMusicSkipButton(context, false);
-        nextMusicButton = createMusicSkipButton(context, true);
 
         importingImageView = new RLottieImageView(context);
         importingImageView.setScaleType(ImageView.ScaleType.CENTER);
@@ -1034,8 +1029,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             final int playColor = getThemedColor(Theme.key_inappPlayerPlayPause);
             if (playButtonFilter == null || playColor != playButtonFilterColor) {
                 playButton.setColorFilter(playButtonFilter = new PorterDuffColorFilter(playButtonFilterColor = playColor, PorterDuff.Mode.MULTIPLY));
-                setMusicSkipColor(previousMusicButton, playColor);
-                setMusicSkipColor(nextMusicButton, playColor);
             }
         }
         if (closeButton != null) {
@@ -1202,8 +1195,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             }
         }
         currentStyle = style;
-        previousMusicButton.setVisibility(GONE);
-        nextMusicButton.setVisibility(GONE);
         frameLayout.setWillNotDraw(currentStyle != STYLE_INACTIVE_GROUP_CALL);
         if (style != STYLE_INACTIVE_GROUP_CALL) {
             notifyButtonEnabled = false;
@@ -2042,50 +2033,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
                 stringBuilder.setSpan(span, 0, messageObject.getMusicAuthor().length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
                 titleTextView.setText(stringBuilder, !create && wasVisible && isMusic);
             }
-            updateMusicControls(messageObject.isMusic());
         }
-    }
-
-    private RLottieImageView createMusicSkipButton(Context context, boolean next) {
-        RLottieImageView button = new RLottieImageView(context);
-        button.setScaleType(ImageView.ScaleType.CENTER);
-        button.setAnimation(R.raw.player_prev, 16, 16);
-        if (next) button.setScaleX(-1f);
-        button.setContentDescription(getString(next ? R.string.Next : R.string.AccDescrPrevious));
-        ThemeBind.selectorBackground(button, Theme.createSelectorDrawable(
-                getThemedColor(Theme.key_listSelector), 1, dp(16)), null,
-                ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        button.setVisibility(GONE);
-        addView(button, LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.LEFT, next ? 72 : 0, 0, 0, 0));
-        button.setOnClickListener(v -> {
-            MessageObject playing = MediaController.getInstance().getPlayingMessageObject();
-            if (playing == null || !playing.isMusic()) return;
-            if (next) MediaController.getInstance().playNextMessage();
-            else MediaController.getInstance().playPreviousMessage();
-            button.playAnimation();
-        });
-        return button;
-    }
-
-    private void updateMusicControls(boolean music) {
-        previousMusicButton.setVisibility(music ? VISIBLE : GONE);
-        nextMusicButton.setVisibility(music ? VISIBLE : GONE);
-        playButton.setLayoutParams(LayoutHelper.createFrame(36, 36, Gravity.TOP | Gravity.LEFT,
-                music ? 36 : 3, 0, 0, 0));
-        titleTextView.setLayoutParams(LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36,
-                Gravity.LEFT | Gravity.TOP, music ? 110 : 37, 0, (isSideMenued ? 64 : 0) + 36, 0));
-        previousMusicButton.setTranslationX(leftMargin);
-        nextMusicButton.setTranslationX(leftMargin);
-        int color = getThemedColor(Theme.key_inappPlayerPlayPause);
-        setMusicSkipColor(previousMusicButton, color);
-        setMusicSkipColor(nextMusicButton, color);
-    }
-
-    private void setMusicSkipColor(RLottieImageView button, int color) {
-        if (button == null) return;
-        button.setLayerColor("Triangle 3", color);
-        button.setLayerColor("Triangle 4", color);
-        button.setLayerColor("Rectangle 4", color);
     }
 
     public void checkImport(boolean create) {
@@ -2887,8 +2835,6 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             if (playButton != null) {
                 playButton.setTranslationX(leftMargin);
             }
-            if (previousMusicButton != null) previousMusicButton.setTranslationX(leftMargin);
-            if (nextMusicButton != null) nextMusicButton.setTranslationX(leftMargin);
             if (importingImageView != null) {
                 importingImageView.setTranslationX(leftMargin);
             }
