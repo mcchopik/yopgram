@@ -1055,15 +1055,21 @@ public class QrShareActivity extends BaseFragment {
         strip.bringToFront();
     }
 
-    /** No Telegram swipe-back here: horizontal drags rotate / move the backdrop. Back button and close still work. */
+    private boolean edgeBackGesture;
+
+    /** Reserve the left edge for back; drags within the scene still move the backdrop. */
     @Override
     public boolean isSwipeBackEnabled(android.view.MotionEvent event) {
-        return false;
+        if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+            edgeBackGesture = event.getX() <= AndroidUtilities.dp(24);
+        }
+        return edgeBackGesture && canBeginSlide();
     }
 
     @Override
     public boolean canBeginSlide() {
-        return false;
+        return view != null && scanOverlay == null
+                && (emojiView == null || emojiView.getVisibility() != View.VISIBLE);
     }
 
     @Override

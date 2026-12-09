@@ -101,7 +101,7 @@ public class SnowflakesEffect {
         particleThinPaint.setStyle(Paint.Style.STROKE);
 
         if (BatchParticlesDrawHelper.isAvailable()) {
-            batchParticlesBuffer = new BatchParticlesDrawHelper.BatchParticlesBuffer(maxCount);
+            batchParticlesBuffer = new BatchParticlesDrawHelper.BatchParticlesBuffer(maxCount * 3 / 2);
             batchParticlesPaint = BatchParticlesDrawHelper.createBatchParticlesPaint(createParticlesBitmap(true));
         } else {
             batchParticlesBuffer = null;
@@ -148,8 +148,10 @@ public class SnowflakesEffect {
         int count = particles.size();
         for (int a = 0; a < count; a++) {
             Particle particle = particles.get(a);
-            if (particle.currentTime >= particle.lifeTime) {
-                if (accumulationEnabled && particle.vy > 0 && particle.y >= parentHeight - dp(12)) {
+            boolean landed = accumulationEnabled && particle.vy > 0
+                    && particle.y >= parentHeight - accumulatedHeight - dp(2);
+            if (particle.currentTime >= particle.lifeTime || landed) {
+                if (landed) {
                     accumulatedHeight = Math.min(dp(22), accumulatedHeight + dp(.2f));
                 }
                 if (freeParticles.size() < 40) {
@@ -174,8 +176,10 @@ public class SnowflakesEffect {
                 }
             }
             float depth = depthEffect ? Math.max(0.35f, particle.scale) : 1.0f;
-            particle.x += particle.vx * particle.velocity * depth * dt / 500.0f;
-            particle.y += particle.vy * particle.velocity * depth * dt / 500.0f;
+            float speed = YopgramConfig.getSnowSpeed() == 0 ? .65f
+                    : YopgramConfig.getSnowSpeed() == 2 ? 1.35f : 1f;
+            particle.x += particle.vx * particle.velocity * speed * depth * dt / 500.0f;
+            particle.y += particle.vy * particle.velocity * speed * depth * dt / 500.0f;
             particle.currentTime += dt;
         }
     }
@@ -188,6 +192,10 @@ public class SnowflakesEffect {
         }
         updateColors(); // cheap (cached), follows theme switches: owners never call it
         maxCount = (viewType == 0 ? 100 : 300) * (YopgramConfig.getSnowDensity() + 1) / 2;
+        while (particles.size() > maxCount) {
+            Particle removed = particles.remove(particles.size() - 1);
+            if (freeParticles.size() < 40) freeParticles.add(removed);
+        }
 
         if (batchParticlesBuffer != null) {
             final int count = Math.min(maxCount, particles.size());
@@ -258,16 +266,14 @@ public class SnowflakesEffect {
                     } else {
                         newParticle.lifeTime = 3000 + Utilities.random.nextInt(2000);
                     }
-                    float[] speedMultipliers = {0.65f, 1.0f, 1.35f};
-                    newParticle.velocity = (20.0f + Utilities.random.nextFloat() * 4.0f)
-                            * speedMultipliers[YopgramConfig.getSnowSpeed()];
+                    newParticle.velocity = 20.0f + Utilities.random.nextFloat() * 4.0f;
                     particles.add(newParticle);
                 }
             }
         }
 
-        long newTime = System.currentTimeMillis();
-        long dt = Math.min(17, newTime - lastAnimationTime);
+        long newTime = android.os.SystemClock.uptimeMillis();
+        long dt = lastAnimationTime == 0 ? 0 : Math.min(34, newTime - lastAnimationTime);
         updateParticles(dt, parent.getMeasuredHeight());
         lastAnimationTime = newTime;
         parent.invalidate();

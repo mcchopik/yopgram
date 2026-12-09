@@ -671,6 +671,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int infoHeaderRowEmpty;
     private int infoEndRowEmpty;
     private int phoneRow;
+    private int yopgramIdentityRow;
     private int noteRow;
     private int locationRow;
     private int userInfoRow;
@@ -4422,6 +4423,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (button != null) {
                     ThemeBind.textColor(button, Theme.key_text_RedBold);
                 }
+            } else if (position == yopgramIdentityRow) {
+                AndroidUtilities.addToClipboard(Long.toString(userId));
+                BulletinFactory.of(ProfileActivity.this).createSimpleBulletin(R.drawable.msg_copy,
+                        getString(R.string.YopgramTelegramIdCopied)).show();
             } else if (position == settingsKeyRow) {
                 Bundle args = new Bundle();
                 args.putInt("chat_id", DialogObject.getEncryptedChatId(dialogId));
@@ -10953,6 +10958,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         infoHeaderRowEmpty = -1;
         infoEndRowEmpty = -1;
         phoneRow = -1;
+        yopgramIdentityRow = -1;
         noteRow = -1;
         userInfoRow = -1;
         locationRow = -1;
@@ -11066,6 +11072,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 numberRow = rowCount++;
                 setUsernameRow = rowCount++;
                 bioRow = rowCount++;
+                yopgramIdentityRow = rowCount++;
 
                 settingsSectionRow = rowCount++;
 
@@ -11157,6 +11164,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (user != null && username != null) {
                     usernameRow = rowCount++;
                 }
+                if (user != null) yopgramIdentityRow = rowCount++;
                 if (userInfo != null) {
                     if (userInfo.birthday != null) {
                         birthdayRow = rowCount++;
@@ -13740,6 +13748,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
                             containsGift = !myProfile && today && !getMessagesController().premiumPurchaseBlocked();
                         }
+                    } else if (position == yopgramIdentityRow) {
+                        TLRPC.User user = getMessagesController().getUser(userId);
+                        String label = getString(R.string.YopgramTelegramId);
+                        if (userId == getUserConfig().getClientUserId()) {
+                            label += " · DC " + getConnectionsManager().getCurrentDatacenterId();
+                        } else if (user != null && user.photo != null && user.photo.dc_id > 0) {
+                            label += " · " + getString(R.string.YopgramPhotoDc) + " " + user.photo.dc_id;
+                        }
+                        detailCell.setTextAndValue(org.telegram.messenger.YopgramPhone.protectTelegramId(userId), label, false);
                     } else if (position == phoneRow) {
                         String text;
                         TLRPC.User user = getMessagesController().getUser(userId);
@@ -14604,7 +14621,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
+            } else if (position == phoneRow || position == yopgramIdentityRow || position == locationRow || position == numberRow || position == birthdayRow) {
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
@@ -15973,6 +15990,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, infoHeaderRowEmpty, sparseIntArray);
             put(++pointer, infoEndRowEmpty, sparseIntArray);
             put(++pointer, phoneRow, sparseIntArray);
+            put(++pointer, yopgramIdentityRow, sparseIntArray);
             put(++pointer, noteRow, sparseIntArray);
             put(++pointer, locationRow, sparseIntArray);
             put(++pointer, userInfoRow, sparseIntArray);

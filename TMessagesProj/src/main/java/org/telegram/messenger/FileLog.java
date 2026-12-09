@@ -329,6 +329,11 @@ public class FileLog {
 
         dateFormat = FastDateFormat.getInstance("dd_MM_yyyy_HH_mm_ss.SSS", Locale.US);
         fileDateFormat = FastDateFormat.getInstance("dd_MM_yyyy_HH_mm_ss", Locale.US);
+        if (!BuildVars.SAVE_LOGS) {
+            initied = true;
+            initiing = false;
+            return;
+        }
         String date = fileDateFormat.format(System.currentTimeMillis());
         try {
             File dir = AndroidUtilities.getLogsDir();
@@ -363,7 +368,7 @@ public class FileLog {
     }
 
     public static String getNetworkLogPath() {
-        if (!BuildVars.LOGS_ENABLED) {
+        if (!BuildVars.SAVE_LOGS || !BuildVars.LOGS_ENABLED) {
             return "";
         }
         try {
@@ -380,7 +385,7 @@ public class FileLog {
     }
 
     public static String getTonlibLogPath() {
-        if (!BuildVars.LOGS_ENABLED) {
+        if (!BuildVars.SAVE_LOGS || !BuildVars.LOGS_ENABLED) {
             return "";
         }
         try {
@@ -497,6 +502,7 @@ public class FileLog {
 
     private static long dumpedHeap;
     public void dumpMemory(boolean force) {
+        if (!BuildVars.SAVE_LOGS) return;
         if (!force && System.currentTimeMillis() - dumpedHeap < 30_000) return;
         dumpedHeap = System.currentTimeMillis();
         try {

@@ -1802,13 +1802,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             }
             super.onDraw(canvas);
-            if (YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_CHAT_LIST)) {
-                if (snowflakesEffect == null) snowflakesEffect = new SnowflakesEffect(0);
-                snowflakesEffect.setAccumulationEnabled(YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION));
-                snowflakesEffect.onDraw(this, canvas);
-            } else {
-                snowflakesEffect = null;
-            }
         }
 
         @Override
@@ -2023,6 +2016,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 poller = UserListPoller.getInstance(currentAccount);
             }
             poller.checkList( this);
+            if (YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_CHAT_LIST)) {
+                if (snowflakesEffect == null) snowflakesEffect = new SnowflakesEffect(0);
+                snowflakesEffect.setColorKey(Theme.key_windowBackgroundWhiteBlueText);
+                snowflakesEffect.setDepthEffect(YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_DEPTH));
+                snowflakesEffect.setAccumulationEnabled(YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION));
+                snowflakesEffect.onDraw(this, canvas);
+            } else {
+                snowflakesEffect = null;
+            }
         }
 
         @Override

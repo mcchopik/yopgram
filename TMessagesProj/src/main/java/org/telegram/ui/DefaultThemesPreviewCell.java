@@ -48,6 +48,7 @@ public class DefaultThemesPreviewCell extends LinearLayout implements Theme.Colo
     RLottieDrawable darkThemeDrawable;
     TextCell dayNightCell;
     TextCell browseThemesCell;
+    TextCell amoledThemeCell;
 
     private int selectedPosition = -1;
     BaseFragment parentFragment;
@@ -244,6 +245,19 @@ public class DefaultThemesPreviewCell extends LinearLayout implements Theme.Colo
             }
         }
 
+        if (currentType == ThemeActivity.THEME_TYPE_BASIC || currentType == ThemeActivity.THEME_TYPE_THEMES_BROWSER) {
+            amoledThemeCell = new TextCell(context);
+            amoledThemeCell.setTextAndIcon(Theme.AMOLED_THEME, R.drawable.menu_night_mode_24, false);
+            ThemeBind.selectorBackground(amoledThemeCell,
+                    Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL),
+                    null, ThemeBind.of(Theme.key_listSelector));
+            amoledThemeCell.setOnClickListener(view -> {
+                selectTheme(Theme.getTheme(Theme.AMOLED_THEME));
+                Theme.turnOffAutoNight(parentFragment);
+            });
+            addView(amoledThemeCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        }
+
         if (!MediaDataController.getInstance(parentFragment.getCurrentAccount()).defaultEmojiThemes.isEmpty()) {
             ArrayList<ChatThemeBottomSheet.ChatThemeItem> themes = new ArrayList<>(MediaDataController.getInstance(parentFragment.getCurrentAccount()).defaultEmojiThemes);
             if (currentType == ThemeActivity.THEME_TYPE_BASIC) {
@@ -406,6 +420,10 @@ public class DefaultThemesPreviewCell extends LinearLayout implements Theme.Colo
     /** also called on every theme update (Theme.Colorable) */
     @Override
     public void updateColors() {
+        if (amoledThemeCell != null) {
+            Theme.setSelectorDrawableColor(amoledThemeCell.getBackground(), Theme.getColor(Theme.key_listSelector), true);
+            amoledThemeCell.setColors(Theme.key_windowBackgroundWhiteBlueText4, Theme.key_windowBackgroundWhiteBlueText4);
+        }
         if (adapter != null && previewsTheme != null && (previewsTheme != Theme.getActiveTheme() || previewsDay != Theme.isCurrentThemeDay())) {
             // switched by anything but this cell's own button (other switches, automatic night mode): previews follow
             updateDayNightMode();

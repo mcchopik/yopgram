@@ -34,6 +34,7 @@ import androidx.annotation.Keep;
 import androidx.core.graphics.ColorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.YopgramConfig;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.BaseCell;
 
@@ -92,6 +93,7 @@ public class Switch extends View implements Theme.Colorable {
 
     private int overrideColorProgress;
     private boolean material3Style;
+    private final android.graphics.Path materialReveal = new android.graphics.Path();
 
     public interface OnCheckedChangeListener {
         void onCheckedChanged(Switch view, boolean isChecked);
@@ -244,6 +246,16 @@ public class Switch extends View implements Theme.Colorable {
         if (material3Style != enabled) {
             material3Style = enabled;
             invalidate();
+        }
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        material3Style = YopgramConfig.isEnabled(YopgramConfig.Option.MATERIAL3_SWITCHES);
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        if (material3Style) {
+            setMeasuredDimension(Math.max(getMeasuredWidth(), AndroidUtilities.dp(52)),
+                    Math.max(getMeasuredHeight(), AndroidUtilities.dp(32)));
         }
     }
 
@@ -573,6 +585,20 @@ public class Switch extends View implements Theme.Colorable {
     }
 
     private void drawMaterial3(Canvas canvas) {
+        if (overrideColorProgress == 0) {
+            drawMaterial3(canvas, progress);
+            return;
+        }
+        drawMaterial3(canvas, overrideColorProgress == 1 ? 0 : 1);
+        final int saved = canvas.save();
+        materialReveal.rewind();
+        materialReveal.addCircle(overlayCx - getX(), overlayCy - getY(), overlayRad, android.graphics.Path.Direction.CW);
+        canvas.clipPath(materialReveal);
+        drawMaterial3(canvas, overrideColorProgress == 1 ? 1 : 0);
+        canvas.restoreToCount(saved);
+    }
+
+    private void drawMaterial3(Canvas canvas, float colorProgress) {
         final float width = getMeasuredWidth();
         final float height = getMeasuredHeight();
         final float trackHeight = AndroidUtilities.dp(32);
@@ -581,17 +607,18 @@ public class Switch extends View implements Theme.Colorable {
         final float trackTop = (height - trackHeight) * .5f;
         final float trackBottom = trackTop + trackHeight;
         final float radius = trackHeight * .5f;
-        final int unchecked = Theme.getColor(trackColorKey, resourcesProvider);
-        final int checked = Theme.getColor(trackCheckedColorKey, resourcesProvider);
+        final int unchecked = processColor(Theme.getColor(trackColorKey, resourcesProvider));
+        final int checked = processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider));
         paint.setStyle(Paint.Style.FILL);
         int uncheckedFill = ColorUtils.setAlphaComponent(unchecked, Math.min(72, Color.alpha(unchecked)));
-        paint.setColor(ColorUtils.blendARGB(uncheckedFill, checked, progress));
+        paint.setColor(ColorUtils.blendARGB(uncheckedFill, checked, colorProgress));
         rectF.set(trackLeft, trackTop, trackRight, trackBottom);
         canvas.drawRoundRect(rectF, radius, radius, paint);
-        if (progress < 0.5f) {
+        if (colorProgress < 1f) {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(AndroidUtilities.dp(2));
             paint.setColor(unchecked);
+            paint.setAlpha((int) (Color.alpha(unchecked) * (1f - colorProgress)));
             canvas.drawRoundRect(rectF, radius, radius, paint);
             paint.setStyle(Paint.Style.FILL);
         }
@@ -602,9 +629,28 @@ public class Switch extends View implements Theme.Colorable {
         final float thumbRadius = AndroidUtilities.dp(8 + 4 * progress);
         paint.setColor(ColorUtils.blendARGB(
                 Theme.getColor(thumbColorKey, resourcesProvider),
-                Theme.getColor(thumbCheckedColorKey, resourcesProvider), progress));
+                processColor(Theme.getColor(thumbCheckedColorKey, resourcesProvider)), colorProgress));
         canvas.drawCircle(cx, cy, thumbRadius, paint);
-        if (progress > .7f) {
+        if (iconDrawable != null) {
+            iconDrawable.setColorFilter(new PorterDuffColorFilter(ColorUtils.blendARGB(unchecked, checked, colorProgress), PorterDuff.Mode.MULTIPLY));
+            int halfWidth = iconDrawable.getIntrinsicWidth() / 2;
+            int halfHeight = iconDrawable.getIntrinsicHeight() / 2;
+            int saved = canvas.save();
+            float factor = animatorIconVisibility.getFloatValue();
+            canvas.scale(factor, factor, cx, cy);
+            iconDrawable.setBounds((int) cx - halfWidth, (int) cy - halfHeight, (int) cx + halfWidth, (int) cy + halfHeight);
+            iconDrawable.draw(canvas);
+            canvas.restoreToCount(saved);
+        } else if (drawIconType == 2 || iconAnimator != null) {
+            paint2.setColor(ColorUtils.blendARGB(unchecked, checked, colorProgress));
+            paint2.setAlpha((int) (255 * (1f - iconProgress)));
+            canvas.drawLine(cx, cy, cx, cy - AndroidUtilities.dp(5), paint2);
+            int saved = canvas.save();
+            canvas.rotate(-90 * iconProgress, cx, cy);
+            canvas.drawLine(cx, cy, cx + AndroidUtilities.dp(4), cy, paint2);
+            canvas.restoreToCount(saved);
+            paint2.setAlpha(255);
+        } else if (progress > .7f) {
             paint2.setStyle(Paint.Style.STROKE);
             paint2.setStrokeWidth(AndroidUtilities.dp(2));
             paint2.setStrokeCap(Paint.Cap.ROUND);

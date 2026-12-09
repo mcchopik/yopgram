@@ -284,12 +284,19 @@ public class YopgramSettingsActivity extends UniversalFragment {
     }
 
     private void addOption(ArrayList<UItem> items, int id, int title, int description, YopgramConfig.Option option) {
-        items.add(UItem.asCheck(id, getString(title)).setChecked(YopgramConfig.isEnabled(option)));
-        items.add(UItem.asShadow(getString(description)));
+        UItem item = UItem.asCheck(id, getString(title)).setChecked(YopgramConfig.isEnabled(option));
+        item.subtext = getString(description);
+        items.add(item);
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id >= 1000 && item.id < 1000 + UserConfig.MAX_ACCOUNT_COUNT) {
+            if (getParentActivity() instanceof LaunchActivity) {
+                ((LaunchActivity) getParentActivity()).switchToAccount(item.id - 1000, true);
+            }
+            return;
+        }
         switch (item.id) {
             case CHANNEL: Browser.openUrl(getContext(), YopgramLinks.CHANNEL); break;
             case SUPPORT: Browser.openUrl(getContext(), YopgramLinks.SUPPORT); break;
@@ -306,11 +313,6 @@ public class YopgramSettingsActivity extends UniversalFragment {
                 break;
             case APPEARANCE: case PRIVACY: case CHATS: case DEVICE: case UPDATES: case GLASS: case ACCOUNTS:
                 presentFragment(new YopgramSettingsActivity(item.id));
-                break;
-            case 1000: case 1001: case 1002: case 1003:
-                if (getParentActivity() instanceof LaunchActivity) {
-                    ((LaunchActivity) getParentActivity()).switchToAccount(item.id - 1000, true);
-                }
                 break;
             case HIDE_PHONE:
                 YopgramConfig.toggle(YopgramConfig.Option.HIDE_PHONE);
