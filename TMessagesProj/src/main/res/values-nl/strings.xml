@@ -1085,7 +1085,7 @@
     <string name="RemindDayYearAt">\'Herinner op\' d MMM yyyy \'om\' HH:mm</string>
     <string name="BotsMenuTitle">Menu</string>
     <string name="YopgramSettings">Yopgram</string>
-    <string name="YopgramSettingsInfo">Weergave, privacy, chats, plug-ins en updates. De badgeweergave geldt lokaal voor het account waarmee je kijkt; andere Yopgram-voorkeuren gelden voor alle accounts.</string>
+    <string name="YopgramSettingsInfo">Weergave, privacy, chats, plug-ins en updates. Yopgram-voorkeuren gelden voor alle accounts op dit apparaat.</string>
     <string name="YopgramAppIconInfo">Kies het Yopgram-apppictogram voor deze installatie. Het gekozen pictogram verschijnt op het startscherm.</string>
     <string name="YopgramAppearance">Weergave</string>
     <string name="YopgramSettingsOrder">Volgorde van instellingencategorieën</string>

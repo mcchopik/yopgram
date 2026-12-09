@@ -1538,7 +1538,7 @@
     <string name="RemindDayYearAt">\'Ricorda il\' d MMM yyyy \'alle\' HH:mm</string>
     <string name="BotsMenuTitle">Menu</string>
     <string name="YopgramSettings">Yopgram</string>
-    <string name="YopgramSettingsInfo">Aspetto, privacy, chat, plugin e aggiornamenti. La visualizzazione dei distintivi è locale per l’account che li consulta; le altre preferenze di Yopgram valgono per tutti gli account.</string>
+    <string name="YopgramSettingsInfo">Aspetto, privacy, chat, plugin e aggiornamenti. Le preferenze di Yopgram valgono per tutti gli account su questo dispositivo.</string>
     <string name="YopgramAppIconInfo">Scegli l’icona Yopgram per questa installazione. L’icona selezionata apparirà nella schermata Home.</string>
     <string name="YopgramAppearance">Aspetto</string>
     <string name="YopgramSettingsOrder">Ordine delle categorie delle impostazioni</string>

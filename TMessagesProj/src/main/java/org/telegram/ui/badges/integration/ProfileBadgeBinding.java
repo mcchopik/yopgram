@@ -30,6 +30,7 @@ public final class ProfileBadgeBinding implements View.OnAttachStateChangeListen
     private final BaseFragment fragment;
     private final SimpleTextView title;
     private final Runnable expire = this::render;
+    private final Runnable refresh = this::load;
     private BadgesController service;
     private BadgesController.Cancellable lookup;
     private List<Badge> badges = Collections.emptyList();
@@ -87,8 +88,9 @@ public final class ProfileBadgeBinding implements View.OnAttachStateChangeListen
     }
 
     private void load() {
+        title.removeCallbacks(refresh);
         Activity activity = fragment.getParentActivity();
-        if (!isCurrent() || activity == null) return;
+        if (!isCurrent() || activity == null || !title.isAttachedToWindow() || lookup != null) return;
         service = BadgesSession.get(activity, account);
         if (service == null) return;
         int token = ++generation;
@@ -97,6 +99,7 @@ public final class ProfileBadgeBinding implements View.OnAttachStateChangeListen
             lookup = null;
             badges = error == null ? result : Collections.emptyList();
             render();
+            title.postDelayed(refresh, error == null && badges.isEmpty() ? 16000L : 61000L);
         });
     }
 
@@ -112,7 +115,7 @@ public final class ProfileBadgeBinding implements View.OnAttachStateChangeListen
                 if (badge.expiresAt != null) next = Math.min(next, badge.expiresAt);
             }
         }
-        // Only the signed-in local identity or a service-confirmed member gets a client badge.
+        // The same confirmed membership is displayed on self and other profiles.
         drawable = member ? new InlineBadge(title.getContext().getDrawable(R.drawable.yopgram_badge_check).mutate(), verification, creator) : null;
         title.setRightDrawable2(drawable == null ? verification : drawable);
         if (next != Long.MAX_VALUE) title.postDelayed(expire, Math.min(60000L, Math.max(1L, next * 1000L - System.currentTimeMillis())));
@@ -127,6 +130,7 @@ public final class ProfileBadgeBinding implements View.OnAttachStateChangeListen
         if (lookup != null) lookup.cancel();
         lookup = null;
         title.removeCallbacks(expire);
+        title.removeCallbacks(refresh);
     }
 
     public void close() {

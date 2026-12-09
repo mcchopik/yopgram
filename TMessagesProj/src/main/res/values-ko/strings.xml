@@ -1137,7 +1137,7 @@
     <string name="RemindDayYearAt">yyyy\'년\' M\'월\' d\'일\' HH:mm\'에 알림\'</string>
     <string name="BotsMenuTitle">메뉴</string>
     <string name="YopgramSettings">Yopgram</string>
-    <string name="YopgramSettingsInfo">화면, 개인정보, 채팅, 플러그인 및 업데이트 설정입니다. 배지 표시 설정은 보는 계정에만 로컬로 적용되며, 다른 Yopgram 설정은 모든 계정에 적용됩니다.</string>
+    <string name="YopgramSettingsInfo">화면, 개인정보, 채팅, 플러그인 및 업데이트 설정입니다. Yopgram 설정은 이 기기의 모든 계정에 적용됩니다.</string>
     <string name="YopgramAppIconInfo">이 앱 설치에서 사용할 Yopgram 아이콘을 선택합니다. 선택한 아이콘이 홈 화면에 표시됩니다.</string>
     <string name="YopgramAppearance">화면 설정</string>
     <string name="YopgramSettingsOrder">설정 항목 순서</string>

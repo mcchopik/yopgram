@@ -1244,7 +1244,7 @@
     <string name="RemindDayAt">\'ذكّرني بتاريخ\' d MMM \'عند\' HH:mm</string>
     <string name="RemindDayYearAt">\'ذكّرني بتاريخ\' d MMM yyyy \'عند\' HH:mm</string>
     <string name="YopgramSettings">Yopgram</string>
-    <string name="YopgramSettingsInfo">المظهر والخصوصية والمحادثات والإضافات والتحديثات. عرض الشارات إعداد محلي للحساب الذي يتصفح؛ أما تفضيلات Yopgram الأخرى فتسري على جميع الحسابات.</string>
+    <string name="YopgramSettingsInfo">المظهر والخصوصية والمحادثات والإضافات والتحديثات. تسري تفضيلات Yopgram على جميع الحسابات على هذا الجهاز.</string>
     <string name="YopgramAppIconInfo">اختر أيقونة Yopgram لهذا التثبيت. ستظهر الأيقونة المحددة على الشاشة الرئيسية.</string>
     <string name="YopgramAppearance">المظهر</string>
     <string name="YopgramSettingsOrder">ترتيب فئات الإعدادات</string>

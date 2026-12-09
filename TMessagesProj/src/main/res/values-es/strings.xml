@@ -1317,7 +1317,7 @@
     <string name="BotsMenuTitle">Menu</string>
     <string name="Understood">👍 Entendido</string>
     <string name="YopgramSettings">Yopgram</string>
-    <string name="YopgramSettingsInfo">Apariencia, privacidad, chats, plugins y actualizaciones. La visualización de insignias es local para la cuenta que las consulta; los demás ajustes de Yopgram se aplican a todas las cuentas.</string>
+    <string name="YopgramSettingsInfo">Apariencia, privacidad, chats, plugins y actualizaciones. Los ajustes de Yopgram se aplican a todas las cuentas de este dispositivo.</string>
     <string name="YopgramAppIconInfo">Elige el icono de Yopgram para esta instalación. El icono elegido aparecerá en la pantalla de inicio.</string>
     <string name="YopgramAppearance">Apariencia</string>
     <string name="YopgramSettingsOrder">Orden de categorías de Ajustes</string>

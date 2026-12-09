@@ -360,14 +360,16 @@ public final class BadgeHostTest {
 
     static void membership() {
         check(BadgeMembership.evaluate(123,456,List.of(),100)==BadgeMembership.Status.NONE);
-        check(BadgeMembership.evaluate(123,123,List.of(),100)==BadgeMembership.Status.MEMBER);
+        check(BadgeMembership.evaluate(123,123,List.of(),100)==BadgeMembership.Status.NONE);
         check(BadgeMembership.evaluate(0,123,List.of(),100)==BadgeMembership.Status.NONE);
         Badge unrelated=new Badge("supporter","Supporter","#ffffff","Team",null);
         Badge member=new Badge("yopgram","Yopgram","#ffffff","Team",101L);
         Badge creator=new Badge("creator","Creator","#ffffff","Team",102L);
         check(BadgeMembership.evaluate(123,456,List.of(unrelated),100)==BadgeMembership.Status.NONE);
         check(BadgeMembership.evaluate(123,456,List.of(member),100)==BadgeMembership.Status.MEMBER);
+        check(BadgeMembership.evaluate(456,456,List.of(member),100)==BadgeMembership.Status.MEMBER);
         check(BadgeMembership.evaluate(123,456,List.of(member),101)==BadgeMembership.Status.NONE);
+        check(BadgeMembership.evaluate(456,456,List.of(member),101)==BadgeMembership.Status.NONE);
         check(BadgeMembership.evaluate(123,456,List.of(member,creator),101)==BadgeMembership.Status.CREATOR);
         check(BadgeMembership.evaluate(123,456,List.of(member,creator),102)==BadgeMembership.Status.NONE);
         check(BadgeMembership.evaluate(0,456,List.of(member,creator),100)==BadgeMembership.Status.NONE);
