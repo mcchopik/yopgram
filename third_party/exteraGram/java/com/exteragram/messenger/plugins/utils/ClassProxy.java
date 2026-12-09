@@ -252,7 +252,6 @@ public class ClassProxy {
             dexMakerHook.apply(dexMaker, proxyType, superType, interfaceTypeList);
         }
 
-        byte[] dexBytes = dexMaker.generate();
         Class<?> proxyClass;
         synchronized (generatedClassLoaderLock) {
             ClassLoader parentLoader = sharedGeneratedClassLoader;
@@ -260,11 +259,14 @@ public class ClassProxy {
                 parentLoader = ApplicationLoader.applicationContext.getClassLoader();
             }
 
-            InMemoryDexClassLoader loader = new InMemoryDexClassLoader(
-                    ByteBuffer.wrap(dexBytes),
-                    parentLoader
-            );
-
+            ClassLoader loader;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                loader = new InMemoryDexClassLoader(ByteBuffer.wrap(dexMaker.generate()), parentLoader);
+            } else {
+                // Android 7 supports the plugin host too; its runtime predates
+                // InMemoryDexClassLoader. DexMaker uses the app's private cache.
+                loader = dexMaker.generateAndLoad(parentLoader, ApplicationLoader.applicationContext.getCodeCacheDir());
+            }
             proxyClass = loader.loadClass(fullClassName);
             sharedGeneratedClassLoader = loader;
         }

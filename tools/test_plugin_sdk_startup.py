@@ -58,6 +58,11 @@ class SdkStartupTest(unittest.TestCase):
             self.assertTrue(sdk.SafeModeImporter.I)
             self.assertEqual(events, ["setup"])
             sdk.__stop__()
+            self.assertFalse(sdk.SafeModeImporter.I)
+            self.assertEqual(events, ["setup", "stop"])
+            self.assertTrue(sdk.__start__(), sdk.__startup_error__)
+            self.assertEqual(events, ["setup", "stop", "setup"])
+            sdk.__stop__()
 
     def test_failed_startup_cleans_resources_and_can_retry(self):
         events = []
