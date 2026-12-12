@@ -49,6 +49,7 @@ jobs:
         run: |
           git submodule update --init --depth 1 extera
           git -C extera submodule update --init --recursive --depth 1
+          cp gradle/wrapper/gradle-wrapper.jar extera/gradle/wrapper/gradle-wrapper.jar
       - name: Set up Java
         uses: actions/setup-java@v4
         with:

@@ -68,6 +68,7 @@ def prepare():
     replace("gradle.properties", "APP_PACKAGE=com.exteragram.messenger", "APP_PACKAGE=org.telegram.messenger.beta")
     replace("TMessagesProj/build.gradle", 'compileSdkVersion 37', 'compileSdkVersion 37\n    compileSdkMinor 2')
     replace("baselineprofile/build.gradle", 'compileSdkVersion 37', 'compileSdkVersion 37\n    compileSdkMinor 2')
+    copy("gradle/wrapper/gradle-wrapper.jar")
     replace("TMessagesProj/build.gradle", "version = '4.0.0+'", "version = '3.22.1'")
     replace("TMessagesProj/build.gradle", 'storeFile file("config/exteraGram.jks")', 'storeFile file("../../TMessagesProj/config/release.keystore")')
     for field, property_name in (("STORE_PASSWORD", "RELEASE_STORE_PASSWORD"), ("ALIAS", "RELEASE_KEY_ALIAS"), ("PASSWORD", "RELEASE_KEY_PASSWORD")):
