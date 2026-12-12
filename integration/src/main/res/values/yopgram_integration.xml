@@ -1,0 +1,29 @@
+<resources>
+    <string name="YopgramLiveTranscription">Live voice transcription</string>
+    <string name="YopgramLiveTranscriptionInfo">Show text while recording a voice message. Select a recognition language and download its model in exteraGram → Chats first.</string>
+    <string name="YopgramAdditionalFunctions">Additional functions</string>
+    <string name="YopgramFunctionAuthor">Function author</string>
+    <string name="YopgramBackgroundDownloadInfo">You can close this screen or minimize Yopgram. The download continues in the background; its progress appears in notifications.</string>
+    <string name="YopgramScrollAnimations">Scroll animations</string>
+    <string name="YopgramSnowfall">Snowfall</string>
+    <string name="YopgramSnowDepth">Snow depth</string>
+    <string name="YopgramSnowAccumulation">Snow accumulation</string>
+    <string name="YopgramSnowDensity">Snow density</string>
+    <string name="YopgramSnowSpeed">Snow speed</string>
+    <string name="YopgramClearSnow">Clear snow</string>
+    <string name="YopgramExteraAttribution">Based on exteraGram: https://github.com/exteraSquad/exteraGram</string>
+    <string name="YopgramUpdates">Updates</string>
+    <string name="YopgramInstalledVersion">Installed version</string>
+    <string name="YopgramCheckUpdates">Check for updates</string>
+    <string name="YopgramCheckingUpdates">Checking for updates…</string>
+    <string name="YopgramUpdateChannel">Update channel</string>
+    <string name="YopgramInstallUpdate">Install update</string>
+    <string name="YopgramDownloadingUpdate">Downloading update…</string>
+    <string name="YopgramAccountsDc">Accounts and data centers</string>
+    <string name="YopgramUpdateFailed">Could not download the update. Try again.</string>
+    <string name="YopgramUpdateInvalid">The update file failed validation.</string>
+    <string name="YopgramUpdateIncompatible">This update is incompatible with your device.</string>
+    <string name="YopgramUpdatesNotPublished">No update has been published for this channel yet.</string>
+    <string name="YopgramUpdateSignatureMismatch">The update has a different signing certificate.</string>
+    <string name="YopgramUpdateInstallPermission">Allow Yopgram to install updates in Android settings.</string>
+</resources>

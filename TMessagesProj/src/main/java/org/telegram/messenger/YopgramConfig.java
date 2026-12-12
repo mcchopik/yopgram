@@ -35,7 +35,8 @@ public final class YopgramConfig {
         SNOW_ACCUMULATION("snow_accumulation", false),
         MATERIAL3_SWITCHES("material3_switches", false),
         SHOW_SECONDS("show_seconds", false),
-        EXACT_COUNTS("exact_counts", false);
+        EXACT_COUNTS("exact_counts", false),
+        LIVE_TRANSCRIPTION("live_transcription", true);
 
         private final String key;
         private volatile boolean value;

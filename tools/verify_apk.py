@@ -117,7 +117,7 @@ def android_tool(name, build_tools_version="36.0.0"):
     raise ValueError(f"{name} from Android SDK tools is required")
 
 
-def verify_extera_runtime(apk, abi):
+def verify_extera_runtime(apk, abi, upstream=False):
     """Check the packaged native runtime, including archive extraction and JNI entry points.
 
     This detects missing linkage before publishing; executing ART hooks still requires Android.
@@ -129,9 +129,10 @@ def verify_extera_runtime(apk, abi):
             if name not in archive.namelist():
                 raise ValueError(f"Extera runtime dependency is missing from APK: {name}")
         native = archive.read(libraries[0])
-        for marker in (b"Java_org_telegram_messenger_NativeLoader_initExteraHooks",
-                       b"com/exteragram/hook/runtime/NativeBindings", b"checkTarget0",
-                       b"initialize0", b"hook0"):
+        markers = (b"com/exteragram/hook/runtime/NativeBindings", b"checkTarget0", b"initialize0", b"hook0")
+        if not upstream:
+            markers = (b"Java_org_telegram_messenger_NativeLoader_initExteraHooks", *markers)
+        for marker in markers:
             if marker not in native:
                 raise ValueError(f"Embedded Extera JNI registration is missing: {marker.decode()}")
 
@@ -145,6 +146,7 @@ def main(argv=None):
     parser.add_argument("--abi", default="arm64-v8a")
     parser.add_argument("--expected-version-code", type=int)
     parser.add_argument("--expected-signer-sha256")
+    parser.add_argument("--upstream-extera", action="store_true")
     args = parser.parse_args(argv)
     if args.metadata and (not args.tag or args.expected_version_code is None):
         parser.error("--metadata requires --tag and --expected-version-code")
@@ -159,7 +161,7 @@ def main(argv=None):
         ).stdout
         package, version = verify_manifest(manifest)
         if args.channel:
-            verify_extera_runtime(args.apk, args.abi)
+            verify_extera_runtime(args.apk, args.abi, args.upstream_extera)
         if args.expected_signer_sha256:
             signed = subprocess.run(
                 [android_tool("apksigner"), "verify", "--verbose", "--print-certs", str(args.apk)],

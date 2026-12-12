@@ -17,6 +17,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.YopgramUpdater;
+import org.telegram.messenger.YopgramUpdateService;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
@@ -37,10 +38,32 @@ public final class YopgramUpdateSheet extends BottomSheet {
     private final ButtonWithCounterView action;
     private final RadialProgress2 radial;
     private final TextView progressView;
-    private Thread worker;
     private File apk;
-    private boolean handedToInstaller;
     private boolean closed;
+    private final Runnable refreshDownload = new Runnable() {
+        @Override public void run() {
+            if (closed) return;
+            apk = YopgramUpdateService.getReadyFile();
+            boolean loading = YopgramUpdateService.isDownloading();
+            action.setLoading(loading);
+            action.setEnabled(!loading);
+            if (loading) {
+                int percent = YopgramUpdateService.getProgress();
+                status.setText(LocaleController.formatString(R.string.AppUpdateDownloading, percent));
+                radial.setProgress(percent / 100f, true);
+                radial.setIcon(MediaActionDrawable.ICON_DOWNLOAD, false, true);
+                progressView.invalidate();
+                AndroidUtilities.runOnUIThread(this, 500);
+            } else if (apk != null) {
+                action.setText(getString(R.string.YopgramInstallUpdate), true);
+                status.setText(getString(R.string.YopgramInstallUpdate));
+                radial.setIcon(MediaActionDrawable.ICON_UPDATE, false, true);
+            } else if (YopgramUpdateService.getFailure() != null) {
+                action.setText(getString(R.string.AppUpdateDownloadNow), true);
+                status.setText(getString(R.string.YopgramUpdateFailed));
+            }
+        }
+    };
 
     public static void show(BaseFragment fragment, YopgramUpdater.Update update) {
         if (fragment != null && fragment.getParentActivity() != null && update != null) {
@@ -83,17 +106,18 @@ public final class YopgramUpdateSheet extends BottomSheet {
         action = new ButtonWithCounterView(getContext(), fragment.getResourceProvider());
         action.setText(getString(R.string.AppUpdateDownloadNow), false);
         action.setOnClickListener(v -> {
-            if (worker == null) {
+            if (!YopgramUpdateService.isDownloading()) {
                 if (apk != null) install();
                 else download();
             }
         });
         content.addView(action, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 12, 0, 0));
         ButtonWithCounterView cancel = new ButtonWithCounterView(getContext(), false, fragment.getResourceProvider());
-        cancel.setText(getString(R.string.Cancel), false);
+        cancel.setText(getString(R.string.Close), false);
         cancel.setOnClickListener(v -> dismiss());
         content.addView(cancel, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
         setCustomView(content);
+        refreshDownload.run();
     }
 
     private TextView text(int size, int key) {
@@ -105,43 +129,12 @@ public final class YopgramUpdateSheet extends BottomSheet {
     }
 
     private void download() {
-        action.setEnabled(false);
-        action.setLoading(true);
-        radial.setIcon(MediaActionDrawable.ICON_CANCEL, false, true);
-        worker = new Thread(() -> {
-            try {
-                File downloaded = YopgramUpdater.download(update, percent -> AndroidUtilities.runOnUIThread(() -> {
-                    if (closed) return;
-                    status.setText(LocaleController.formatString(R.string.AppUpdateDownloading, percent));
-                    radial.setProgress(percent / 100f, true);
-                    progressView.invalidate();
-                }));
-                AndroidUtilities.runOnUIThread(() -> {
-                    if (closed) {
-                        downloaded.delete();
-                        return;
-                    }
-                    worker = null;
-                    apk = downloaded;
-                    action.setLoading(false);
-                    action.setEnabled(true);
-                    action.setText(getString(R.string.YopgramInstallUpdate), true);
-                    status.setText(getString(R.string.YopgramInstallUpdate));
-                    radial.setIcon(MediaActionDrawable.ICON_UPDATE, false, true);
-                });
-            } catch (Exception error) {
-                AndroidUtilities.runOnUIThread(() -> {
-                    if (closed) return;
-                    worker = null;
-                    action.setLoading(false);
-                    action.setEnabled(true);
-                    status.setText(getString(error instanceof YopgramUpdater.UpdateException
-                            ? ((YopgramUpdater.UpdateException) error).messageId : R.string.YopgramUpdateFailed));
-                    radial.setIcon(MediaActionDrawable.ICON_DOWNLOAD, false, true);
-                });
-            }
-        }, "yopgram-update-sheet");
-        worker.start();
+        try {
+            YopgramUpdateService.start(update);
+            refreshDownload.run();
+        } catch (Exception error) {
+            status.setText(getString(R.string.YopgramUpdateFailed));
+        }
     }
 
     private void install() {
@@ -163,8 +156,6 @@ public final class YopgramUpdateSheet extends BottomSheet {
         try {
             AndroidUtilities.openForView(apk, "yopgram.apk", "application/vnd.android.package-archive",
                     fragment.getParentActivity(), fragment.getResourceProvider(), false);
-            // The package installer reads through FileProvider after this sheet closes.
-            handedToInstaller = true;
         } catch (Exception error) {
             status.setText(getString(R.string.YopgramUpdateFailed));
         }
@@ -173,14 +164,7 @@ public final class YopgramUpdateSheet extends BottomSheet {
     @Override
     public void dismiss() {
         closed = true;
-        if (worker != null) {
-            worker.interrupt();
-            worker = null;
-        }
-        if (apk != null) {
-            if (!handedToInstaller) apk.delete();
-            apk = null;
-        }
+        AndroidUtilities.cancelRunOnUIThread(refreshDownload);
         super.dismiss();
     }
 }

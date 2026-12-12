@@ -1,0 +1,14 @@
+// Build integration only; original engine sources and Python SDK are supplied by the pinned submodule.
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def variantName = variant.name.capitalize()
+        tasks.register("collect${variantName}Apk", Copy) {
+            dependsOn("assemble${variantName}")
+            from(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK.INSTANCE)) {
+                include '*.apk'
+            }
+            into(layout.buildDirectory.dir("ci-apk/${variant.name}"))
+            rename { 'yopgram.apk' }
+        }
+    }
+}

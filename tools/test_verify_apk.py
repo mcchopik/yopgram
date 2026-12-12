@@ -384,8 +384,8 @@ sys.exit(status)
                 self.assertEqual(values["apk_version_code"], "74179")
                 self.assertEqual(values["version_name"], channel_metadata(channel)["versionName"])
                 self.assertEqual(values["signer_sha256"], hashlib.sha256(b"original signing certificate").hexdigest())
-                variant = "afatRelease" if channel == "release" else "afatDebug"
-                self.assertEqual(values["apk"], f"TMessagesProj_App/build/ci-apk/{variant}/yopgram.apk")
+                variant = "fullAfatRelease" if channel == "release" else "fullAfatDebug"
+                self.assertEqual(values["apk"], f"extera/TMessagesProj/build/ci-apk/{variant}/yopgram.apk")
 
     def test_push_and_manual_defaults_build_beta_without_alpha_channel(self):
         workflow = (ROOT / ".github/workflows/android.yml").read_text()

@@ -15,11 +15,11 @@ import java.util.ArrayList;
 import java.util.Random;
 import java.lang.ref.WeakReference;
 
-/** One weather simulation above navigation, including chats, groups, profiles and settings. */
+/** One weather simulation behind navigation, including chats, groups, profiles and settings. */
 public final class YopgramSnow {
     private static final SnowDrift drift = new SnowDrift();
     private static int clearGeneration;
-    private static WeakReference<View> redrawView = new WeakReference<>(null);
+    private static final java.util.WeakHashMap<View, Boolean> redrawViews = new java.util.WeakHashMap<>();
     private final ArrayList<Flake> flakes = new ArrayList<>();
     private final ArrayList<Flake> recycled = new ArrayList<>();
     private final Random random = new Random();
@@ -28,13 +28,15 @@ public final class YopgramSnow {
     private final Path highlight = new Path();
     private long lastFrame;
     private float births, windTime;
+    private boolean wasEnabled;
+    private boolean sweeping;
     private float lastTouchX, lastTouchY;
     private long lastTouchTime;
-    private boolean sweeping, wasEnabled;
     private int generation;
 
     private static final class Flake {
         float x, y, vx, vy, radius, depth, phaseSin, phaseCos, age, volume;
+        int kind;
         boolean scattered;
     }
 
@@ -49,17 +51,19 @@ public final class YopgramSnow {
     }
 
     public static void attach(View view) {
-        redrawView = new WeakReference<>(view);
+        redrawViews.put(view, Boolean.TRUE);
+    }
+
+    public static void detach(View view) {
+        redrawViews.remove(view);
     }
 
     public static void refresh() {
-        View view = redrawView.get();
-        if (view != null) view.postInvalidateOnAnimation();
+        for (View view : redrawViews.keySet()) view.postInvalidateOnAnimation();
     }
 
     public void pause() {
         lastFrame = 0;
-        sweeping = false;
     }
 
     public void draw(View host, Canvas canvas, int bottomInset) {
@@ -127,9 +131,26 @@ public final class YopgramSnow {
                 recycle(i);
                 continue;
             }
+            float particleScale = depth ? f.depth : 1;
+            int alpha = (int) (Math.min(1, f.age * 3)
+                    * (depth ? 100 + 140 * f.depth : 210)
+                    * (.82f + .18f * (float) Math.sin(f.age * 3 + f.phaseCos)));
             paint.setColor(0xfff5faff);
-            paint.setAlpha((int) (Math.min(1, f.age * 3) * (depth ? 100 + 140 * f.depth : 210)));
-            canvas.drawCircle(f.x, f.y, f.radius * (depth ? f.depth : 1), paint);
+            paint.setAlpha(Math.max(0, Math.min(255, alpha)));
+            float radius = f.radius * particleScale;
+            if (f.kind == 1 && radius > 1.05f) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(.45f, radius * .28f));
+                for (int ray = 0; ray < 3; ray++) {
+                    double angle = ray * Math.PI / 3.0 + f.phaseCos * .15;
+                    float dx = (float) Math.cos(angle) * radius;
+                    float dy = (float) Math.sin(angle) * radius;
+                    canvas.drawLine(f.x - dx, f.y - dy, f.x + dx, f.y + dy, paint);
+                }
+                paint.setStyle(Paint.Style.FILL);
+            } else {
+                canvas.drawCircle(f.x, f.y, radius, paint);
+            }
         }
         if (accumulate) {
             drift.step(dt);
@@ -162,41 +183,6 @@ public final class YopgramSnow {
         canvas.restoreToCount(save);
         if (SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_LOW) host.postInvalidateDelayed(33);
         else host.postInvalidateOnAnimation();
-    }
-
-    private Flake obtain() {
-        Flake flake = recycled.isEmpty() ? new Flake() : recycled.remove(recycled.size() - 1);
-        flake.scattered = false;
-        return flake;
-    }
-
-    private void recycle(int index) {
-        Flake flake = flakes.get(index);
-        int last = flakes.size() - 1;
-        if (index != last) flakes.set(index, flakes.get(last));
-        flakes.remove(last);
-        recycled.add(flake);
-    }
-
-    private void recycleAll() {
-        recycled.addAll(flakes);
-        flakes.clear();
-    }
-
-    private void spawn(float width, float height, boolean seed) {
-        Flake f = obtain();
-        f.x = random.nextFloat() * width;
-        f.y = seed ? random.nextFloat() * height * .9f : -4;
-        f.vx = -4 + random.nextFloat() * 8;
-        f.vy = 24 + random.nextFloat() * 16;
-        f.radius = .7f + random.nextFloat() * 1.5f;
-        f.depth = .4f + random.nextFloat() * .6f;
-        float phase = random.nextFloat() * 6.28f;
-        f.phaseSin = (float) Math.sin(phase);
-        f.phaseCos = (float) Math.cos(phase);
-        f.age = seed ? 1 : 0;
-        f.volume = .8f + random.nextFloat() * 1.2f;
-        flakes.add(f);
     }
 
     public boolean onTouch(View host, MotionEvent event, int bottomInset) {
@@ -232,7 +218,7 @@ public final class YopgramSnow {
                     f.radius = .8f + random.nextFloat() * 1.4f;
                     f.depth = .7f;
                     f.age = 1;
-                    // Most loose powder blows away; a small amount settles back down.
+                    f.kind = 0;
                     f.volume = volume / Math.max(1, count) * .15f;
                     f.scattered = true;
                     flakes.add(f);
@@ -241,11 +227,46 @@ public final class YopgramSnow {
             lastTouchX = x;
             lastTouchY = y;
             lastTouchTime = event.getEventTime();
-            host.postInvalidateOnAnimation();
+            refresh();
         }
-        if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
-            sweeping = false;
-        }
+        if (event.getActionMasked() == MotionEvent.ACTION_UP || event.getActionMasked() == MotionEvent.ACTION_CANCEL) sweeping = false;
         return true;
     }
+
+    private Flake obtain() {
+        Flake flake = recycled.isEmpty() ? new Flake() : recycled.remove(recycled.size() - 1);
+        flake.scattered = false;
+        return flake;
+    }
+
+    private void recycle(int index) {
+        Flake flake = flakes.get(index);
+        int last = flakes.size() - 1;
+        if (index != last) flakes.set(index, flakes.get(last));
+        flakes.remove(last);
+        recycled.add(flake);
+    }
+
+    private void recycleAll() {
+        recycled.addAll(flakes);
+        flakes.clear();
+    }
+
+    private void spawn(float width, float height, boolean seed) {
+        Flake f = obtain();
+        f.x = random.nextFloat() * width;
+        f.y = seed ? random.nextFloat() * height * .9f : -4;
+        f.vx = -4 + random.nextFloat() * 8;
+        f.vy = 24 + random.nextFloat() * 16;
+        f.radius = .7f + random.nextFloat() * 1.5f;
+        f.kind = random.nextInt(10) < 3 ? 1 : 0;
+        f.depth = .4f + random.nextFloat() * .6f;
+        float phase = random.nextFloat() * 6.28f;
+        f.phaseSin = (float) Math.sin(phase);
+        f.phaseCos = (float) Math.cos(phase);
+        f.age = seed ? 1 : 0;
+        f.volume = .8f + random.nextFloat() * 1.2f;
+        flakes.add(f);
+    }
+
 }

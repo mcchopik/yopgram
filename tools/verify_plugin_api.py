@@ -87,12 +87,27 @@ def verify_class_api(apk, analyzer, class_name, methods=(), fields=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
+    parser.add_argument("--upstream-extera", action="store_true")
     args = parser.parse_args()
     try:
-        verify_python_modules(args.apk)
+        if args.upstream_extera:
+            with zipfile.ZipFile(args.apk) as archive:
+                with zipfile.ZipFile(io.BytesIO(archive.read("assets/plugins_pysdk/sdk-arm64-v8a.zip"))) as sdk:
+                    if not {"base_plugin.pyc", "_sdk_version.pyc"} <= set(sdk.namelist()):
+                        raise ValueError("Original SDK modules missing")
+                for feature in ("antispam.elyx", "glass_touch.plugin", "ios_message_menu.plugin", "ios_profile_v2.plugin", "seasons_flow.plugin", "unlimited_rounds.plugin"):
+                    if "assets/yopgram_features/" + feature not in archive.namelist():
+                        raise ValueError("Missing supplied function: " + feature)
+        else:
+            verify_python_modules(args.apk)
         analyzer = android_tool("apkanalyzer")
         for name, members in HOST_API.items():
+            if args.upstream_extera and (name.startswith("org.telegram.messenger.plugins.") or name.startswith("com.exteragram.messenger.plugins.")):
+                continue
             verify_class_api(args.apk, analyzer, name, **members)
+        if args.upstream_extera:
+            verify_class_api(args.apk, analyzer, "com.exteragram.messenger.plugins.PluginsController", methods=("getInstance", "getEngines"))
+            verify_class_api(args.apk, analyzer, "org.telegram.messenger.YopgramUpdateService", methods=("onStartCommand",))
     except (ValueError, zipfile.BadZipFile) as error:
         parser.error(str(error))
 
