@@ -69,6 +69,8 @@ def prepare():
     replace("TMessagesProj/build.gradle", 'compileSdkVersion 37', 'compileSdkVersion 37\n    compileSdkMinor 2')
     replace("baselineprofile/build.gradle", 'compileSdkVersion 37', 'compileSdkVersion 37\n    compileSdkMinor 2')
     copy("gradle/wrapper/gradle-wrapper.jar")
+    replace("build.gradle", 'id("com.chaquo.python") version "17.0.2" apply false', '// Chaquopy is supplied by the buildscript classpath.')
+    replace("build.gradle", "classpath 'com.android.tools.build:gradle:9.1.1'", "classpath 'com.android.tools.build:gradle:9.1.1'\n        classpath 'com.chaquo.python:gradle:17.2.0'")
     replace("TMessagesProj/build.gradle", "version = '4.0.0+'", "version = '3.22.1'")
     replace("TMessagesProj/build.gradle", 'storeFile file("config/exteraGram.jks")', 'storeFile file("../../TMessagesProj/config/release.keystore")')
     for field, property_name in (("STORE_PASSWORD", "RELEASE_STORE_PASSWORD"), ("ALIAS", "RELEASE_KEY_ALIAS"), ("PASSWORD", "RELEASE_KEY_PASSWORD")):

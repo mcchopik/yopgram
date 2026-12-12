@@ -53,7 +53,8 @@ class YopgramFunctionsActivity : BasePreferencesActivity() {
             controller.showInstallDialog(this, file.absolutePath)
         } catch (error: Exception) {
             FileLog.e(error)
-            showBulletin { it.createErrorBulletin(error.message ?: getString(R.string.UnknownError)) }
+            org.telegram.ui.Components.BulletinFactory.of(this)
+                .createErrorBulletin(error.message ?: getString(R.string.UnknownError)).show()
         }
     }
 }
