@@ -128,7 +128,8 @@ jobs:
         if: steps.update.outputs.channel != 'release'
         working-directory: extera
         run: >-
-          bash ./gradlew :TMessagesProj:compileFullAfatDebugKotlin
+          bash ./gradlew :TMessagesProj:processFullAfatDebugResources
+          :TMessagesProj:compileFullAfatDebugKotlin
           :TMessagesProj:compileFullAfatDebugJavaWithJavac
           --init-script ../tools/ci-repositories.gradle
           -Pandroid.injected.build.abi=${{ matrix.abi }}

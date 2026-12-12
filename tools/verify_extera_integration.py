@@ -28,6 +28,10 @@ def verify():
             resources[name] = path
     manifest = ET.parse(EXTERA / "TMessagesProj/src/main/AndroidManifest.xml").getroot()
     android = "{http://schemas.android.com/apk/res/android}"
+    for path in ("TMessagesProj/src/main/AndroidManifest.xml", "TMessagesProj/config/debug/AndroidManifest.xml", "TMessagesProj/config/release/AndroidManifest.xml"):
+        application = ET.parse(EXTERA / path).getroot().find("application")
+        if application is None or application.get(android + "label") != "@string/AppName":
+            raise ValueError("Application label must match across build manifests: " + path)
     service = manifest.find("application/service[@" + android + "name='org.telegram.messenger.YopgramUpdateService']")
     if service is None or service.get(android + "stopWithTask") != "false":
         raise ValueError("Update transfer must outlive the activity task")

@@ -213,8 +213,10 @@ def prepare():
     write("YOPGRAM_UPSTREAM.json", json.dumps({"exteraGram": REVISION, "telegramUpdates": "4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7", "features": ["live voice transcription with Telegram transcript merging", "round-video frame-rate fixes"]}, indent=2) + "\n")
 
     manifest = EXTERA / "TMessagesProj/src/main/AndroidManifest.xml"
-    text = manifest.read_text().replace('android:label="@string/exteraAppName"', 'android:label="@string/AppName"').replace('</application>', '<service android:name="org.telegram.messenger.YopgramUpdateService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="dataSync" />\n        <service android:name="org.telegram.messenger.YopgramDownloadsService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="dataSync" />\n    </application>')
+    text = manifest.read_text().replace('</application>', '<service android:name="org.telegram.messenger.YopgramUpdateService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="dataSync" />\n        <service android:name="org.telegram.messenger.YopgramDownloadsService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="dataSync" />\n    </application>')
     manifest.write_text(text)
+    for path in ("TMessagesProj/src/main/AndroidManifest.xml", "TMessagesProj/config/debug/AndroidManifest.xml", "TMessagesProj/config/release/AndroidManifest.xml"):
+        replace(path, 'android:label="@string/exteraAppName"', 'android:label="@string/AppName"')
     # The launcher aliases and the default icon must refer to the installed fork identity.
     path = "TMessagesProj/src/main/AndroidManifest-appicons.xml"
     target = EXTERA / path
