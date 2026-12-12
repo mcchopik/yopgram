@@ -17,6 +17,15 @@ def verify():
     changes = subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--", *protected], cwd=EXTERA, text=True)
     if changes.strip():
         raise ValueError("Original exteraGram plugin files were modified: " + changes)
+    for directory in (EXTERA / "TMessagesProj/src/main/res-appicons").glob("mipmap-*"):
+        resources = {}
+        for path in directory.iterdir():
+            if not path.is_file():
+                continue
+            name = path.name.split(".", 1)[0]
+            if name in resources:
+                raise ValueError(f"Duplicate launcher resource: {resources[name]} and {path}")
+            resources[name] = path
     manifest = ET.parse(EXTERA / "TMessagesProj/src/main/AndroidManifest.xml").getroot()
     android = "{http://schemas.android.com/apk/res/android}"
     service = manifest.find("application/service[@" + android + "name='org.telegram.messenger.YopgramUpdateService']")

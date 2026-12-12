@@ -88,7 +88,10 @@ def prepare():
         copy("TMessagesProj/src/main/res/drawable/" + icon)
     for source in (ROOT / "TMessagesProj/src/main/res").glob("mipmap-*/*"):
         if source.name in ("ic_launcher.png", "ic_launcher_round.png"):
-            copy(str(source.relative_to(ROOT)), "TMessagesProj/src/main/res-appicons/" + source.parent.name + "/" + source.name)
+            destination = Path("TMessagesProj/src/main/res-appicons") / source.parent.name / source.name
+            # Android identifies resources by name, regardless of the image format.
+            (EXTERA / destination.with_suffix(".webp")).unlink(missing_ok=True)
+            copy(str(source.relative_to(ROOT)), str(destination))
     for name in ("ic_launcher.xml", "ic_launcher_round.xml", "ic_launcher_beta.xml"):
         write("TMessagesProj/src/main/res-appicons/mipmap-anydpi-v26/" + name,
               '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/yopgram_icon_background"/><foreground android:drawable="@drawable/yopgram_icon_foreground"/></adaptive-icon>')
