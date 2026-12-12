@@ -16,4 +16,8 @@ gradle.beforeSettings { settings ->
 gradle.beforeProject { project ->
     preferCentralMirror(project.buildscript.repositories)
     preferCentralMirror(project.repositories)
+    // Declaring the mirror creates project repositories, so Gradle no longer inherits the
+    // settings repositories for upstream media modules which declare none of their own.
+    project.repositories.google()
+    project.repositories.mavenCentral()
 }
