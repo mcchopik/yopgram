@@ -14,7 +14,7 @@ from prepare_ui import prepare_ui
 from prepare_recording import prepare_recording
 
 ROOT = Path(__file__).resolve().parent.parent
-EXTERA = ROOT / "extera"
+EXTERA = Path(os.environ.get("YOPGRAM_EXTERA_DIR", str(ROOT / "extera"))).resolve()
 JAVA = "TMessagesProj/src/main/java/"
 REVISION = "b4d852f48f2734a0bee1a74a0939be621612262a"
 
@@ -192,6 +192,153 @@ def prepare_icons():
     replace(path, '&& icon.isDefault();', '&& icon == getDefaultIcon();')
 
 
+def insert_before_last_brace(path, source):
+    target = EXTERA / path
+    text = target.read_text()
+    end = text.rfind('}')
+    if end < 0:
+        raise ValueError(f'{path}: closing brace was not found')
+    target.write_text(text[:end] + '\n' + source.rstrip() + '\n' + text[end:])
+
+
+def prepare_voice_live():
+    # Bring over the small Telegram on-device speech path used by live voice transcription. The
+    # full dictation editor is intentionally not copied: it pulls in the newer composer UI, while
+    # this build only needs the recognizer, model manager and language candidates.
+    base = 'TMessagesProj/src/main/java/org/telegram/ui/Dictation/'
+    for name in ('DictationAsr.java', 'DictationAudio.java', 'DictationLid.java', 'DictationModels.java',
+                 'DictationRecognizer.java', 'DictationTranscript.java'):
+        copy(base + name)
+    copy('TMessagesProj/src/main/java/org/telegram/ui/VoiceLive/VoiceLiveResampler.java')
+    copy('TMessagesProj/src/main/java/org/telegram/messenger/VoiceLiveTap.java')
+    for name in ('tinyasr_jni.c', 'tinylid_jni.c'):
+        copy('TMessagesProj/jni/' + name, 'TMessagesProj/jni/' + name)
+    copy('TMessagesProj/jni/prebuild/include/tinyasr/tinyasr.h')
+    copy('TMessagesProj/jni/prebuild/lib/arm64-v8a/libtgrust.a')
+    write(base + 'DictationController.java', '''package org.telegram.ui.Dictation;
+
+import java.util.Locale;
+
+/** Small compatibility facade for the model downloader's language label. */
+public final class DictationController {
+    private DictationController() {}
+
+    public static String languageName(String tag) {
+        if (tag == null || tag.isEmpty()) return "";
+        Locale locale = Locale.forLanguageTag(tag.replace('_', '-'));
+        String name = locale.getDisplayLanguage(locale);
+        return name == null || name.isEmpty() ? locale.getLanguage() : name;
+    }
+}
+''')
+    write(base + 'DictationLanguages.java', '''package org.telegram.ui.Dictation;
+
+import android.content.Context;
+import android.os.Build;
+import android.view.inputmethod.InputMethodManager;
+import android.view.inputmethod.InputMethodSubtype;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+
+/** Keyboard/system language candidates used by the small live-recognition overlay. */
+public final class DictationLanguages {
+    private DictationLanguages() {}
+
+    public static ArrayList<String> collect(Context context, int account, long dialogId) {
+        return keyboard(context);
+    }
+
+    public static ArrayList<String> keyboard(Context context) {
+        final LinkedHashSet<String> out = new LinkedHashSet<>();
+        try {
+            InputMethodManager manager = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (manager != null) add(out, subtypeLocale(manager.getCurrentInputMethodSubtype()));
+        } catch (Throwable ignore) {}
+        add(out, Locale.getDefault());
+        if (out.isEmpty()) out.add(Locale.ENGLISH.toLanguageTag());
+        return new ArrayList<>(out);
+    }
+
+    private static Locale subtypeLocale(InputMethodSubtype subtype) {
+        if (subtype == null || !"keyboard".equals(subtype.getMode())) return null;
+        String tag = Build.VERSION.SDK_INT >= 24 ? subtype.getLanguageTag() : subtype.getLocale();
+        return tag == null || tag.isEmpty() ? null : Locale.forLanguageTag(tag.replace('_', '-'));
+    }
+
+    private static void add(LinkedHashSet<String> out, Locale locale) {
+        if (locale == null || locale.getLanguage().isEmpty()) return;
+        String tag = locale.toLanguageTag();
+        if (!tag.isEmpty()) out.add(tag);
+    }
+
+    public static boolean sameLanguage(String a, String b) {
+        if (a == null || b == null) return false;
+        return Locale.forLanguageTag(a.replace('_', '-')).getLanguage()
+                .equals(Locale.forLanguageTag(b.replace('_', '-')).getLanguage());
+    }
+}
+''')
+
+    path = 'TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationAsr.java'
+    replace(path, 'return isAllowed(org.telegram.messenger.UserConfig.selectedAccount) && DictationModels.hasModels();',
+            'return org.telegram.messenger.UserConfig.isValidAccount(org.telegram.messenger.UserConfig.getProductionAccount()) && DictationModels.hasModels();')
+    replace(path, '''return org.telegram.messenger.UserConfig.isValidAccount(account)
+            && org.telegram.messenger.MessagesController.getInstance(account).speechToTextAllowed();''',
+            'return org.telegram.messenger.UserConfig.isValidAccount(account);')
+    replace(path, 'org.telegram.ui.Stories.recorder.StoryCaptions.decodeAudio(f)', 'null')
+
+    copy('integration/src/main/java/org/telegram/messenger/YopgramLiveTranscription.java')
+
+    path = 'TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java'
+    source = (ROOT / path).read_text()
+    classes = source[source.index('    public static class TL_transcriptionModel extends TLObject {'):source.index('    public static class TL_messages_inviteUsersToBot extends TLObject {')]
+    insert_before_last_brace(path, classes)
+
+    path = 'TMessagesProj/jni/CMakeLists.txt'
+    replace(path, '''add_library(${NATIVE_LIB} SHARED
+        jni.c''', '''add_library(${NATIVE_LIB} SHARED
+        tinyasr_jni.c
+        tinylid_jni.c
+        jni.c''')
+    replace(path, '        prebuild/include/${ANDROID_ABI}\n',
+            '        prebuild/include/${ANDROID_ABI}\n        prebuild/include/tinyasr\n')
+    replace(path, 'target_link_libraries(tgnet\n        crypto)', '''add_library(tgrust STATIC IMPORTED)
+set_target_properties(tgrust PROPERTIES
+        IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtgrust.a)
+target_link_libraries(tgnet
+        crypto
+        tgrust)''')
+    replace(path, '        tlottie\n', '        tlottie\n        tgrust\n')
+
+    # The APK targets only arm64-v8a; the matching Rust archive already contains tinyasr and tinylid.
+
+
+def prepare_blur():
+    copy('TMessagesProj/src/main/java/org/telegram/ui/Components/BlurPreset.java')
+    copy('TMessagesProj/src/main/java/org/telegram/ui/Components/BlurPreferences.java')
+    path = 'TMessagesProj/src/main/java/org/telegram/ui/Components/BlurPreferences.java'
+    replace(path, 'getString("blur_preset", "current")', 'getString("blur_preset", "full")')
+
+    path = 'TMessagesProj/src/main/java/org/telegram/ui/Components/SizeNotifierFrameLayout.java'
+    replace(path, 'protected float getBlurRadiusInternal() {\n        return getBlurRadius();\n    }', '''protected float getBlurRadiusInternal() {
+        return getBlurRadius() * org.telegram.ui.Components.BlurPreferences.getPreset().radiusMultiplier;
+    }'''.replace('\n+', '\n'))
+    replace(path, 'if (!SharedConfig.chatBlurEnabled()) {',
+            'if (!SharedConfig.chatBlurEnabled() || org.telegram.ui.Components.BlurPreferences.getPreset() == org.telegram.ui.Components.BlurPreset.NONE) {', count=2)
+    replace(path, ' * BlurSettingsBottomSheet.blurRadius);',
+            ' * BlurSettingsBottomSheet.blurRadius * org.telegram.ui.Components.BlurPreferences.getPreset().radiusMultiplier);')
+
+
+def prepare_beta_viewport():
+    if os.environ.get('YOPGRAM_BUILD_CHANNEL', 'beta').lower() != 'beta':
+        return
+    path = 'TMessagesProj/src/main/AndroidManifest.xml'
+    replace(path, 'android:name="org.telegram.ui.LaunchActivity"',
+            'android:name="org.telegram.ui.LaunchActivity"\n            android:maxAspectRatio="2.1666667"')
+
+
 def prepare():
     actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=EXTERA, text=True).strip()
     if actual != REVISION:
@@ -225,6 +372,9 @@ def prepare():
     prepare_firebase()
     prepare_plugin_startup()
     prepare_icons()
+    prepare_blur()
+    prepare_voice_live()
+    prepare_beta_viewport()
 
     # Copy only independent Yopgram components, using exteraGram for overlapping settings.
     for name in ("YopgramConfig.java", "YopgramUpdater.java", "YopgramApkDownloader.java", "YopgramUpdateService.java", "YopgramDownloadsService.java"):

@@ -5,7 +5,7 @@ package org.telegram.ui.VoiceLive;
 
 import java.nio.ByteBuffer;
 
-final class VoiceLiveResampler {
+public final class VoiceLiveResampler {
 
     static final int OUT_RATE = 16000;
     private static final int TAPS = 63;
@@ -19,7 +19,7 @@ final class VoiceLiveResampler {
     private byte[] out = new byte[4096];
 
     /** Recorder thread. Returns the number of 16 kHz bytes written to {@link #output()}. */
-    int process(ByteBuffer buf, int len, int sampleRate) {
+    public int process(ByteBuffer buf, int len, int sampleRate) {
         if (sampleRate != inRate) configure(sampleRate);
         if (factor <= 0) return 0;
         final int samples = len / 2;
@@ -56,7 +56,7 @@ final class VoiceLiveResampler {
         return o;
     }
 
-    byte[] output() {
+    public byte[] output() {
         return out;
     }
 

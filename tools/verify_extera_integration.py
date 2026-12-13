@@ -1,12 +1,13 @@
 """Verify pinned exteraGram integration and the narrow plugin SDK startup guard."""
 
 from pathlib import Path
+import os
 import re
 import subprocess
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
-EXTERA = ROOT / "extera"
+EXTERA = Path(os.environ.get("YOPGRAM_EXTERA_DIR", str(ROOT / "extera"))).resolve()
 
 
 def verify():
@@ -72,6 +73,17 @@ def verify():
                           ('ui/ProfileActivity.java', 'portrait.draw'), ('ui/Components/YopgramSnow.java', 'changeSeason')]:
         if binding not in (code / file).read_text():
             raise ValueError(f'Missing integration in {file}')
+    for file, binding in [('messenger/YopgramLiveTranscription.java', 'DictationRecognizer'),
+                          ('messenger/VoiceLiveTap.java', 'interface Sink'),
+                          ('ui/Dictation/DictationAsr.java', 'nativeSessionPush'),
+                          ('ui/VoiceLive/VoiceLiveResampler.java', 'public int process')]:
+        if binding not in (code / file).read_text():
+            raise ValueError(f'Missing Telegram live transcription binding in {file}')
+    cmake = (EXTERA / 'TMessagesProj/jni/CMakeLists.txt').read_text()
+    if 'tinyasr_jni.c' not in cmake or 'tinylid_jni.c' not in cmake or 'libtgrust.a' not in cmake:
+        raise ValueError('The tinyasr/tinylid native bridges are not linked into the ARM library')
+    if 'android:maxAspectRatio="2.1666667"' not in (main / 'AndroidManifest.xml').read_text():
+        raise ValueError('The Beta viewport aspect-ratio guard is missing')
     build_vars = (code / 'messenger/BuildVars.java').read_text()
     if 'BuildConfig.VERSION_CODE < 65819 ? BuildConfig.VERSION_CODE * 10 + 9' not in build_vars:
         raise ValueError('The exteraGram Python SDK requires the final ABI-suffixed build version')

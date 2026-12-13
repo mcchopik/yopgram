@@ -1,7 +1,21 @@
 // [DICTATION] JNI for tinylid (spoken language identification): org.telegram.ui.Dictation.DictationLid
 #include <jni.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
-#include "tinylid.h"
+
+/* The tiny lid implementation is part of Telegram's prebuilt Rust bundle. Keep
+ * the small C ABI declaration here so the APK overlay does not need to vendor
+ * the optional tinylid source submodule. */
+typedef struct TinylidModel TinylidModel;
+extern TinylidModel *tinylid_load(const uint8_t *bytes, size_t length);
+extern void tinylid_free(TinylidModel *model);
+extern uint32_t tinylid_num_languages(const TinylidModel *model);
+extern const char *tinylid_language(const TinylidModel *model, uint32_t index);
+extern int32_t tinylid_predict(const TinylidModel *model, const float *audio, size_t samples,
+                               uint32_t sample_rate, int exact, float *probabilities);
+extern int32_t tinylid_restrict(const TinylidModel *model, const float *probabilities,
+                                const char *languages, float *out);
 
 JNIEXPORT jlong Java_org_telegram_ui_Dictation_DictationLid_nativeLoad(JNIEnv *env, jclass clazz, jbyteArray model) {
     const jsize len = (*env)->GetArrayLength(env, model);

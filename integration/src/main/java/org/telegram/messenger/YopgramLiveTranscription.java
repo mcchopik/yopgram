@@ -6,22 +6,19 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
-import com.exteragram.messenger.ExteraConfig;
-
-import org.json.JSONObject;
 import org.telegram.ui.Components.ChatActivityEnterView;
 import org.telegram.ui.Components.LayoutHelper;
-import org.telegram.ui.Dictation.DictationTranscript;
-import org.vosk.Model;
-import org.vosk.Recognizer;
+import org.telegram.ui.Dictation.DictationAsr;
+import org.telegram.ui.Dictation.DictationAudio;
+import org.telegram.ui.Dictation.DictationRecognizer;
+import org.telegram.ui.VoiceLive.VoiceLiveResampler;
 
-import java.io.File;
 import java.lang.ref.WeakReference;
 import java.nio.ByteBuffer;
-import java.util.concurrent.ArrayBlockingQueue;
 
-/** Live text from the same PCM stream as the voice recording, using exteraGram's downloaded Vosk model.
- * The transcript merger comes from Telegram's live dictation implementation (13.4.4).
+/** Live text from the same PCM stream as the voice recording, using Telegram's tinyasr pipeline.
+ * The recorder remains the only microphone owner; the PCM is resampled to 16 kHz and fed to the
+ * same model/session path used by Telegram's dictation implementation.
  */
 public final class YopgramLiveTranscription {
     private static volatile Session current;
@@ -33,33 +30,21 @@ public final class YopgramLiveTranscription {
     public static void begin(int account, int guid, int sampleRate) {
         finish();
         if (!YopgramConfig.isEnabled(YopgramConfig.Option.LIVE_TRANSCRIPTION)) return;
-        String language = ExteraConfig.getRecognitionLanguage();
-        if (language == null || "none".equals(language)) return;
-        File model = new File(ApplicationLoader.applicationContext.getExternalFilesDir(null), "Vosk Models/" + language);
-        if (!new File(model, "am/final.mdl").isFile()) return;
-        Session session = new Session(guid, sampleRate, model);
+        Session session = new Session(account, guid, sampleRate);
         current = session;
         new Thread(session, "yopgram-live-transcription").start();
     }
 
     public static void offer(ByteBuffer buffer, int count, int sampleRate) {
         Session session = current;
-        if (session == null || !session.running || count <= 0 || count > buffer.capacity() || sampleRate != session.sampleRate) return;
-        ByteBuffer source = buffer.duplicate();
-        source.position(0);
-        source.limit(count);
-        byte[] pcm = new byte[count];
-        source.get(pcm);
-        if (!session.audio.offer(pcm)) {
-            // A recognizer falling behind cannot make the audio capture or encoder wait.
-            session.running = false;
-        }
+        if (session == null || !session.running || buffer == null || count <= 0 || count > buffer.capacity()) return;
+        session.push(buffer, count, sampleRate);
     }
 
     public static void finish() {
         Session session = current;
         current = null;
-        if (session != null) session.running = false;
+        if (session != null) session.finishRecognition();
     }
 
     public static void bind(ChatActivityEnterView view, int guid) {
@@ -96,40 +81,80 @@ public final class YopgramLiveTranscription {
     }
 
     private static final class Session implements Runnable {
-        final int guid, sampleRate;
-        final File model;
-        final ArrayBlockingQueue<byte[]> audio = new ArrayBlockingQueue<>(96);
+        final int account, guid, sampleRate;
+        final DictationAudio audio = DictationAudio.external();
+        final VoiceLiveResampler resampler = new VoiceLiveResampler();
         volatile boolean running = true;
+        volatile boolean finishing;
+        private DictationRecognizer recognizer;
 
-        Session(int guid, int sampleRate, File model) {
+        Session(int account, int guid, int sampleRate) {
+            this.account = account;
             this.guid = guid;
             this.sampleRate = sampleRate;
-            this.model = model;
+        }
+
+        void push(ByteBuffer buffer, int count, int inputRate) {
+            if (!running || inputRate <= 0) return;
+            try {
+                int bytes = resampler.process(buffer, count, inputRate);
+                if (bytes > 0) {
+                    audio.push(resampler.output(), bytes);
+                }
+            } catch (Throwable error) {
+                running = false;
+                FileLog.e("Yopgram live transcription audio", error);
+            }
+        }
+
+        void finishRecognition() {
+            finishing = true;
+            DictationRecognizer r = recognizer;
+            if (r != null) {
+                r.stop();
+            } else {
+                running = false;
+            }
         }
 
         @Override public void run() {
-            DictationTranscript transcript = new DictationTranscript();
-            transcript.beginSession(guid);
-            try (Model loaded = new Model(model.getAbsolutePath()); Recognizer recognizer = new Recognizer(loaded, sampleRate)) {
-                long lastUpdate = 0;
-                while (running || !audio.isEmpty()) {
-                    byte[] pcm = audio.poll(100, java.util.concurrent.TimeUnit.MILLISECONDS);
-                    if (pcm == null) continue;
-                    boolean complete = recognizer.acceptWaveForm(pcm, pcm.length);
-                    long now = android.os.SystemClock.uptimeMillis();
-                    if (complete || now - lastUpdate >= 150) {
-                        JSONObject result = new JSONObject(complete ? recognizer.getResult() : recognizer.getPartialResult());
-                        if (complete) transcript.onSegment(guid, result.optString("text"));
-                        else transcript.onPartial(guid, result.optString("partial"));
-                        show(this, transcript.text());
-                        lastUpdate = now;
+            try {
+                boolean supported = false;
+                for (int attempt = 0; attempt < 20 && running; attempt++) {
+                    if (DictationAsr.isSupported()) {
+                        supported = true;
+                        break;
                     }
+                    Thread.sleep(500);
                 }
-            } catch (Exception error) {
-                FileLog.e(error);
+                if (!supported) {
+                    FileLog.d("Yopgram live transcription: Telegram speech models are unavailable");
+                    return;
+                }
+                recognizer = new DictationRecognizer(ApplicationLoader.applicationContext, account, 0, false,
+                        new DictationRecognizer.Listener() {
+                            @Override public void onLevel(float level) {}
+                            @Override public void onText(String full) { show(Session.this, full); }
+                            @Override public void onText(String full, int stable) { show(Session.this, full); }
+                            @Override public void onStopped(String full, String error) {
+                                if (full != null && !full.trim().isEmpty()) show(Session.this, full.trim());
+                                finishing = false;
+                                running = false;
+                            }
+                        });
+                recognizer.useExternalAudio(audio);
+                recognizer.start();
+                while (running || finishing) {
+                    Thread.sleep(250);
+                }
+            } catch (InterruptedException ignore) {
+                Thread.currentThread().interrupt();
+            } catch (Throwable error) {
+                FileLog.e("Yopgram live transcription", error);
             } finally {
                 running = false;
-                audio.clear();
+                if (recognizer != null) recognizer.cancel();
+                audio.stop();
                 AndroidUtilities.runOnUIThread(() -> {
                     if (current == this) unbind(host.get());
                 });

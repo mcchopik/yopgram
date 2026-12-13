@@ -5,6 +5,15 @@
     <string name="YopgramIOSInfo">Centered titles, floating tabs and smooth transitions. Turn off to restore your exteraGram appearance.</string>
     <string name="YopgramTouch">Touch highlights</string>
     <string name="YopgramMenus">Animate menus and sheets</string>
+    <string name="YopgramAnimationTest">Animation preview</string>
+    <string name="YopgramAnimationTestRun">Tap to replay</string>
+    <string name="YopgramAnimationTestInfo">Preview the navigation, chat-list and tab springs used by the iOS-style interface.</string>
+    <string name="YopgramBlurStrength">Blur strength</string>
+    <string name="YopgramBlurOff">Off</string>
+    <string name="YopgramBlurSoft">Soft</string>
+    <string name="YopgramBlurCurrent">Current</string>
+    <string name="YopgramBlurMaximum">Maximum</string>
+    <string name="YopgramBlurExtra">Extra</string>
     <string name="YopgramGlass">Glass message menu</string>
     <string name="YopgramHold">Message hold time</string>
     <string name="YopgramProfile">Profile</string>

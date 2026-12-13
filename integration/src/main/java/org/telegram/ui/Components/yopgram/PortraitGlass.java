@@ -11,6 +11,7 @@ import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.YopgramConfig;
 import org.telegram.ui.Components.ExpressiveScrollAnimator;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
@@ -30,12 +31,14 @@ public final class PortraitGlass {
     private Bitmap blur(Bitmap photo) {
         if (photo == null || photo.isRecycled() || LiteMode.isPowerSaverApplied()
                 || Build.VERSION.SDK_INT >= 26 && photo.getConfig() == Bitmap.Config.HARDWARE) return null;
+        final float multiplier = YopgramConfig.getBlurMultiplier();
+        if (multiplier <= 0f) return null;
         if (generation != photo.getGenerationId() || source.getBitmap() == null) {
             Bitmap bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
             destination.set(0, 0, 48, 48);
             paint.setAlpha(255);
             new Canvas(bitmap).drawBitmap(photo, null, destination, paint);
-            Utilities.stackBlurBitmap(bitmap, 7);
+            Utilities.stackBlurBitmap(bitmap, Math.max(2, Math.round(7f * multiplier)));
             source.setBitmap(bitmap);
             generation = photo.getGenerationId();
         }

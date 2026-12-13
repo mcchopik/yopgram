@@ -59,6 +59,7 @@ public final class YopgramConfig {
     private static boolean fullEffects = true;
     private static int snowDensity = 1;
     private static int snowSpeed = 1;
+    private static int blurPreset = 4;
     private static String deviceName = "";
     private static volatile UpdateChannel updateChannel = UpdateChannel.BETA;
 
@@ -79,6 +80,7 @@ public final class YopgramConfig {
         fullEffects = preferences.getBoolean("full_effects", true);
         snowDensity = Math.max(0, Math.min(2, preferences.getInt("snow_density", 1)));
         snowSpeed = Math.max(0, Math.min(2, preferences.getInt("snow_speed", 1)));
+        blurPreset = Math.max(0, Math.min(4, preferences.getInt("blur_preset", 4)));
         deviceName = preferences.getString("device_name", "");
         updateChannel = UpdateChannel.fromId(preferences.getString("update_channel", "beta"));
         for (Option option : Option.values()) {
@@ -171,6 +173,42 @@ public final class YopgramConfig {
         load();
         snowSpeed = Math.max(0, Math.min(2, value));
         preferences().edit().putInt("snow_speed", snowSpeed).apply();
+    }
+
+    /** 0 = off, 1 = subtle, 2 = current, 3 = maximum, 4 = extra. */
+    public static int getBlurPreset() {
+        load();
+        return blurPreset;
+    }
+
+    public static void setBlurPreset(int value) {
+        load();
+        blurPreset = Math.max(0, Math.min(4, value));
+        preferences().edit().putInt("blur_preset", blurPreset).apply();
+        syncBlurPreset();
+    }
+
+    /** The rendering overlay is optional in helper/JVM builds, so keep this bridge reflective. */
+    private static void syncBlurPreset() {
+        try {
+            Class<?> presetClass = Class.forName("org.telegram.ui.Components.BlurPreset");
+            Object[] presets = (Object[]) presetClass.getMethod("values").invoke(null);
+            Object preset = presets[Math.min(4, blurPreset)];
+            Class<?> preferencesClass = Class.forName("org.telegram.ui.Components.BlurPreferences");
+            preferencesClass.getMethod("setPreset", presetClass).invoke(null, preset);
+        } catch (Throwable ignore) {
+            // The native blur overlay is not part of lightweight helper compilation.
+        }
+    }
+
+    public static float getBlurMultiplier() {
+        switch (getBlurPreset()) {
+            case 0: return 0f;
+            case 1: return .5f;
+            case 2: return 1f;
+            case 3: return 1.5f;
+            default: return 2f;
+        }
     }
 
     public static String getDeviceName() {

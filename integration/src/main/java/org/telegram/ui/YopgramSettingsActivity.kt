@@ -25,11 +25,13 @@ import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.Components.YopgramSnow
 import org.telegram.ui.Components.yopgram.YopgramUpdateSheet
+import org.telegram.ui.Components.yopgram.IosAnimationPreviewSheet
 
 class YopgramSettingsActivity @JvmOverloads constructor(private var openUpdates: Boolean = false) : BasePreferencesActivity() {
     private enum class Row {
         IOS, TOUCH, MENUS, GLASS, HOLD, SCROLL, ICON, PROFILE, PHONE, TAB, ID, CALLS, SPAM, ROUNDS, LIVE,
-        WEATHER, SEASON, TILT, DEPTH, DENSITY, SPEED, ACCUMULATE, CLEAR, VERSION, CHANNEL, CHECK, DOWNLOAD, EXTERA
+        WEATHER, SEASON, TILT, DEPTH, DENSITY, SPEED, ACCUMULATE, CLEAR, VERSION, CHANNEL, CHECK, DOWNLOAD, EXTERA,
+        BLUR, MOTION_TEST
     }
 
     private var checking = false
@@ -42,6 +44,11 @@ class YopgramSettingsActivity @JvmOverloads constructor(private var openUpdates:
     private val seasons get() = arrayOf(R.string.YopgramSnowfall, R.string.YopgramPetals, R.string.YopgramLeaves,
         R.string.YopgramStars, R.string.YopgramHearts, R.string.YopgramRain).map { getString(it) }.toTypedArray()
     private val levels get() = arrayOf(getString(R.string.YopgramLow), getString(R.string.YopgramMedium), getString(R.string.YopgramHigh))
+    private val blurPresets get() = arrayOf(
+        getString(R.string.YopgramBlurOff), getString(R.string.YopgramBlurSoft),
+        getString(R.string.YopgramBlurCurrent), getString(R.string.YopgramBlurMaximum),
+        getString(R.string.YopgramBlurExtra)
+    )
 
     override fun getTitle() = "Yopgram"
 
@@ -60,6 +67,8 @@ class YopgramSettingsActivity @JvmOverloads constructor(private var openUpdates:
         items.add(uCheck(Row.GLASS, getString(R.string.YopgramGlass), glassMessageMenu))
         items.add(uButton(Row.HOLD, getString(R.string.YopgramHold), value = delays[Config.getMenuHold()]))
         items.add(uCheck(Row.SCROLL, getString(R.string.YopgramScrollAnimations), Config.areScrollAnimationsEnabled()))
+        items.add(uButton(Row.MOTION_TEST, getString(R.string.YopgramAnimationTest), value = getString(R.string.YopgramAnimationTestRun)))
+        items.add(uButton(Row.BLUR, getString(R.string.YopgramBlurStrength), value = blurPresets[Config.getBlurPreset()]))
         items.add(uButton(Row.ICON, getString(R.string.AppIcon), R.drawable.menu_edit_appearance))
         info(R.string.YopgramIOSInfo)
         header(R.string.YopgramProfile)
@@ -131,6 +140,11 @@ class YopgramSettingsActivity @JvmOverloads constructor(private var openUpdates:
                 parentLayout.rebuildFragments(0)
             }
             Row.SCROLL -> toggleBooleanSettingAndRefresh(item) { Config.setScrollAnimationsEnabled(it) }
+            Row.MOTION_TEST -> IosAnimationPreviewSheet.show(this)
+            Row.BLUR -> showListDialog(item, blurPresets, getString(R.string.YopgramBlurStrength), Config.getBlurPreset()) {
+                Config.setBlurPreset(it)
+                parentLayout.rebuildFragments(0)
+            }
             Row.ICON -> presentFragment(AppIconsActivity())
             Row.PROFILE -> { toggle(Option.IOS_PROFILE); parentLayout.rebuildFragments(0) }
             Row.PHONE -> {

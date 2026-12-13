@@ -5,6 +5,15 @@
     <string name="YopgramIOSInfo">Центрированные заголовки, плавающие вкладки и плавные переходы. Выключите, чтобы вернуться к оформлению exteraGram.</string>
     <string name="YopgramTouch">Блики при касании</string>
     <string name="YopgramMenus">Анимация меню и панелей</string>
+    <string name="YopgramAnimationTest">Проверка анимаций</string>
+    <string name="YopgramAnimationTestRun">Нажмите, чтобы повторить</string>
+    <string name="YopgramAnimationTestInfo">Предпросмотр пружинных переходов, списка чатов и вкладок.</string>
+    <string name="YopgramBlurStrength">Сила размытия</string>
+    <string name="YopgramBlurOff">Выключено</string>
+    <string name="YopgramBlurSoft">Слабое</string>
+    <string name="YopgramBlurCurrent">Обычное</string>
+    <string name="YopgramBlurMaximum">Максимальное</string>
+    <string name="YopgramBlurExtra">Экстра</string>
     <string name="YopgramGlass">Стеклянное меню сообщения</string>
     <string name="YopgramHold">Время удержания сообщения</string>
     <string name="YopgramProfile">Профиль</string>
