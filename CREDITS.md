@@ -22,6 +22,8 @@ Chaquopy, ExteraHook, LSPlant, ShadowHook, DexMaker, MVEL и SimpliFiles сох�
 
 Ориентиром для переходов служат [параметры пружины](https://github.com/TelegramMessenger/Telegram-iOS/blob/master/submodules/Display/Source/NavigationTransitionSpring.swift) и [расчёт параллакса](https://github.com/TelegramMessenger/Telegram-iOS/blob/master/submodules/Display/Source/NavigationTransitionCoordinator.swift) из Telegram для iOS. В Yopgram движение рассчитывает AndroidX SpringForce.
 
+Экран чатов и ячейки списка адаптируют Android-порты `IosChatMessageCell`, `IosDialogCell` и `IosMetrics` из [Ghymegram](https://github.com/mcchopik/Ghymegram), ревизия `d0054db862ce5824e2c976a129566e67e4a97b3d`. UIKit-компоненты и жесты подключены к существующему Android-интерфейсу, а не запускаются как iOS-код.
+
 ## Yougram
 
 Оформление списка чатов адаптирует визуальные решения [Yougram](https://github.com/julfy-0/Yougram) на ревизии `636782ab13d0e9522a3d4d186cac91fb6d161d8d`, в частности `ChatListScreen.kt` и `core/ui/ScrollAppear.kt`. Android-реализация Yopgram использует существующий Canvas-интерфейс Telegram.

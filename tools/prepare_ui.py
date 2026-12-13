@@ -149,6 +149,8 @@ def prepare_ui(root, java, replace):
     replace(path, 'setRadius(dp(MENU_RADIUS_DP))', 'setRadius(dp(IosStyle.menus() ? 20 : MENU_RADIUS_DP))')
     replace(path, 'isDark ? 0.85f : 0.825f', 'IosStyle.menus() ? (isDark ? .72f : .68f) : isDark ? .85f : .825f')
     path = component('ChatActivity')
+    replace(path, 'view = new ChatMessageCell(mContext, currentAccount, true, sharedResources, themeDelegate);',
+            'view = IosStyle.enabled() ? new org.telegram.ui.Cells.IosChatMessageCell(mContext, currentAccount, true, sharedResources, themeDelegate) : new ChatMessageCell(mContext, currentAccount, true, sharedResources, themeDelegate);')
     replace(path, 'chatListView.setOnItemLongClickListener(onItemLongClickListener);',
             'chatListView.setOnItemLongClickListener(onItemLongClickListener, IosStyle.holdDuration());', 2)
     replace(path, 'return child != null && (child == backgroundView',

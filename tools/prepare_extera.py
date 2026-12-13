@@ -106,6 +106,44 @@ def prepare_firebase():
         }''')
 
 
+def prepare_plugin_startup():
+    # The installed APK adds an ABI suffix to the base BuildConfig version code.
+    # exteraGram's bundled SDK uses the final app build code to select its runtime.
+    replace(JAVA + 'org/telegram/messenger/BuildVars.java',
+            'BUILD_VERSION = BuildConfig.VERSION_CODE;',
+            'BUILD_VERSION = BuildConfig.VERSION_CODE < 65819 ? BuildConfig.VERSION_CODE * 10 + 9 : BuildConfig.VERSION_CODE;')
+
+    path = 'TMessagesProj/src/full/java/com/exteragram/messenger/plugins/PythonPluginsEngine.kt'
+    replace(path, 'sdkInitialized = sdkInfo.callAttr("__start__")?.toBoolean() == true\n            val sdkVersion', '''sdkInitialized = sdkInfo.callAttr("__start__")?.toBoolean() == true
+            if (!sdkInitialized) {
+                val startupError = sdkInfo["__startup_error__"]?.toString()
+                if (!startupError.isNullOrBlank()) {
+                    FileLog.e("Python plugin SDK startup failed: $startupError")
+                }
+            }
+            val sdkVersion''')
+    replace(path, '            var pluginInstance = pluginInstances[pluginId]', '''            if (enabled && !sdkInitialized) {
+                val error = Updater.getStateString()?.toString() ?: "Python plugin SDK is not initialized"
+                AndroidUtilities.runOnUIThread { callback?.run(error) }
+                return
+            }
+            var pluginInstance = pluginInstances[pluginId]''')
+
+    path = 'TMessagesProj/src/full/java/com/exteragram/messenger/plugins/PluginsController.kt'
+    replace(path, '''                if (lifecycleGeneration.get() == generation && !stopping) {
+                    initialized = true
+                }''', '''                if (lifecycleGeneration.get() == generation && !stopping) {
+                    initialized = engines.all { engine ->
+                        try {
+                            engine.isEngineAvailable()
+                        } catch (error: Throwable) {
+                            FileLog.e("Failed to check plugin engine availability", error)
+                            false
+                        }
+                    }
+                }''')
+
+
 def prepare_icons():
     res = 'TMessagesProj/src/main/res/'
     for icon in ('yopgram_icon_background.xml', 'yopgram_icon_foreground.xml', 'yopgram_icon_cyan_foreground.xml', 'yopgram_icon_monochrome.xml'):
@@ -185,6 +223,7 @@ def prepare():
     replace("TMessagesProj/build.gradle", "apply plugin: 'com.google.firebase.crashlytics'", '// No upstream crash-reporting credentials are shipped.')
     write("API_KEYS", "APP_ID=" + os.environ.get("TG_API_ID", "12345") + '\nAPP_HASH="' + os.environ.get("TG_API_HASH", "0" * 32) + '"\nMAPS_V2_API=""\n')
     prepare_firebase()
+    prepare_plugin_startup()
     prepare_icons()
 
     # Copy only independent Yopgram components, using exteraGram for overlapping settings.
@@ -221,7 +260,9 @@ def prepare():
     replace(path, 'if (item.id <= 0 || item.id > PreferenceItem.entries.size) return\n', 'if (item.id == 280) { presentFragment(org.telegram.ui.YopgramSettingsActivity()); return }\n        if (item.id <= 0 || item.id > PreferenceItem.entries.size) return\n')
 
     path = JAVA + "org/telegram/ui/Adapters/DialogsAdapter.java"
-    replace(path, 'new DialogCell(parentFragment, mContext, true, false, currentAccount, null)', 'new org.telegram.ui.Cells.ExpressiveDialogCell(parentFragment, mContext, currentAccount)', count=2)
+    replace(path, 'new DialogCell(parentFragment, mContext, true, false, currentAccount, null)', '''org.telegram.messenger.YopgramConfig.ios()
+                    ? new org.telegram.ui.Cells.IosDialogCell(parentFragment, mContext, true, false, currentAccount, null)
+                    : new org.telegram.ui.Cells.ExpressiveDialogCell(parentFragment, mContext, currentAccount)''', count=2)
     replace(path, 'DialogCell cell = (DialogCell) holder.itemView;\n                    cell.isHiddenInCommunity', 'DialogCell cell = (DialogCell) holder.itemView;\n                    if (cell instanceof org.telegram.ui.Cells.ExpressiveDialogCell) {\n                        Object previous = i > 0 ? getItem(i - 1) : null;\n                        ((org.telegram.ui.Cells.ExpressiveDialogCell) cell).setListShape(dialog.id,\n                                !(previous instanceof TLRPC.Dialog) || previous instanceof TLRPC.TL_dialogFolder,\n                                nextDialog == null, dialog.pinned, dialog instanceof TLRPC.TL_dialogFolder);\n                    }\n                    cell.isHiddenInCommunity')
     path = JAVA + "org/telegram/ui/Cells/DialogCell.java"
     replace(path, 'public class DialogCell extends BaseCell implements StoriesListPlaceProvider.AvatarOverlaysView, Theme.Colorable {', 'public class DialogCell extends BaseCell implements StoriesListPlaceProvider.AvatarOverlaysView, Theme.Colorable {\n    protected boolean usesExpressiveSurface() { return false; }')

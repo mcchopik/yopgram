@@ -1,4 +1,4 @@
-"""Verify the prepared source is the complete pinned exteraGram client with an unmodified plugin system."""
+"""Verify pinned exteraGram integration and the narrow plugin SDK startup guard."""
 
 from pathlib import Path
 import re
@@ -10,12 +10,20 @@ EXTERA = ROOT / "extera"
 
 
 def verify():
-    protected = ("TMessagesProj/src/full/java/com/exteragram/messenger/plugins", "plugins-pysdk",
+    protected = ("plugins-pysdk",
                  "TMessagesProj/src/main/java/org/telegram/ui/Components/blur3",
                  "TMessagesProj/src/main/java/org/telegram/utils/glass", "TMessagesProj/src/main/res-appicons")
     changes = subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--", *protected], cwd=EXTERA, text=True)
     if changes.strip():
         raise ValueError("Protected exteraGram files were modified: " + changes)
+    plugin_root = "TMessagesProj/src/full/java/com/exteragram/messenger/plugins"
+    plugin_changes = subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--", plugin_root], cwd=EXTERA, text=True).splitlines()
+    allowed_plugin_changes = {
+        plugin_root + "/PythonPluginsEngine.kt",
+        plugin_root + "/PluginsController.kt",
+    }
+    if not set(plugin_changes) <= allowed_plugin_changes:
+        raise ValueError("Unexpected plugin-system modifications: " + ", ".join(plugin_changes))
     for directory in (EXTERA / "TMessagesProj/src/main/res-appicons").glob("mipmap-*"):
         resources = {}
         for path in directory.iterdir():
@@ -59,10 +67,23 @@ def verify():
     for file, binding in [('messenger/ApplicationLoader.java', 'firebaseCrashlytics = YopgramFirebase.optional'),
                           ('messenger/NotificationsController.java', 'yopgramSpam.skip'),
                           ('ui/ActionBar/ActionBarLayout.java', 'IosStyle.ROUTE_STIFFNESS'),
-                          ('ui/ChatActivity.java', 'YopgramRounds.prepare'), ('ui/VoIPFragment.java', 'IosStyle.calls()'),
+                          ('ui/ChatActivity.java', 'YopgramRounds.prepare'), ('ui/ChatActivity.java', 'IosChatMessageCell'),
+                          ('ui/Adapters/DialogsAdapter.java', 'IosDialogCell'), ('ui/VoIPFragment.java', 'IosStyle.calls()'),
                           ('ui/ProfileActivity.java', 'portrait.draw'), ('ui/Components/YopgramSnow.java', 'changeSeason')]:
         if binding not in (code / file).read_text():
             raise ValueError(f'Missing integration in {file}')
+    build_vars = (code / 'messenger/BuildVars.java').read_text()
+    if 'BuildConfig.VERSION_CODE < 65819 ? BuildConfig.VERSION_CODE * 10 + 9' not in build_vars:
+        raise ValueError('The exteraGram Python SDK requires the final ABI-suffixed build version')
+    engine = (EXTERA / plugin_root / 'PythonPluginsEngine.kt').read_text()
+    if 'enabled && !sdkInitialized' not in engine or 'Python plugin SDK startup failed:' not in engine:
+        raise ValueError('The plugin engine must report SDK startup failure and reject enable requests')
+    controller = (EXTERA / plugin_root / 'PluginsController.kt').read_text()
+    if 'initialized = engines.all { engine ->' not in controller:
+        raise ValueError('A failed plugin SDK must not mark the plugin system ready')
+    metrics = code / 'com/exteragram/messenger/ios/IosMetrics.kt'
+    if not metrics.is_file() or 'CHAT_MESSAGE_AVATAR_HEADER_SIZE = 34.0f' not in metrics.read_text():
+        raise ValueError('The iOS chat layout metrics are missing')
     print('Verified native Yopgram features, launcher aliases and protected exteraGram sources')
 
 

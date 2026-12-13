@@ -15,6 +15,10 @@ Telegram's transcript merger preserves previous phrases; newer Telegram camera f
 
 `tools/prepare_ui.py` connects the iOS presentation to shared Android controls. The navigation spring uses a 300 ms response, damping ratios of 1 for taps and 0.85 for released swipes, 30% parallax and up to 10% dimming. Custom fragment transitions and system predictive back keep their own handling. The style switch preserves the underlying exteraGram settings.
 
+When the iOS style is enabled, the chat list uses the Android `IosDialogCell` port and incoming text messages use `IosChatMessageCell`; media and outgoing messages retain Telegram's native message handling. The cells and their measured constants are adapted from the user's Ghymegram Android project.
+
+The plugin startup patch maps the base Gradle version to the ARM64 APK's version code for the Python SDK's compatibility checks. Failed SDK startup is logged, plugin actions return a status instead of throwing during enable, and the controller stays unavailable until an engine reports ready.
+
 The Android client implements touch highlights, the message menu, portrait styling, seasonal chat backgrounds, a local notification filter and long round videos. The previous plugin archive is excluded from the APK. `tools/prepare_recording.py` defers uploads for long recordings until the final file is ready. Both recorders use the existing MP4 remuxer, with a five-minute recording limit and a duration and size check for each part. Each part is a separate message.
 
 The interface uses the exteraGram preferences screen and generated localization assets. Firebase-dependent services initialize independently when a default Firebase app is available. An unconfigured build uses the existing login fallback.
