@@ -1,7 +1,7 @@
 """Apply the Yopgram integration to the pinned, complete exteraGram checkout.
 
-Run before Gradle, locally for source checks or on GitHub for Android builds.
-The original plugin engine, SDK and plugin UI are never patched by this script.
+Run before Gradle on GitHub for Android builds.
+The plugin startup adaptation is limited to SDK status reporting and enable guards.
 """
 
 import argparse
@@ -361,7 +361,7 @@ def prepare():
             text = re.sub(r'(<string name="AppName"[^>]*>)[^<]*(</string>)', r'\1Yopgram\2', text)
             xml.write_text(text)
     marker.write_text(REVISION + "\n")
-    print("Prepared complete exteraGram source with Yopgram integration; plugin sources unchanged")
+    print("Prepared complete exteraGram source with Yopgram integration and guarded plugin SDK startup")
 
 
 if __name__ == "__main__":

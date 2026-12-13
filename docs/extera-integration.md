@@ -4,7 +4,7 @@ GitHub Actions builds the complete exteraGram client pinned as the `extera` subm
 The top-level Telegram/Yopgram source remains available for the existing independent components.
 
 Before Gradle, `tools/prepare_extera.py` applies the tracked Yopgram components and `integration/` files to a disposable checkout.
-`tools/verify_extera_integration.py` rejects changes to the original plugin engine, Python SDK and blur implementations.
+`tools/verify_extera_integration.py` protects the Python SDK and blur implementations and restricts plugin-engine changes to the SDK startup guard.
 Builds use the original full exteraGram flavor, historical Yopgram application ID `org.telegram.messenger.beta` and existing signing certificate.
 The update version code follows the existing CI run sequence so the APK installs over previous versions.
 

@@ -81,7 +81,7 @@ def verify():
     controller = (EXTERA / plugin_root / 'PluginsController.kt').read_text()
     if 'initialized = engines.all { engine ->' not in controller:
         raise ValueError('A failed plugin SDK must not mark the plugin system ready')
-    metrics = code / 'com/exteragram/messenger/ios/IosMetrics.kt'
+    metrics = main / 'java/com/exteragram/messenger/ios/IosMetrics.kt'
     if not metrics.is_file() or 'CHAT_MESSAGE_AVATAR_HEADER_SIZE = 34.0f' not in metrics.read_text():
         raise ValueError('The iOS chat layout metrics are missing')
     print('Verified native Yopgram features, launcher aliases and protected exteraGram sources')
