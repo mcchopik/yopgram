@@ -101,9 +101,9 @@ public final class ExpressiveScrollAnimator {
         float progress = entry.progress.getValue();
         if (progress != 1f) {
             int save = canvas.save();
-            float offset = AndroidUtilities.dp(72) * (1f - progress) * entry.direction;
+            float offset = AndroidUtilities.dp(YopgramConfig.ios() ? 16 : 72) * (1f - progress) * entry.direction;
             canvas.translate(horizontal ? offset : 0f, horizontal ? 0f : offset);
-            float scale = 0.82f + 0.18f * progress;
+            float scale = 1f - (YopgramConfig.ios() ? .025f : .18f) * (1f - progress);
             canvas.scale(scale, scale, child.getX() + child.getWidth() / 2f,
                     child.getY() + child.getHeight() / 2f);
             return save;
@@ -118,7 +118,8 @@ public final class ExpressiveScrollAnimator {
         float direction = 1f;
 
         Entry() {
-            spring.setSpring(new SpringForce(1f).setDampingRatio(0.62f).setStiffness(300f));
+            boolean ios = YopgramConfig.ios();
+            spring.setSpring(new SpringForce(1f).setDampingRatio(ios ? .86f : .62f).setStiffness(ios ? 470f : 300f));
             spring.setMinimumVisibleChange(0.001f);
             spring.addUpdateListener((animation, value, velocity) -> list.invalidate());
         }

@@ -13,11 +13,14 @@ Overlapping settings use exteraGram's implementation, with previous phone, time,
 Live voice transcription reads the existing audio recorder stream for both legacy and V2 recording and uses a downloaded exteraGram Vosk model.
 Telegram's transcript merger preserves previous phrases; newer Telegram camera fixes avoid simultaneous 60 fps camera streams and overly low auto-exposure frame rates.
 
-The six requested optional functions retain their original files and metadata. Their authors are listed beside the individual functions.
-They use the original exteraGram installation/settings APIs.
+`tools/prepare_ui.py` connects the iOS presentation to shared Android controls. The navigation spring uses a 300 ms response, damping ratios of 1 for taps and 0.85 for released swipes, 30% parallax and up to 10% dimming. Custom fragment transitions and system predictive back keep their own handling. The style switch preserves the underlying exteraGram settings.
+
+The Android client implements touch highlights, the message menu, portrait styling, seasonal chat backgrounds, a local notification filter and long round videos. The previous plugin archive is excluded from the APK. `tools/prepare_recording.py` defers uploads for long recordings until the final file is ready. Both recorders use the existing MP4 remuxer, with a five-minute recording limit and a duration and size check for each part. Each part is a separate message.
+
+The interface uses the exteraGram preferences screen and generated localization assets. Firebase-dependent services initialize independently when a default Firebase app is available. An unconfigured build uses the existing login fallback.
 
 Update downloads are owned by a foreground Android service. Closing the sheet or settings screen only detaches the view.
-The service keeps progress and the verified APK for reopening, shows an ongoing notification, and does not open the installer from the background.
+The service keeps progress and the verified APK for reopening during the process lifetime, shows an ongoing notification, and does not open the installer from the background. The downloader uses up to eight concurrent ranges with bounded retries or a single stream if the server ignores Range.
 Android force-stop still stops application services.
 
-Android compilation runs only in GitHub Actions. Local verification can run Python tests and `tools/verify_extera_integration.py` after preparation.
+GitHub Actions runs the source checks, Java and Python tests, Android build and APK verification. APK verification includes the English and Russian localization assets.

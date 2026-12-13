@@ -1,12 +1,15 @@
 package org.telegram.messenger;
 
 import java.io.File;
+import java.io.EOFException;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -26,6 +29,8 @@ import java.util.regex.Pattern;
 public final class YopgramApkDownloader {
     public static final long MAX_APK_SIZE = 256L * 1024 * 1024;
     private static final long PARALLEL_THRESHOLD = 4L * 1024 * 1024;
+    private static final int RANGE_WORKERS = 8;
+    private static final long CHUNK_SIZE = 4L * 1024 * 1024;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes ([0-9]+)-([0-9]+)/([0-9]+)");
 
     interface ConnectionFactory {
@@ -68,6 +73,8 @@ public final class YopgramApkDownloader {
                         }
                         String validator = probe.getHeaderField("ETag");
                         if (validator != null && validator.startsWith("\"") && validator.endsWith("\"")) etag = validator;
+                        // Reuse the validated CDN URL instead of following the release redirect for each part.
+                        address = probe.getURL().toExternalForm();
                         parallel = true;
                     } else if (status != HttpURLConnection.HTTP_OK) {
                         throw new IOException("Update server returned HTTP " + status);
@@ -111,20 +118,22 @@ public final class YopgramApkDownloader {
     }
 
     private void downloadRanges(String address, long size, String etag, File file, Operation operation) throws Exception {
-        ExecutorService executor = Executors.newFixedThreadPool(4, runnable -> new Thread(runnable, "yopgram-apk-range"));
+        // Give faster workers more parts on large downloads, keeping at most eight requests active.
+        int parts = Math.max(RANGE_WORKERS, (int) ((size + CHUNK_SIZE - 1) / CHUNK_SIZE));
+        ExecutorService executor = Executors.newFixedThreadPool(RANGE_WORKERS, runnable -> new Thread(runnable, "yopgram-apk-range"));
         CompletionService<Void> completed = new ExecutorCompletionService<>(executor);
         ArrayList<Future<Void>> futures = new ArrayList<>();
         boolean interrupted = false;
         try {
-            for (int part = 0; part < 4; part++) {
-                final long start = size * part / 4;
-                final long end = size * (part + 1) / 4 - 1;
+            for (int part = 0; part < parts; part++) {
+                final long start = size * part / parts;
+                final long end = size * (part + 1) / parts - 1;
                 futures.add(completed.submit(() -> {
                     transfer(address, start, end, size, etag, true, file, operation);
                     return null;
                 }));
             }
-            for (int remaining = 4; remaining > 0;) {
+            for (int remaining = parts; remaining > 0;) {
                 operation.check();
                 Future<Void> result = completed.poll(100, TimeUnit.MILLISECONDS);
                 if (result != null) {
@@ -161,34 +170,43 @@ public final class YopgramApkDownloader {
 
     private void transfer(String address, long start, long end, long size, String etag, boolean range,
                           File file, Operation operation) throws IOException {
-        HttpURLConnection connection = open(address, range ? "bytes=" + start + "-" + end : null, etag, operation);
-        try {
-            if (range) {
-                requireRange(connection, start, end, size);
-                if (etag != null && !etag.equals(connection.getHeaderField("ETag"))) throw new IOException("APK changed during download");
-            } else {
-                if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException("Expected complete APK response");
-                requireIdentity(connection);
-                requireLength(connection, size);
-            }
-            long remaining = end - start + 1;
-            try (InputStream input = connection.getInputStream(); RandomAccessFile output = new RandomAccessFile(file, "rw")) {
-                output.seek(start);
-                byte[] buffer = new byte[65536];
-                while (remaining > 0) {
+        try (RandomAccessFile output = new RandomAccessFile(file, "rw")) {
+            output.seek(start);
+            byte[] buffer = new byte[65536];
+            long next = start;
+            for (int attempt = 0; ; attempt++) {
+                HttpURLConnection connection = null;
+                try {
+                    connection = open(address, range ? "bytes=" + next + "-" + end : null, etag, operation);
+                    if (range) {
+                        requireRange(connection, next, end, size);
+                        if (etag != null && !etag.equals(connection.getHeaderField("ETag"))) throw new IOException("APK changed during download");
+                    } else {
+                        if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException("Expected complete APK response");
+                        requireIdentity(connection);
+                        requireLength(connection, size);
+                    }
+                    try (InputStream input = connection.getInputStream()) {
+                        while (next <= end) {
+                            operation.check();
+                            int count = input.read(buffer, 0, (int) Math.min(buffer.length, end - next + 1));
+                            if (count == -1) throw new EOFException("Truncated APK response");
+                            if (count == 0) continue;
+                            output.write(buffer, 0, count);
+                            next += count;
+                            operation.received(count);
+                        }
+                        operation.check();
+                        if (input.read() != -1) throw new IOException("Oversized APK response");
+                    }
+                    return;
+                } catch (SocketTimeoutException | SocketException | EOFException error) {
                     operation.check();
-                    int count = input.read(buffer, 0, (int) Math.min(buffer.length, remaining));
-                    if (count == -1) throw new IOException("Truncated APK response");
-                    if (count == 0) continue;
-                    output.write(buffer, 0, count);
-                    remaining -= count;
-                    operation.received(count);
+                    if (!range || attempt >= 2 || next > end) throw error;
+                } finally {
+                    if (connection != null) operation.close(connection);
                 }
-                operation.check();
-                if (input.read() != -1) throw new IOException("Oversized APK response");
             }
-        } finally {
-            operation.close(connection);
         }
     }
 

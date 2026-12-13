@@ -34,7 +34,17 @@ public final class YopgramUpdateService extends Service {
     public static int getProgress() { return progress; }
     public static Exception getFailure() { return failure; }
     public static YopgramUpdater.Update getUpdate() { return current; }
-    public static File getReadyFile() { return ready != null && ready.isFile() ? ready : null; }
+    public static File getReadyFile() { File file = ready; return file != null && file.isFile() ? file : null; }
+
+    public static synchronized boolean clearFinished() {
+        if (downloading) return false;
+        current = null;
+        ready = null;
+        failure = null;
+        progress = 0;
+        ApplicationLoader.applicationContext.getSystemService(NotificationManager.class).cancel(NOTIFICATION);
+        return true;
+    }
 
     public static synchronized void start(YopgramUpdater.Update update) throws Exception {
         if (downloading || update == null) return;
@@ -92,9 +102,10 @@ public final class YopgramUpdateService extends Service {
             } catch (Exception error) {
                 failure = error;
             } finally {
-                downloading = false;
                 if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
                 AndroidUtilities.runOnUIThread(() -> {
+                    worker = null;
+                    downloading = false;
                     stopForeground(false);
                     publish(true, failure != null);
                     stopSelf();

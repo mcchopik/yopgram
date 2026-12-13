@@ -75,7 +75,7 @@ jobs:
           python3 tools/configure_telegram_api.py
           python3 -B tools/prepare_extera.py
           python3 -B tools/verify_extera_integration.py
-      - name: Test APK update metadata checks
+      - name: Test Android helpers, Firebase fallback and APK updates
         run: python3 -B -m unittest discover -s tools -p 'test_*.py'
       - name: Test original exteraGram SDK
         env:
@@ -178,6 +178,11 @@ jobs:
           EXPECTED_CODE: ${{ steps.update.outputs.apk_version_code }}
           SIGNER_SHA256: ${{ steps.update.outputs.signer_sha256 }}
         run: |
+          apks=("${APK%/*}"/*.apk)
+          [[ ${#apks[@]} -eq 1 && "${apks[0]}" == "$APK" && -s "$APK" ]] || {
+            echo 'Expected one nonempty yopgram.apk in the publication directory' >&2
+            exit 1
+          }
           python3 -B tools/verify_apk.py "$APK" --metadata "update-${CHANNEL}.json" \
             --channel "$CHANNEL" --tag "$TAG" --expected-version-code "$EXPECTED_CODE" \
             --expected-signer-sha256 "$SIGNER_SHA256" --upstream-extera

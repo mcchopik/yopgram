@@ -25,6 +25,13 @@ public final class YopgramConfig {
     }
 
     public enum Option {
+        IOS_STYLE("ios_style", true),
+        GLASS_TOUCH("glass_touch", true),
+        IOS_PROFILE("ios_profile", true),
+        IOS_CALLS("ios_calls", true),
+        ANTI_SPAM("anti_spam", false),
+        LONG_ROUNDS("long_rounds", false),
+        SEASON_TILT("season_tilt", false),
         HIDE_PHONE("hide_phone", true),
         SMOOTH_MENUS("smooth_menus", true),
         AVATAR_DROP("avatar_drop", true),
@@ -45,7 +52,9 @@ public final class YopgramConfig {
             value = defaultValue;
         }
     }
-    private static boolean loaded;
+    private static volatile boolean loaded;
+    private static int season;
+    private static int menuHold;
     private static boolean scrollAnimations = true;
     private static boolean fullEffects = true;
     private static int snowDensity = 1;
@@ -64,6 +73,8 @@ public final class YopgramConfig {
             return;
         }
         SharedPreferences preferences = preferences();
+        season = Math.max(0, Math.min(5, preferences.getInt("season", 0)));
+        menuHold = Math.max(0, Math.min(3, preferences.getInt("menu_hold", 0)));
         scrollAnimations = preferences.getBoolean("scroll_animations", true);
         fullEffects = preferences.getBoolean("full_effects", true);
         snowDensity = Math.max(0, Math.min(2, preferences.getInt("snow_density", 1)));
@@ -82,8 +93,34 @@ public final class YopgramConfig {
     }
 
     public static boolean isEnabled(Option option) {
-        load();
+        if (!loaded) load();
         return option.value;
+    }
+
+    public static boolean ios() {
+        return isEnabled(Option.IOS_STYLE);
+    }
+
+    public static int getSeason() {
+        if (!loaded) load();
+        return season;
+    }
+
+    public static void setSeason(int value) {
+        load();
+        season = Math.max(0, Math.min(5, value));
+        preferences().edit().putInt("season", season).apply();
+    }
+
+    public static int getMenuHold() {
+        if (!loaded) load();
+        return menuHold;
+    }
+
+    public static void setMenuHold(int value) {
+        load();
+        menuHold = Math.max(0, Math.min(3, value));
+        preferences().edit().putInt("menu_hold", menuHold).apply();
     }
 
     public static void toggle(Option option) {

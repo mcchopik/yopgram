@@ -44,7 +44,7 @@ public final class YopgramLiveTranscription {
 
     public static void offer(ByteBuffer buffer, int count, int sampleRate) {
         Session session = current;
-        if (session == null || !session.running || count <= 0) return;
+        if (session == null || !session.running || count <= 0 || count > buffer.capacity() || sampleRate != session.sampleRate) return;
         ByteBuffer source = buffer.duplicate();
         source.position(0);
         source.limit(count);
@@ -128,7 +128,11 @@ public final class YopgramLiveTranscription {
             } catch (Exception error) {
                 FileLog.e(error);
             } finally {
+                running = false;
                 audio.clear();
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (current == this) unbind(host.get());
+                });
             }
         }
     }

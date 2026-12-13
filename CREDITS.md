@@ -16,7 +16,11 @@ Yopgram — самостоятельный изменённый клиент. Н
 
 Chaquopy, ExteraHook, LSPlant, ShadowHook, DexMaker, MVEL и SimpliFiles сохраняют собственные лицензии и уведомления.
 
-Авторы отдельных дополнительных функций перечислены в [таблице функций](third_party/yopgram-functions/README.md) и под названиями функций в приложении. Это авторство относится только к указанным функциям.
+Сведения о сторонних пакетах из Beta 53 сохранены в [описании архива](third_party/yopgram-functions/README.md). В текущем APK используются встроенные функции Android.
+
+## Telegram для iOS
+
+Ориентиром для переходов служат [параметры пружины](https://github.com/TelegramMessenger/Telegram-iOS/blob/master/submodules/Display/Source/NavigationTransitionSpring.swift) и [расчёт параллакса](https://github.com/TelegramMessenger/Telegram-iOS/blob/master/submodules/Display/Source/NavigationTransitionCoordinator.swift) из Telegram для iOS. В Yopgram движение рассчитывает AndroidX SpringForce.
 
 ## Yougram
 

@@ -1,10 +1,9 @@
 """Verify the prepared source is the complete pinned exteraGram client with an unmodified plugin system."""
 
 from pathlib import Path
-import hashlib
+import re
 import subprocess
 import xml.etree.ElementTree as ET
-import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 EXTERA = ROOT / "extera"
@@ -13,10 +12,10 @@ EXTERA = ROOT / "extera"
 def verify():
     protected = ("TMessagesProj/src/full/java/com/exteragram/messenger/plugins", "plugins-pysdk",
                  "TMessagesProj/src/main/java/org/telegram/ui/Components/blur3",
-                 "TMessagesProj/src/main/java/org/telegram/utils/glass")
+                 "TMessagesProj/src/main/java/org/telegram/utils/glass", "TMessagesProj/src/main/res-appicons")
     changes = subprocess.check_output(["git", "diff", "--name-only", "HEAD", "--", *protected], cwd=EXTERA, text=True)
     if changes.strip():
-        raise ValueError("Original exteraGram plugin files were modified: " + changes)
+        raise ValueError("Protected exteraGram files were modified: " + changes)
     for directory in (EXTERA / "TMessagesProj/src/main/res-appicons").glob("mipmap-*"):
         resources = {}
         for path in directory.iterdir():
@@ -35,15 +34,36 @@ def verify():
     service = manifest.find("application/service[@" + android + "name='org.telegram.messenger.YopgramUpdateService']")
     if service is None or service.get(android + "stopWithTask") != "false":
         raise ValueError("Update transfer must outlive the activity task")
-    with zipfile.ZipFile(ROOT / "third_party/yopgram-functions/bundle.zip") as bundle:
-        for name in bundle.namelist():
-            path = EXTERA / "TMessagesProj/src/main/assets/yopgram_features" / name
-            if path.read_bytes() != bundle.read(name):
-                raise ValueError("Supplied function was changed: " + name)
-    settings = (EXTERA / "TMessagesProj/src/main/java/org/telegram/ui/YopgramSettingsActivity.java").read_text()
-    if 'YopgramFunctionsActivity' not in settings or 'MainPreferencesActivity' not in settings:
-        raise ValueError("Both settings entry points are required")
-    print("Verified full exteraGram integration, original plugin files and unchanged function files")
+    main = EXTERA / 'TMessagesProj/src/main'
+    if (main / 'assets/yopgram_features').exists():
+        raise ValueError('The old installer and plugin packages must not be shipped')
+    aliases = ET.parse(main / 'AndroidManifest-appicons.xml').findall('application/activity-alias')
+    components = {item.get(android + 'name'): item for item in aliases}
+    generated = (main / 'java/com/exteragram/messenger/appicons/GeneratedAppIcons.java').read_text()
+    names = re.findall(r'AppIcon\.of\("[^"]+", "([^"]+)"', generated)
+    if not names or len(names) != len(set(names)) or set(names) != set(components) or len(names) != len(aliases):
+        raise ValueError('Launcher component list does not match the icon picker')
+    enabled = [name for name, alias in components.items() if alias.get(android + 'enabled', 'true') == 'true']
+    if enabled != ['org.telegram.messenger.beta.DefaultIcon']:
+        raise ValueError('Expected the original Yopgram launcher component to be the only enabled alias')
+    for color in ('white', 'cyan'):
+        for density in ('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi', 'anydpi-v26'):
+            if len(list((main / f'res/mipmap-{density}').glob(f'yopgram_{color}.*'))) != 1:
+                raise ValueError(f'Missing or duplicate Yopgram icon {color} {density}')
+    code = main / 'java/org/telegram'
+    settings = (code / 'ui/YopgramSettingsActivity.kt').read_text()
+    for feature in ('BasePreferencesActivity', 'MainPreferencesActivity', 'Option.GLASS_TOUCH', 'glassMessageMenu',
+                    'Option.IOS_PROFILE', 'Option.IOS_CALLS', 'Option.ANTI_SPAM', 'Option.LONG_ROUNDS', 'Config.setSeason'):
+        if feature not in settings:
+            raise ValueError('Missing native setting ' + feature)
+    for file, binding in [('messenger/ApplicationLoader.java', 'firebaseCrashlytics = YopgramFirebase.optional'),
+                          ('messenger/NotificationsController.java', 'yopgramSpam.skip'),
+                          ('ui/ActionBar/ActionBarLayout.java', 'IosStyle.ROUTE_STIFFNESS'),
+                          ('ui/ChatActivity.java', 'YopgramRounds.prepare'), ('ui/VoIPFragment.java', 'IosStyle.calls()'),
+                          ('ui/ProfileActivity.java', 'portrait.draw'), ('ui/Components/YopgramSnow.java', 'changeSeason')]:
+        if binding not in (code / file).read_text():
+            raise ValueError(f'Missing integration in {file}')
+    print('Verified native Yopgram features, launcher aliases and protected exteraGram sources')
 
 
 if __name__ == "__main__":

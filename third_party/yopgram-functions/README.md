@@ -1,10 +1,10 @@
-# Requested functions
+# Архив функций Beta 53
 
-`bundle.zip` contains the original, unmodified files supplied for these functions.
-The integration exposes these optional functions through Yopgram settings using exteraGram's original public engine APIs.
-Their names and embedded source/payloads are preserved. The plugin system itself is not patched.
+Архив `bundle.zip` содержит файлы плагинов из Beta 53. В ту версию они были включены без предварительного запроса разрешения у авторов. Сведения ниже относятся к исходным пакетам.
 
-| Function | Version | Author from its metadata |
+Текущая сборка исключает архив и его содержимое из APK. Встроенные функции реализованы средствами Android и exteraGram. Проект не заявляет о полном совпадении поведения с этими пакетами.
+
+| Плагин | Версия | Авторство по данным плагина |
 | --- | --- | --- |
 | Antispam | 3.0.35 | @lisurgut |
 | Glass Touch | 1.0 | @vibecodersnotes, Claude |
@@ -13,4 +13,4 @@ Their names and embedded source/payloads are preserved. The plugin system itself
 | Seasons Flow | 2.0.0 | @exteraFlow |
 | Unlimited Rounds | 1.1 | @Vernyak6 |
 
-These are credits for the listed functions only. They do not assign authorship of Yopgram to those developers.
+Авторство в каждой строке относится только к соответствующему плагину. По вопросам о включении или удалении файлов можно написать в [Issues проекта](https://github.com/mcchopik/yopgram/issues).

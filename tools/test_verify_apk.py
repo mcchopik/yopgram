@@ -226,6 +226,17 @@ class VerifyApkCliTest(unittest.TestCase):
                 if name != missing:
                     archive.writestr("lib/arm64-v8a/" + name, data)
 
+    def test_rejects_additional_abi_before_publishing_metadata(self):
+        with zipfile.ZipFile(self.apk, 'a') as archive:
+            archive.writestr('lib/armeabi-v7a/libtmessages.49.so', self.native)
+        with patch('verify_apk.android_tool', return_value='apkanalyzer'), \
+                patch('verify_apk.subprocess.run', return_value=subprocess.CompletedProcess(
+                    [], 0, stdout=channel_manifest('beta'))), \
+                redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit):
+            main(self.arguments('beta'))
+        self.assertIn('Unexpected native architectures', errors.getvalue())
+        self.assertFalse(self.metadata.exists())
+
     def test_rejects_missing_hook_runtime_before_publishing_metadata(self):
         for missing in ("libtmessages.49.so", "libshadowhook.so", "libc++_shared.so", "registration"):
             with self.subTest(missing=missing):

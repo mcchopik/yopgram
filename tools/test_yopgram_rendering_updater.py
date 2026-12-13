@@ -79,7 +79,16 @@ class RenderingUpdaterTest(unittest.TestCase):
                     public int getInt(String key) { return ((Number)values.get(key)).intValue(); }
                     public long getLong(String key) { return ((Number)values.get(key)).longValue(); }
                 }""",
-                "org/telegram/messenger/ApplicationLoader.java": "package org.telegram.messenger; public class ApplicationLoader { public static final android.content.Context applicationContext=new android.content.Context(); }",
+                "org/telegram/messenger/ApplicationLoader.java": "package org.telegram.messenger; public class ApplicationLoader { public static android.content.Context applicationContext=new android.content.Context(); }",
+                "org/telegram/messenger/FileLog.java": "package org.telegram.messenger; public class FileLog { public static void e(Throwable error) {} }",
+                "com/google/firebase/FirebaseApp.java": """package com.google.firebase; public class FirebaseApp {
+                    public static boolean configured, broken;
+                    public static FirebaseApp initializeApp(android.content.Context context) {
+                        if (context == null) throw new AssertionError("No context");
+                        if (broken) throw new IllegalStateException("Firebase unavailable");
+                        return configured ? new FirebaseApp() : null;
+                    }
+                }""",
                 "org/telegram/messenger/BuildVars.java": "package org.telegram.messenger; public class BuildVars { public static final String BUILD_VERSION_STRING=\"test\"; }",
                 "org/telegram/messenger/AndroidUtilities.java": "package org.telegram.messenger; public class AndroidUtilities { public static void runOnUIThread(Runnable runnable) { runnable.run(); } }",
                 "org/telegram/messenger/NotificationCenter.java": "package org.telegram.messenger; public class NotificationCenter { public static final int appUpdateAvailable=1; public static NotificationCenter getGlobalInstance() { return new NotificationCenter(); } public void postNotificationName(int id) {} }",
@@ -115,6 +124,8 @@ class RenderingUpdaterTest(unittest.TestCase):
                 JAVA / "org/telegram/ui/Components/SnowDrift.java",
                 ROOT / "tools/java/YopgramSnowTest.java",
                 ROOT / "tools/java/YopgramApkDownloaderTest.java",
+                ROOT / "integration/src/main/java/org/telegram/messenger/YopgramFirebase.java",
+                ROOT / "tools/java/YopgramFirebaseTest.java",
                 JAVA / "org/telegram/ui/Components/blur3/RenderNodeWithHash.java",
                 JAVA / "org/telegram/ui/Components/blur3/Blur3HashImpl.java",
                 JAVA / "org/telegram/ui/Components/blur3/capture/IBlur3Hash.java",
@@ -128,7 +139,7 @@ class RenderingUpdaterTest(unittest.TestCase):
                                             text=True, capture_output=True, timeout=60)
             self.assertEqual(compile_result.returncode, 0, compile_result.stdout + compile_result.stderr)
             for name in ("YopgramRenderingTest", "YopgramSnowTest", "org.telegram.messenger.YopgramApkDownloaderTest", "YopgramRenderNodeTest",
-                         "org.telegram.messenger.YopgramPackageValidationTest"):
+                         "org.telegram.messenger.YopgramPackageValidationTest", "org.telegram.messenger.YopgramFirebaseTest"):
                 with self.subTest(test=name):
                     result = subprocess.run(["java", "-ea", "-cp", directory, name],
                                             text=True, capture_output=True, timeout=30)

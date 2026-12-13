@@ -123,6 +123,10 @@ def verify_extera_runtime(apk, abi, upstream=False):
     This detects missing linkage before publishing; executing ART hooks still requires Android.
     """
     with zipfile.ZipFile(apk) as archive:
+        other_abis = {name.split('/')[1] for name in archive.namelist()
+                      if name.startswith('lib/') and name.endswith('.so')} - {abi}
+        if other_abis:
+            raise ValueError(f"Unexpected native architectures in APK: {sorted(other_abis)}")
         libraries = (f"lib/{abi}/libtmessages.49.so", f"lib/{abi}/libshadowhook.so",
                      f"lib/{abi}/libc++_shared.so")
         for name in libraries:

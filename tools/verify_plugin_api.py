@@ -95,9 +95,14 @@ def main():
                 with zipfile.ZipFile(io.BytesIO(archive.read("assets/plugins_pysdk/sdk-arm64-v8a.zip"))) as sdk:
                     if not {"base_plugin.pyc", "_sdk_version.pyc"} <= set(sdk.namelist()):
                         raise ValueError("Original SDK modules missing")
-                for feature in ("antispam.elyx", "glass_touch.plugin", "ios_message_menu.plugin", "ios_profile_v2.plugin", "seasons_flow.plugin", "unlimited_rounds.plugin"):
-                    if "assets/yopgram_features/" + feature not in archive.namelist():
-                        raise ValueError("Missing supplied function: " + feature)
+                if any(name.startswith('assets/yopgram_features/') or name.endswith(('.plugin', '.elyx', '/bundle.zip'))
+                       for name in archive.namelist()):
+                    raise ValueError('Unexpected bundled plugin in APK')
+                for lang, labels in [('en', ('iOS-style interface', 'Glass call controls', 'Seasonal effects')),
+                                     ('ru', ('Интерфейс в стиле iOS', 'Стеклянная панель звонка', 'Сезонные эффекты'))]:
+                    data = archive.read(f'assets/localization_{lang}.bin')
+                    if not all(text.encode('utf-8') in data for text in labels):
+                        raise ValueError('Yopgram strings missing from the ' + lang + ' localization')
         else:
             verify_python_modules(args.apk)
         analyzer = android_tool("apkanalyzer")

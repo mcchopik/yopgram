@@ -43,7 +43,8 @@ public final class YopgramUpdateSheet extends BottomSheet {
     private final Runnable refreshDownload = new Runnable() {
         @Override public void run() {
             if (closed) return;
-            apk = YopgramUpdateService.getReadyFile();
+            YopgramUpdater.Update current = YopgramUpdateService.getUpdate();
+            apk = current != null && update.sha256.equals(current.sha256) ? YopgramUpdateService.getReadyFile() : null;
             boolean loading = YopgramUpdateService.isDownloading();
             action.setLoading(loading);
             action.setEnabled(!loading);

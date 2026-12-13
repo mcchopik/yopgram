@@ -13,7 +13,6 @@ import org.telegram.messenger.SharedConfig;
 
 import java.util.ArrayList;
 import java.util.Random;
-import java.lang.ref.WeakReference;
 
 /** One weather simulation behind navigation, including chats, groups, profiles and settings. */
 public final class YopgramSnow {
@@ -26,6 +25,10 @@ public final class YopgramSnow {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path bank = new Path();
     private final Path highlight = new Path();
+    private final Path particle = new Path();
+    private static final int[] COLORS = {0xfff5faff, 0xffffa8c5, 0xffdb8135, 0xffffdf84, 0xffff5574, 0xff85caff};
+    private int season = -1;
+    private float tilt;
     private long lastFrame;
     private float births, windTime;
     private boolean wasEnabled;
@@ -66,6 +69,36 @@ public final class YopgramSnow {
         lastFrame = 0;
     }
 
+    void setTilt(float value) { tilt = value; }
+
+    private void changeSeason(int next) {
+        season = next;
+        recycleAll();
+        wasEnabled = false;
+        particle.rewind();
+        if (next == 1) {
+            particle.moveTo(0, 1);
+            particle.cubicTo(-1.2f, .25f, -.6f, -1.5f, 0, -.7f);
+            particle.cubicTo(.6f, -1.5f, 1.2f, .25f, 0, 1);
+        } else if (next == 2) {
+            particle.moveTo(0, 1);
+            particle.quadTo(-1.2f, 0, 0, -1);
+            particle.quadTo(1.1f, 0, 0, 1);
+        } else if (next == 3) {
+            for (int i = 0; i < 8; i++) {
+                float radius = (i & 1) == 0 ? 1 : .3f;
+                float x = radius * (float) Math.cos(Math.PI * i / 4);
+                float y = radius * (float) Math.sin(Math.PI * i / 4);
+                if (i == 0) particle.moveTo(x, y); else particle.lineTo(x, y);
+            }
+        } else if (next == 4) {
+            particle.moveTo(0, .9f);
+            particle.cubicTo(-1.9f, -.45f, -.5f, -1.4f, 0, -.52f);
+            particle.cubicTo(.5f, -1.4f, 1.9f, -.45f, 0, .9f);
+        }
+        particle.close();
+    }
+
     public void draw(View host, Canvas canvas, int bottomInset) {
         if (!isEnabled()) {
             if (wasEnabled) { recycleAll(); drift.clear(); }
@@ -77,7 +110,8 @@ public final class YopgramSnow {
         float width = host.getWidth() / density;
         float height = (host.getHeight() - bottomInset) / density;
         if (width <= 0 || height <= 0) return;
-        boolean accumulate = YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION);
+        if (season != YopgramConfig.getSeason()) changeSeason(YopgramConfig.getSeason());
+        boolean accumulate = season == 0 && YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION);
         if (!accumulate) drift.clear();
         if (generation != clearGeneration) {
             recycleAll();
@@ -95,6 +129,7 @@ public final class YopgramSnow {
         }
         int level = YopgramConfig.getSnowDensity();
         float rate = (level == 0 ? 10 : level == 1 ? 22 : 38) * width / 360;
+        if (season != 0) rate *= season == 5 ? 3.5f : .42f;
         births += dt * rate;
         while (births >= 1 && flakes.size() < 420) {
             spawn(width, height, false);
@@ -120,7 +155,7 @@ public final class YopgramSnow {
                 f.y += f.vy * dt;
             } else {
                 float layer = depth ? f.depth : 1;
-                f.x += (f.vx + 9 * (windSin * f.phaseCos + windCos * f.phaseSin)) * dt * layer;
+                f.x += (f.vx + tilt + 9 * (windSin * f.phaseCos + windCos * f.phaseSin)) * dt * layer;
                 f.y += f.vy * dt * speed * layer;
             }
             if (f.x < -4) f.x += width + 8;
@@ -135,10 +170,20 @@ public final class YopgramSnow {
             int alpha = (int) (Math.min(1, f.age * 3)
                     * (depth ? 100 + 140 * f.depth : 210)
                     * (.82f + .18f * (float) Math.sin(f.age * 3 + f.phaseCos)));
-            paint.setColor(0xfff5faff);
+            paint.setColor(season == 2 && f.kind == 1 ? 0xffffbe42 : COLORS[season]);
             paint.setAlpha(Math.max(0, Math.min(255, alpha)));
             float radius = f.radius * particleScale;
-            if (f.kind == 1 && radius > 1.05f) {
+            if (season == 5) {
+                paint.setStrokeWidth(Math.max(.6f, radius * .6f));
+                canvas.drawLine(f.x, f.y, f.x + (tilt + f.vx) * .025f, f.y + radius * 6, paint);
+            } else if (season != 0) {
+                canvas.save();
+                canvas.translate(f.x, f.y);
+                canvas.rotate((season == 4 ? 14 : 56) * (windSin * f.phaseCos + windCos * f.phaseSin));
+                canvas.scale(radius * 3, radius * 3);
+                canvas.drawPath(particle, paint);
+                canvas.restore();
+            } else if (f.kind == 1 && radius > 1.05f) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(.45f, radius * .28f));
                 for (int ray = 0; ray < 3; ray++) {
@@ -186,7 +231,7 @@ public final class YopgramSnow {
     }
 
     public boolean onTouch(View host, MotionEvent event, int bottomInset) {
-        if (!isEnabled() || !YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION)) return false;
+        if (!isEnabled() || season != 0 || !YopgramConfig.isEnabled(YopgramConfig.Option.SNOW_ACCUMULATION)) return false;
         float density = AndroidUtilities.density;
         float width = host.getWidth() / density;
         float floor = (host.getHeight() - bottomInset) / density;
@@ -258,6 +303,7 @@ public final class YopgramSnow {
         f.y = seed ? random.nextFloat() * height * .9f : -4;
         f.vx = -4 + random.nextFloat() * 8;
         f.vy = 24 + random.nextFloat() * 16;
+        if (season == 5) { f.vy *= 10; f.vx -= 24; }
         f.radius = .7f + random.nextFloat() * 1.5f;
         f.kind = random.nextInt(10) < 3 ? 1 : 0;
         f.depth = .4f + random.nextFloat() * .6f;

@@ -21,7 +21,7 @@ public final class YopgramApkDownloaderTest {
     private static String sha;
 
     private enum Mode {
-        RANGES, IGNORE, NO_LENGTH, SHORT, LONG, WRONG_RANGE, WRONG_TOTAL, WRONG_LENGTH,
+        RANGES, RESUME, IGNORE, NO_LENGTH, SHORT, LONG, WRONG_RANGE, WRONG_TOTAL, WRONG_LENGTH,
         HUGE_RANGE, GZIP, ETAG, HTTP_REDIRECT, RELATIVE_REDIRECT, LOOP, CORRUPT, BLOCK, FAIL_WORKER
     }
 
@@ -29,7 +29,7 @@ public final class YopgramApkDownloaderTest {
         final Mode mode;
         final byte[] data;
         final List<Connection> requests = Collections.synchronizedList(new ArrayList<>());
-        final CountDownLatch workers = new CountDownLatch(4);
+        final CountDownLatch workers = new CountDownLatch(8);
 
         Server(Mode mode) { this(mode, DATA); }
         Server(Mode mode, byte[] data) { this.mode = mode; this.data = data; }
@@ -107,7 +107,7 @@ public final class YopgramApkDownloaderTest {
                 }
                 if (server.mode == Mode.RANGES) {
                     try {
-                        check(server.workers.await(5, TimeUnit.SECONDS), "four requests overlap");
+                        check(server.workers.await(5, TimeUnit.SECONDS), "eight requests overlap");
                     } catch (InterruptedException error) {
                         throw new InterruptedIOException();
                     }
@@ -115,6 +115,7 @@ public final class YopgramApkDownloaderTest {
             }
             int start = ranged() ? (int) start() : 0;
             int length = ranged() ? (int) (end() - start + 1) : server.data.length;
+            if (server.mode == Mode.RESUME && !probe() && start == 0) length = 12345;
             byte[] body = new byte[length + (!probe() ? server.mode == Mode.LONG ? 1 : server.mode == Mode.SHORT ? -1 : 0 : 0)];
             System.arraycopy(server.data, start, body, 0, Math.min(length, body.length));
             if (server.mode == Mode.CORRUPT && !probe()) body[body.length / 2] ^= 1;
@@ -145,7 +146,12 @@ public final class YopgramApkDownloaderTest {
             for (int i = 1; i < progress.size(); i++) check(progress.get(i) > progress.get(i - 1), "monotonic progress");
             for (Connection request : server.requests) check(request.disconnected, "closed connection");
             if (mode == Mode.IGNORE) check(server.requests.size() == 2, "single stream fallback");
-            if (mode == Mode.RANGES) check(server.requests.size() == 5, "probe + four segments");
+            if (mode == Mode.RANGES) check(server.requests.size() == 9, "probe + eight segments");
+            if (mode == Mode.RESUME) {
+                check(server.requests.size() == 10, "only interrupted part retried");
+                check(server.requests.stream().anyMatch(c -> c.start() == 12345 && c.end() == DATA.length / 8 - 1), "resume at first missing byte");
+            }
+            if (mode == Mode.RELATIVE_REDIRECT) check(server.requests.size() == 10, "reuse redirect across ranges");
         } finally {
             file.delete();
         }
@@ -207,7 +213,7 @@ public final class YopgramApkDownloaderTest {
         StringBuilder hash = new StringBuilder();
         for (byte value : MessageDigest.getInstance("SHA-256").digest(DATA)) hash.append(String.format("%02x", value));
         sha = hash.toString();
-        for (Mode mode : new Mode[]{Mode.RANGES, Mode.IGNORE, Mode.NO_LENGTH, Mode.RELATIVE_REDIRECT}) success(mode);
+        for (Mode mode : new Mode[]{Mode.RANGES, Mode.RESUME, Mode.IGNORE, Mode.NO_LENGTH, Mode.RELATIVE_REDIRECT}) success(mode);
         for (Mode mode : new Mode[]{Mode.SHORT, Mode.LONG, Mode.WRONG_RANGE, Mode.WRONG_TOTAL, Mode.WRONG_LENGTH,
                 Mode.HUGE_RANGE, Mode.GZIP, Mode.ETAG, Mode.HTTP_REDIRECT, Mode.LOOP, Mode.CORRUPT, Mode.FAIL_WORKER}) failure(mode);
         cancellation();

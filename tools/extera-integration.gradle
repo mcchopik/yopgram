@@ -2,7 +2,8 @@
 androidComponents {
     onVariants(selector().all()) { variant ->
         def variantName = variant.name.capitalize()
-        tasks.register("collect${variantName}Apk", Copy) {
+        tasks.register("collect${variantName}Apk", Sync) {
+            duplicatesStrategy = DuplicatesStrategy.FAIL
             dependsOn("assemble${variantName}")
             from(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK.INSTANCE)) {
                 include '*.apk'

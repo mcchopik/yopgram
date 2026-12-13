@@ -5,14 +5,13 @@ The original plugin engine, SDK and plugin UI are never patched by this script.
 """
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
-import xml.etree.ElementTree as ET
-import zipfile
+from prepare_ui import prepare_ui
+from prepare_recording import prepare_recording
 
 ROOT = Path(__file__).resolve().parent.parent
 EXTERA = ROOT / "extera"
@@ -53,6 +52,108 @@ def method(path, declaration, replacement):
     target.write_text(source[:start] + replacement + source[end:])
 
 
+def prepare_firebase():
+    path = JAVA + 'org/telegram/messenger/ApplicationLoader.java'
+    method(path, 'private void initFirebase()', '''private void initFirebase() {
+        AndroidUtilities.runOnUIThread(() -> {
+            firebaseAnalytics = YopgramFirebase.optional(() -> {
+                FirebaseAnalytics analytics = FirebaseAnalytics.getInstance(this);
+                analytics.setAnalyticsCollectionEnabled(ExteraConfig.getUseGoogleAnalytics());
+                return analytics;
+            });
+            firebaseCrashlytics = YopgramFirebase.optional(() -> {
+                FirebaseCrashlytics reports = FirebaseCrashlytics.getInstance();
+                reports.setCustomKey("app_flavor", BuildVars.IS_LITE_VERSION ? "lite" : "full");
+                reports.setCrashlyticsCollectionEnabled(ExteraConfig.getUseGoogleCrashlytics());
+                return reports;
+            });
+        });
+    }''')
+    path = JAVA + 'org/telegram/messenger/PushListenerController.java'
+    replace(path, 'import com.google.firebase.FirebaseApp;\n', '')
+    replace(path, '''FirebaseApp.initializeApp(ApplicationLoader.applicationContext);
+                    FirebaseMessaging.getInstance().getToken()''', '''final var request = YopgramFirebase.optional(() -> FirebaseMessaging.getInstance().getToken());
+                    if (request == null) {
+                        SharedConfig.pushStringGetTimeEnd = SystemClock.elapsedRealtime();
+                        SharedConfig.pushStringStatus = "__FIREBASE_FAILED__";
+                        PushListenerController.sendRegistrationToServer(getPushType(), null);
+                        return;
+                    }
+                    request''')
+    path = JAVA + 'org/telegram/messenger/FirebasePhoneNumberVerificationHelper.java'
+    replace(path, 'getFpnvInstance().getVerificationSupportInfo()\n            .addOnSuccessListener', '''final var request = YopgramFirebase.optional(() -> getFpnvInstance().getVerificationSupportInfo());
+        if (request == null) {
+            callback.run(Collections.emptyList());
+            return;
+        }
+        request.addOnSuccessListener''')
+    path = JAVA + 'org/telegram/ui/LaunchActivity.java'
+    replace(path, 'FirebaseUserActions.getInstance(this).end(assistAction);',
+            'org.telegram.messenger.YopgramFirebase.optional(() -> FirebaseUserActions.getInstance(this).end(assistAction));', count=2)
+    replace(path, 'req.settings.allow_app_hash = req.settings.allow_firebase = PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices();', '''req.settings.allow_app_hash = PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices();
+                                req.settings.allow_firebase = req.settings.allow_app_hash && !TextUtils.isEmpty(BuildVars.SAFETYNET_KEY);''')
+    path = JAVA + 'com/exteragram/messenger/preferences/OtherPreferencesActivity.kt'
+    replace(path, '''        items.add(UItem.asHeader("Google"))
+        items.add(uCheck(OtherItem.CRASHLYTICS, "Crashlytics", useGoogleCrashlytics, icon = R.drawable.msg_report, linkAlias = "crashlytics"))
+        items.add(uCheck(OtherItem.ANALYTICS, "Analytics", useGoogleAnalytics, icon = R.drawable.msg_data, linkAlias = "analytics"))
+        items.add(UItem.asShadow(getString(R.string.AnalyticsInfo)))''', '''        val reports = ApplicationLoader.getFirebaseCrashlytics() != null
+        val analytics = ApplicationLoader.getFirebaseAnalytics() != null
+        if (reports || analytics) {
+            items.add(UItem.asHeader("Google"))
+            if (reports) items.add(uCheck(OtherItem.CRASHLYTICS, "Crashlytics", useGoogleCrashlytics, icon = R.drawable.msg_report, linkAlias = "crashlytics"))
+            if (analytics) items.add(uCheck(OtherItem.ANALYTICS, "Analytics", useGoogleAnalytics, icon = R.drawable.msg_data, linkAlias = "analytics"))
+            items.add(UItem.asShadow(getString(R.string.AnalyticsInfo)))
+        }''')
+
+
+def prepare_icons():
+    res = 'TMessagesProj/src/main/res/'
+    for icon in ('yopgram_icon_background.xml', 'yopgram_icon_foreground.xml', 'yopgram_icon_cyan_foreground.xml', 'yopgram_icon_monochrome.xml'):
+        copy(res + 'drawable/' + icon)
+    for color, original in (('white', 'ic_launcher'), ('cyan', 'icon_4_launcher')):
+        copy(res + f'drawable-nodpi/yopgram_launcher_{color}.png')
+        copy(res + f'mipmap-anydpi-v26/{original}.xml', res + f'mipmap-anydpi-v26/yopgram_{color}.xml')
+        for density in ('mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'):
+            source = res + f'mipmap-{density}/{original}.png'
+            copy(source, res + f'mipmap-{density}/yopgram_{color}.png')
+            if color == 'white':
+                # Telegram's non-adaptive icon is used by Contacts, accounts, VoIP and notifications.
+                (EXTERA / res / f'drawable-{density}/ic_launcher_dr.webp').unlink()
+                copy(source, res + f'drawable-{density}/ic_launcher_dr.png')
+
+    # Keep the Beta 53 DefaultIcon component, so an existing selection survives an upgrade.
+    for variant, original in (('debug', 'ic_launcher_beta'), ('release', 'ic_launcher')):
+        path = f'TMessagesProj/config/{variant}/AndroidManifest.xml'
+        replace(path, f'"@mipmap/{original}"', '"@mipmap/yopgram_white"', count=2)
+        write(f'TMessagesProj/src/{variant}/res/values/yopgram_launcher.xml',
+              f'<resources><item type="mipmap" name="extera_original_launcher">@mipmap/{original}</item></resources>\n')
+    path = 'TMessagesProj/src/main/AndroidManifest.xml'
+    target = EXTERA / path
+    target.write_text(target.read_text().replace('"@mipmap/ic_launcher"', '"@mipmap/yopgram_white"')
+                      .replace('"@mipmap/ic_launcher_round"', '"@mipmap/yopgram_white"'))
+
+    path = 'TMessagesProj/src/main/AndroidManifest-appicons.xml'
+    target = EXTERA / path
+    text = target.read_text().replace('android:name="com.exteragram.messenger.', 'android:name="org.telegram.messenger.beta.')
+    start = text.index('        <activity-alias')
+    end = text.index('</activity-alias>', start) + len('</activity-alias>')
+    default = text[start:end]
+    aliases = [default]
+    for component, icon in (('AquaIcon', 'yopgram_cyan'), ('ExteraIcon', 'extera_original_launcher')):
+        aliases.append(default.replace('.DefaultIcon"', f'.{component}"').replace('android:enabled="true"',
+                       f'android:enabled="false"\n            android:icon="@mipmap/{icon}"\n            android:roundIcon="@mipmap/{icon}"'))
+    target.write_text(text[:start] + '\n\n'.join(aliases) + text[end:])
+    path = JAVA + 'com/exteragram/messenger/appicons/GeneratedAppIcons.java'
+    target = EXTERA / path
+    target.write_text(target.read_text().replace('"com.exteragram.messenger.', '"org.telegram.messenger.beta.'))
+    replace(path, 'AppIcon.of("default", "org.telegram.messenger.beta.DefaultIcon",', '''AppIcon.of("yopgram", "org.telegram.messenger.beta.DefaultIcon", "always", 0, "Yopgram", 0, null, 0, null, null, R.drawable.yopgram_icon_background, false, R.drawable.yopgram_launcher_white, R.drawable.yopgram_icon_monochrome),
+            AppIcon.of("yopgram_cyan", "org.telegram.messenger.beta.AquaIcon", "always", 0, "Yopgram Aqua", 0, null, 0, null, null, R.drawable.yopgram_icon_background, false, R.drawable.yopgram_launcher_cyan, R.drawable.yopgram_icon_monochrome),
+            AppIcon.of("default", "org.telegram.messenger.beta.ExteraIcon",''')
+    path = JAVA + 'com/exteragram/messenger/appicons/AppIconController.java'
+    replace(path, 'findById(AppIcon.DEFAULT_ID)', 'findById("yopgram")')
+    replace(path, '&& icon.isDefault();', '&& icon == getDefaultIcon();')
+
+
 def prepare():
     actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=EXTERA, text=True).strip()
     if actual != REVISION:
@@ -83,22 +184,8 @@ def prepare():
     replace("TMessagesProj/build.gradle", 'id \'com.google.firebase.crashlytics\'', '// Crash reporting uses the fork configuration when available.')
     replace("TMessagesProj/build.gradle", "apply plugin: 'com.google.firebase.crashlytics'", '// No upstream crash-reporting credentials are shipped.')
     write("API_KEYS", "APP_ID=" + os.environ.get("TG_API_ID", "12345") + '\nAPP_HASH="' + os.environ.get("TG_API_HASH", "0" * 32) + '"\nMAPS_V2_API=""\n')
-    # The bundled defaults use the fork's icon; upstream icon choices and feature names stay available.
-    for icon in ("yopgram_icon_background.xml", "yopgram_icon_foreground.xml", "yopgram_icon_cyan_foreground.xml", "yopgram_icon_monochrome.xml"):
-        copy("TMessagesProj/src/main/res/drawable/" + icon)
-    for source in (ROOT / "TMessagesProj/src/main/res").glob("mipmap-*/*"):
-        if source.name in ("ic_launcher.png", "ic_launcher_round.png"):
-            destination = Path("TMessagesProj/src/main/res-appicons") / source.parent.name / source.name
-            # Android identifies resources by name, regardless of the image format.
-            (EXTERA / destination.with_suffix(".webp")).unlink(missing_ok=True)
-            copy(str(source.relative_to(ROOT)), str(destination))
-    for name in ("ic_launcher.xml", "ic_launcher_round.xml", "ic_launcher_beta.xml"):
-        write("TMessagesProj/src/main/res-appicons/mipmap-anydpi-v26/" + name,
-              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/yopgram_icon_background"/><foreground android:drawable="@drawable/yopgram_icon_foreground"/></adaptive-icon>')
-    for image in ("yopgram_launcher_white.png", "yopgram_launcher_cyan.png"):
-        original = ROOT / "TMessagesProj/src/main/res/drawable-nodpi" / image
-        if original.is_file():
-            copy(str(original.relative_to(ROOT)))
+    prepare_firebase()
+    prepare_icons()
 
     # Copy only independent Yopgram components, using exteraGram for overlapping settings.
     for name in ("YopgramConfig.java", "YopgramUpdater.java", "YopgramApkDownloader.java", "YopgramUpdateService.java", "YopgramDownloadsService.java"):
@@ -117,13 +204,12 @@ def prepare():
             copy(str(source.relative_to(ROOT)), "TMessagesProj/src/full/" + str(source.relative_to(ROOT / "integration/src/full")))
     path = JAVA + "com/exteragram/messenger/ExteraConfig.kt"
     replace(path, 'if (configLoaded) return', 'if (configLoaded) return\n        org.telegram.messenger.YopgramMigration.migrate()')
-    with zipfile.ZipFile(ROOT / "third_party/yopgram-functions/bundle.zip") as archive:
-        for entry in archive.infolist():
-            if "/" in entry.filename or not entry.filename.endswith((".plugin", ".elyx")):
-                raise ValueError("Unexpected feature archive entry")
-            target = EXTERA / "TMessagesProj/src/main/assets/yopgram_features" / entry.filename
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(archive.read(entry))
+    prepare_ui(EXTERA, JAVA, replace)
+    prepare_recording(JAVA, replace)
+    plugin_dir = 'buildSrc/src/main/kotlin/org/telegram/plugin/'
+    for plugin in ('TelegramBuildPlugin.kt', 'TelegramBuildAppPlugin.kt'):
+        replace(plugin_dir + plugin, 'include("values-*/extera.xml")', 'include("values-*/extera.xml")\n                            include("values-*/yopgram_integration.xml")')
+    replace(plugin_dir + 'TelegramBuildAppPlugin.kt', 'include("extera.xml")', 'include("extera.xml")\n                            include("yopgram_integration.xml")')
 
     # Add a separate Yopgram entry alongside the original exteraGram preferences.
     path = JAVA + "org/telegram/ui/SettingsActivity.java"
@@ -170,7 +256,13 @@ def prepare():
 
     # Snow is a separate wallpaper display list. Original Telegram blur code is not modified.
     path = JAVA + "org/telegram/ui/Components/SizeNotifierFrameLayout.java"
-    replace(path, 'public View backgroundView;', 'public View backgroundView;\n    private YopgramSnowView yopgramSnowView;')
+    replace(path, 'public View backgroundView;', '''public View backgroundView;
+    protected YopgramSnowView yopgramSnowView;
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (yopgramSnowView != null) yopgramSnowView.observeTouch(event);
+        return super.dispatchTouchEvent(event);
+    }''')
     replace(path, 'addView(backgroundView = new BackgroundView(getContext()), 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));', 'addView(backgroundView = new BackgroundView(getContext()), 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));\n            yopgramSnowView = new YopgramSnowView(getContext());\n            addView(yopgramSnowView, 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));\n            yopgramSnowView.setActive(!paused);\n            yopgramSnowView.setBottomInset(bottomClip);')
     replace(path, 'paused = true;\n    }', 'paused = true;\n        if (yopgramSnowView != null) yopgramSnowView.setActive(false);\n    }')
     replace(path, 'paused = false;\n    }', 'paused = false;\n        if (yopgramSnowView != null) yopgramSnowView.setActive(true);\n    }')
@@ -198,13 +290,16 @@ def prepare():
     # Live recognition uses the recorder's existing PCM stream; never opens a competing microphone.
     path = JAVA + "org/telegram/messenger/MediaController.java"
     replace(path, 'int len = audioRecorder.read(buffer, buffer.capacity());', 'int len = audioRecorder.read(buffer, buffer.capacity());\n                org.telegram.messenger.YopgramLiveTranscription.offer(buffer, len, sampleRate);')
-    replace(path, 'recordingGuid = guid;\n            recordingAudio.file_reference', 'recordingGuid = guid;\n            org.telegram.messenger.YopgramLiveTranscription.begin(currentAccount, guid, sampleRate);\n            recordingAudio.file_reference')
+    anchor = 'recordQueue.postRunnable(recordRunnable);\n            AndroidUtilities.runOnUIThread(() -> {\n                recordStartRunnable = null;'
+    replace(path, anchor, 'YopgramLiveTranscription.begin(currentAccount, guid, sampleRate);\n            ' + anchor)
+    replace(path, 'private void resetAudioRecorderV2State() {', 'private void resetAudioRecorderV2State() {\n        YopgramLiveTranscription.finish();')
     replace(path, 'audioRecorderV2Active = true;', 'audioRecorderV2Active = true;\n        org.telegram.messenger.YopgramLiveTranscription.begin(currentAccount, guid, 48000);')
     replace(path, 'audioRecorderV2Stopping = true;\n        setSendAfterDone', 'audioRecorderV2Stopping = true;\n        org.telegram.messenger.YopgramLiveTranscription.finish();\n        setSendAfterDone')
     replace(path, 'private void stopRecordingInternal(final int send, boolean notify, int scheduleDate, boolean once, long payStars) {', 'private void stopRecordingInternal(final int send, boolean notify, int scheduleDate, boolean once, long payStars) {\n        org.telegram.messenger.YopgramLiveTranscription.finish();')
     path = JAVA + "org/telegram/utils/recorder/audio/AudioCapture.java"
     replace(path, 'chunk.limit(bytesRead);', 'chunk.limit(bytesRead);\n            org.telegram.messenger.YopgramLiveTranscription.offer(chunk, bytesRead, SAMPLE_RATE);')
     path = JAVA + "org/telegram/ui/Components/ChatActivityEnterView.java"
+    replace(path, 'public void onDestroy() {', 'public void onDestroy() {\n        org.telegram.messenger.YopgramLiveTranscription.unbind(this);')
     replace(path, 'public void didReceivedNotification(int id, int account, Object... args) {', 'public void didReceivedNotification(int id, int account, Object... args) {\n        if (id == NotificationCenter.recordStarted && (Integer) args[0] == recordingGuid && (Boolean) args[1]) {\n            org.telegram.messenger.YopgramLiveTranscription.bind(this, recordingGuid);\n        }\n        if ((id == NotificationCenter.recordStopped || id == NotificationCenter.recordStartError) && (Integer) args[0] == recordingGuid) {\n            org.telegram.messenger.YopgramLiveTranscription.unbind(this);\n        }')
 
     path = JAVA + "org/telegram/messenger/DownloadController.java"
@@ -217,13 +312,6 @@ def prepare():
     manifest.write_text(text)
     for path in ("TMessagesProj/src/main/AndroidManifest.xml", "TMessagesProj/config/debug/AndroidManifest.xml", "TMessagesProj/config/release/AndroidManifest.xml"):
         replace(path, 'android:label="@string/exteraAppName"', 'android:label="@string/AppName"')
-    # The launcher aliases and the default icon must refer to the installed fork identity.
-    path = "TMessagesProj/src/main/AndroidManifest-appicons.xml"
-    target = EXTERA / path
-    target.write_text(target.read_text().replace('android:name="com.exteragram.messenger.', 'android:name="org.telegram.messenger.beta.'))
-    path = JAVA + "com/exteragram/messenger/appicons/GeneratedAppIcons.java"
-    target = EXTERA / path
-    target.write_text(target.read_text().replace('"com.exteragram.messenger.', '"org.telegram.messenger.beta.'))
     # Fork branding is confined to the app label; source and individual function names are preserved.
     for values in (EXTERA / "TMessagesProj/src/main/res").glob("values*"):
         for xml in values.glob("*.xml"):
