@@ -82,6 +82,10 @@ def verify():
     cmake = (EXTERA / 'TMessagesProj/jni/CMakeLists.txt').read_text()
     if 'tinyasr_jni.c' not in cmake or 'tinylid_jni.c' not in cmake or 'libtgrust.a' not in cmake:
         raise ValueError('The tinyasr/tinylid native bridges are not linked into the ARM library')
+    native_link = re.search(
+        r'target_link_libraries\(\$\{NATIVE_LIB\}(.*?)\n\s*\)', cmake, re.DOTALL)
+    if native_link is None or 'tgrust' not in native_link.group(1) or 'tlottie' in native_link.group(1):
+        raise ValueError('The native library must use unified tgrust without the duplicate standalone tlottie archive')
     if 'android:maxAspectRatio="2.1666667"' not in (main / 'AndroidManifest.xml').read_text():
         raise ValueError('The Beta viewport aspect-ratio guard is missing')
     build_vars = (code / 'messenger/BuildVars.java').read_text()

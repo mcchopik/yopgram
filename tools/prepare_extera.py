@@ -310,7 +310,9 @@ set_target_properties(tgrust PROPERTIES
 target_link_libraries(tgnet
         crypto
         tgrust)''')
-    replace(path, '        tlottie\n', '        tlottie\n        tgrust\n')
+    # The unified Rust archive already contains tlottie. Linking the legacy
+    # standalone archive as well produces duplicate tlottie_* symbols.
+    replace(path, '        tlottie\n', '        tgrust\n')
 
     # The APK targets only arm64-v8a; the matching Rust archive already contains tinyasr and tinylid.
 
